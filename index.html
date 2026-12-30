@@ -148,12 +148,16 @@
             </button>
         </nav>
 
-        <div class="p-4 border-t border-slate-100">
+        <div class="p-4 border-t border-slate-100 space-y-2">
             <button type="button" onclick="openNewModal()" class="w-full py-3 px-4 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all shadow-sm">
                 <i data-lucide="plus" class="w-4 h-4"></i>
                 <span>Nuovo movimento</span>
             </button>
-            <div class="mt-3 flex items-center justify-between text-[11px] text-slate-400 px-1">
+            <button type="button" onclick="openRecurringModal()" class="w-full py-2.5 px-4 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition-all">
+                <i data-lucide="repeat" class="w-4 h-4"></i>
+                <span>Nuovo ricorrente</span>
+            </button>
+            <div class="pt-1 flex items-center justify-between text-[11px] text-slate-400 px-1">
                 <span>Stato dati</span>
                 <span id="sidebar-tx-count">4 movimenti</span>
             </div>
@@ -170,9 +174,12 @@
                 </div>
                 <span id="mobile-header-title" class="font-bold text-slate-900 text-base">Home</span>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1.5">
                 <button type="button" onclick="syncFromSupabase(false)" title="Aggiorna da Supabase" class="p-1.5 bg-slate-100 text-slate-700 rounded-full active:scale-95 transition-transform">
                     <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                </button>
+                <button type="button" onclick="openRecurringModal()" title="Nuovo ricorrente" class="p-1.5 bg-indigo-50 text-indigo-700 rounded-full active:scale-95 transition-transform">
+                    <i data-lucide="repeat" class="w-4 h-4"></i>
                 </button>
                 <button type="button" onclick="openNewModal()" class="px-3 py-1.5 bg-slate-900 text-white rounded-full text-xs font-semibold flex items-center gap-1 shadow-sm active:scale-95 transition-transform">
                     <i data-lucide="plus" class="w-3.5 h-3.5"></i>
@@ -200,6 +207,10 @@
                         <p class="text-sm text-slate-500">Situazione aggiornata di tutti i tuoi conti</p>
                     </div>
                     <div class="flex items-center gap-2.5">
+                        <button type="button" onclick="openRecurringModal()" class="inline-flex items-center gap-1.5 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/70 rounded-xl px-3 py-2 text-xs font-semibold text-indigo-700 shadow-sm transition-colors">
+                            <i data-lucide="repeat" class="w-3.5 h-3.5"></i>
+                            <span>Ricorrente</span>
+                        </button>
                         <button type="button" onclick="syncFromSupabase(false)" class="inline-flex items-center gap-1.5 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm transition-colors">
                             <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
                             <span>Sincronizza</span>
@@ -304,10 +315,16 @@
                         <h2 class="text-2xl font-bold text-slate-900">Storico movimenti</h2>
                         <p class="text-sm text-slate-500">Cerca e filtra tutte le entrate, uscite e trasferimenti</p>
                     </div>
-                    <button type="button" onclick="openNewModal()" class="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-sm font-semibold flex items-center gap-2 transition-colors">
-                        <i data-lucide="plus" class="w-4 h-4"></i>
-                        <span>Aggiungi</span>
-                    </button>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="openRecurringModal()" class="px-3.5 py-2.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-xl text-sm font-semibold flex items-center gap-2 transition-colors">
+                            <i data-lucide="repeat" class="w-4 h-4"></i>
+                            <span>Ricorrente</span>
+                        </button>
+                        <button type="button" onclick="openNewModal()" class="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-sm font-semibold flex items-center gap-2 transition-colors">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span>Aggiungi</span>
+                        </button>
+                    </div>
                 </div>
 
                 <div class="bg-white rounded-3xl p-4 card-shadow border border-slate-100 space-y-3">
@@ -430,7 +447,33 @@
             <section id="tab-impostazioni" class="tab-content space-y-5">
                 <div class="hidden md:block">
                     <h2 class="text-2xl font-bold text-slate-900">Impostazioni</h2>
-                    <p class="text-sm text-slate-500">Gestisci saldi iniziali, importazione Excel e sincronizzazione Supabase</p>
+                    <p class="text-sm text-slate-500">Gestisci ricorrenti, saldi iniziali, importazione Excel e sincronizzazione Supabase</p>
+                </div>
+
+                <!-- Lista Completa Movimenti Ricorrenti -->
+                <div id="recurring-section" class="bg-white rounded-3xl p-5 sm:p-6 card-shadow border border-slate-100">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                                <i data-lucide="repeat" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-slate-900">Movimenti ricorrenti</h3>
+                                <p class="text-xs text-slate-500">Lista completa: modifica, metti in pausa/riattiva o annulla ricorrenze</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="processRecurringTransactions(false)" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors">
+                                <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                                <span>Applica ora</span>
+                            </button>
+                            <button type="button" onclick="openRecurringModal()" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                <span>Nuovo ricorrente</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="recurring-list" class="divide-y divide-slate-100"></div>
                 </div>
 
                 <!-- Saldi Iniziali -->
@@ -573,17 +616,18 @@
         </div>
     </nav>
 
-    <!-- Modale Nuovo Movimento -->
+    <!-- Modale Nuovo / Modifica Movimento -->
     <div id="new-tx-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/40 backdrop-blur-sm p-0 sm:p-4">
         <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl transform transition-all">
             <div class="flex items-center justify-between mb-5">
-                <h3 class="text-lg font-bold text-slate-900">Nuovo movimento</h3>
+                <h3 id="tx-modal-title" class="text-lg font-bold text-slate-900">Nuovo movimento</h3>
                 <button type="button" onclick="closeNewModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center hover:bg-slate-200">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
 
-            <form id="new-tx-form" onsubmit="submitNewTransaction(event)" class="space-y-4">
+            <form id="new-tx-form" onsubmit="submitTransactionForm(event)" class="space-y-4">
+                <input type="hidden" id="tx-edit-id" value="">
                 <div class="grid grid-cols-3 gap-2 p-1 bg-slate-100 rounded-xl">
                     <button type="button" onclick="setModalType('Uscita')" id="btn-type-Uscita" class="py-2 rounded-lg text-xs font-semibold bg-white text-rose-600 shadow-sm">Uscita</button>
                     <button type="button" onclick="setModalType('Entrata')" id="btn-type-Entrata" class="py-2 rounded-lg text-xs font-semibold text-slate-600">Entrata</button>
@@ -630,8 +674,88 @@
                     <input id="tx-descrizione" type="text" placeholder="Aggiungi una nota..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-blue-500">
                 </div>
 
-                <button type="submit" class="w-full py-3 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-sm font-semibold shadow-md transition-all">
+                <button id="tx-submit-btn" type="submit" class="w-full py-3 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-sm font-semibold shadow-md transition-all">
                     Salva movimento
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modale Nuovo / Modifica Movimento Ricorrente -->
+    <div id="recurring-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/40 backdrop-blur-sm p-0 sm:p-4">
+        <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl transform transition-all">
+            <div class="flex items-center justify-between mb-5">
+                <h3 id="rec-modal-title" class="text-lg font-bold text-slate-900">Nuovo movimento ricorrente</h3>
+                <button type="button" onclick="closeRecurringModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center hover:bg-slate-200">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <form id="recurring-form" onsubmit="submitRecurringForm(event)" class="space-y-4">
+                <input type="hidden" id="rec-edit-id" value="">
+                <div class="grid grid-cols-3 gap-2 p-1 bg-slate-100 rounded-xl">
+                    <button type="button" onclick="setRecType('Uscita')" id="btn-rec-type-Uscita" class="py-2 rounded-lg text-xs font-semibold bg-white text-rose-600 shadow-sm">Uscita</button>
+                    <button type="button" onclick="setRecType('Entrata')" id="btn-rec-type-Entrata" class="py-2 rounded-lg text-xs font-semibold text-slate-600">Entrata</button>
+                    <button type="button" onclick="setRecType('Trasferimento')" id="btn-rec-type-Trasferimento" class="py-2 rounded-lg text-xs font-semibold text-slate-600">Trasferimento</button>
+                </div>
+                <input type="hidden" id="rec-tipo" value="Uscita">
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Importo (€)</label>
+                        <input id="rec-importo" type="number" step="0.01" min="0.01" required placeholder="0.00" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Frequenza</label>
+                        <select id="rec-frequenza" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500">
+                            <option value="settimanale">Settimanale</option>
+                            <option value="mensile" selected>Mensile</option>
+                            <option value="annuale">Annuale</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Prossima data</label>
+                        <input id="rec-next-date" type="date" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Conto</label>
+                        <select id="rec-conto" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500">
+                            <option value="Banca">Banca</option>
+                            <option value="Contanti">Contanti</option>
+                            <option value="Risparmi">Risparmi</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div id="rec-dest-wrap" class="hidden">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Verso conto</label>
+                        <select id="rec-conto-dest" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500">
+                            <option value="Risparmi">Risparmi</option>
+                            <option value="Banca">Banca</option>
+                            <option value="Contanti">Contanti</option>
+                        </select>
+                    </div>
+                    <div id="rec-cat-wrap">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Categoria</label>
+                        <select id="rec-categoria" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Descrizione</label>
+                        <input id="rec-descrizione" type="text" placeholder="Es. Affitto, Spotify, Stipendio..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500">
+                    </div>
+                </div>
+
+                <label class="flex items-center gap-2.5 text-xs font-semibold text-slate-700 cursor-pointer pt-1">
+                    <input id="rec-attivo" type="checkbox" checked class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                    <span>Ricorrenza attiva (applica automaticamente le occorrenze maturate)</span>
+                </label>
+
+                <button type="submit" class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-semibold shadow-md transition-all">
+                    Salva ricorrente
                 </button>
             </form>
         </div>
@@ -650,6 +774,7 @@
         const STORAGE_KEY_INIT = 'fp_initial_balances_v1';
         const STORAGE_KEY_SOURCE = 'fp_data_source_v1';
         const STORAGE_KEY_SB = 'fp_supabase_config_v1';
+        const STORAGE_KEY_REC = 'fp_recurring_v1';
 
         const CATEGORIE_SPESA = [
             "Affitto / Casa", "Spesa alimentare", "Università", "Casa Affitto",
@@ -662,6 +787,7 @@
         ];
 
         let transactions = [];
+        let recurringTransactions = [];
         let initialBalances = { Banca: 0, Contanti: 0, Risparmi: 0 };
         let dataSourceLabel = 'Dati di esempio (Spese 1.xlsx)';
         let charts = { homeTrend: null, statsBar: null, statsCategory: null, statsSavings: null };
@@ -699,6 +825,7 @@
                 localStorage.setItem(STORAGE_KEY_TX, JSON.stringify(transactions));
                 localStorage.setItem(STORAGE_KEY_INIT, JSON.stringify(initialBalances));
                 localStorage.setItem(STORAGE_KEY_SOURCE, dataSourceLabel);
+                localStorage.setItem(STORAGE_KEY_REC, JSON.stringify(recurringTransactions));
             } catch (e) {
                 console.warn('Errore salvataggio locale:', e);
             }
@@ -709,6 +836,10 @@
                 const savedTx = localStorage.getItem(STORAGE_KEY_TX);
                 transactions = savedTx ? JSON.parse(savedTx) : [...DEFAULT_TRANSACTIONS];
                 if (!Array.isArray(transactions)) transactions = [...DEFAULT_TRANSACTIONS];
+
+                const savedRec = localStorage.getItem(STORAGE_KEY_REC);
+                recurringTransactions = savedRec ? JSON.parse(savedRec) : [];
+                if (!Array.isArray(recurringTransactions)) recurringTransactions = [];
 
                 const savedInit = localStorage.getItem(STORAGE_KEY_INIT);
                 if (savedInit) initialBalances = { Banca: 0, Contanti: 0, Risparmi: 0, ...JSON.parse(savedInit) };
@@ -724,18 +855,18 @@
                 }
             } catch (e) {
                 transactions = [...DEFAULT_TRANSACTIONS];
+                recurringTransactions = [];
             }
 
             document.getElementById('init-banca').value = initialBalances.Banca;
             document.getElementById('init-contanti').value = initialBalances.Contanti;
             document.getElementById('init-risparmi').value = initialBalances.Risparmi;
 
-            const now = new Date();
-            now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
-            document.getElementById('tx-data').value = now.toISOString().slice(0, 16);
             populateModalCategories('Uscita');
+            populateRecCategories('Uscita');
 
             safeIcons();
+            processRecurringTransactions(true);
             refreshAll();
             syncMobileDockClearance();
             initSupabaseAndAutoSync();
@@ -765,8 +896,69 @@
             if (!isTr) populateModalCategories(type);
         }
 
-        async function submitNewTransaction(e) {
+        function openNewModal() {
+            document.getElementById('tx-edit-id').value = '';
+            document.getElementById('tx-modal-title').textContent = 'Nuovo movimento';
+            document.getElementById('tx-submit-btn').textContent = 'Salva movimento';
+            document.getElementById('new-tx-form').reset();
+            setModalType('Uscita');
+
+            const now = new Date();
+            now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+            document.getElementById('tx-data').value = now.toISOString().slice(0, 16);
+
+            const modal = document.getElementById('new-tx-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function openEditTransactionModal(id) {
+            const tx = transactions.find(t => String(t.Id) === String(id));
+            if (!tx) return;
+
+            document.getElementById('tx-edit-id').value = String(tx.Id);
+            document.getElementById('tx-modal-title').textContent = 'Modifica movimento';
+            document.getElementById('tx-submit-btn').textContent = 'Aggiorna movimento';
+
+            const tipo = tx.Tipo || 'Uscita';
+            setModalType(tipo);
+
+            document.getElementById('tx-importo').value = Math.abs(Number(tx.Importo) || 0);
+            const d = new Date(tx.Data);
+            if (!isNaN(d.getTime())) {
+                d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+                document.getElementById('tx-data').value = d.toISOString().slice(0, 16);
+            }
+
+            document.getElementById('tx-conto').value = tx.Conto || 'Banca';
+            if (tipo === 'Trasferimento') {
+                document.getElementById('tx-conto-dest').value = tx.ContoDest || 'Risparmi';
+            } else {
+                const catSel = document.getElementById('tx-categoria');
+                if (tx.Categoria && ![...catSel.options].some(o => o.value === tx.Categoria)) {
+                    const opt = document.createElement('option');
+                    opt.value = tx.Categoria;
+                    opt.textContent = tx.Categoria;
+                    catSel.appendChild(opt);
+                }
+                catSel.value = tx.Categoria || 'Altro';
+            }
+            document.getElementById('tx-descrizione').value = tx.Descrizione || '';
+
+            const modal = document.getElementById('new-tx-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeNewModal() {
+            const modal = document.getElementById('new-tx-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        async function submitTransactionForm(e) {
             e.preventDefault();
+            const editId = document.getElementById('tx-edit-id').value;
             const tipo = document.getElementById('tx-tipo').value;
             const importo = parseFloat(document.getElementById('tx-importo').value);
             const data = document.getElementById('tx-data').value;
@@ -777,7 +969,7 @@
 
             if (!importo || importo <= 0) return;
 
-            const newTx = {
+            const payload = {
                 Data: data,
                 Importo: importo,
                 Tipo: tipo,
@@ -787,6 +979,41 @@
                 Descrizione: descrizione
             };
 
+            if (editId) {
+                const idx = transactions.findIndex(t => String(t.Id) === String(editId));
+                if (idx === -1) return;
+                const currentId = transactions[idx].Id;
+
+                if (supabaseClient) {
+                    try {
+                        const { error } = await supabaseClient
+                            .from('movimenti')
+                            .update({
+                                data: payload.Data,
+                                importo: payload.Importo,
+                                tipo: payload.Tipo,
+                                categoria: payload.Categoria,
+                                conto: payload.Conto,
+                                conto_dest: payload.ContoDest,
+                                descrizione: payload.Descrizione
+                            })
+                            .eq('id', currentId);
+                        if (error) throw error;
+                    } catch (err) {
+                        console.error(err);
+                        showToast('Errore aggiornamento su Supabase, salvato in locale', 'info');
+                    }
+                }
+
+                transactions[idx] = { ...transactions[idx], ...payload };
+                persistData();
+                closeNewModal();
+                refreshAll();
+                showToast('Movimento aggiornato');
+                return;
+            }
+
+            const newTx = { ...payload };
             if (supabaseClient) {
                 try {
                     const { data: inserted, error } = await supabaseClient
@@ -816,8 +1043,6 @@
             transactions.push(newTx);
             persistData();
             closeNewModal();
-            document.getElementById('new-tx-form').reset();
-            setModalType('Uscita');
             refreshAll();
             showToast(supabaseClient ? 'Movimento salvato su Supabase!' : 'Movimento aggiunto in locale');
         }
@@ -832,10 +1057,268 @@
                     showToast('Errore eliminazione su Supabase', 'info');
                 }
             }
-            transactions = transactions.filter(t => t.Id !== id);
+            transactions = transactions.filter(t => String(t.Id) !== String(id));
             persistData();
             refreshAll();
             showToast('Movimento eliminato');
+        }
+
+        // ======================== MOVIMENTI RICORRENTI ========================
+        function populateRecCategories(type) {
+            const sel = document.getElementById('rec-categoria');
+            if (!sel) return;
+            const list = type === 'Entrata' ? CATEGORIE_ENTRATA : CATEGORIE_SPESA;
+            sel.innerHTML = list.map(c => `<option value="${c}">${c}</option>`).join('');
+        }
+
+        function setRecType(type) {
+            document.getElementById('rec-tipo').value = type;
+            ['Uscita', 'Entrata', 'Trasferimento'].forEach(t => {
+                const btn = document.getElementById(`btn-rec-type-${t}`);
+                if (t === type) {
+                    const color = t === 'Entrata' ? 'text-emerald-600' : (t === 'Uscita' ? 'text-rose-600' : 'text-blue-600');
+                    btn.className = `py-2 rounded-lg text-xs font-semibold bg-white ${color} shadow-sm`;
+                } else {
+                    btn.className = 'py-2 rounded-lg text-xs font-semibold text-slate-600';
+                }
+            });
+            const isTr = type === 'Trasferimento';
+            document.getElementById('rec-dest-wrap').classList.toggle('hidden', !isTr);
+            document.getElementById('rec-cat-wrap').classList.toggle('hidden', isTr);
+            if (!isTr) populateRecCategories(type);
+        }
+
+        function openRecurringModal() {
+            document.getElementById('rec-edit-id').value = '';
+            document.getElementById('rec-modal-title').textContent = 'Nuovo movimento ricorrente';
+            document.getElementById('recurring-form').reset();
+            setRecType('Uscita');
+            document.getElementById('rec-frequenza').value = 'mensile';
+            document.getElementById('rec-attivo').checked = true;
+
+            const today = new Date();
+            today.setMinutes(today.getMinutes() - today.getTimezoneOffset());
+            document.getElementById('rec-next-date').value = today.toISOString().slice(0, 10);
+
+            const modal = document.getElementById('recurring-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function openEditRecurringModal(id) {
+            const rec = recurringTransactions.find(r => String(r.id) === String(id));
+            if (!rec) return;
+
+            document.getElementById('rec-edit-id').value = String(rec.id);
+            document.getElementById('rec-modal-title').textContent = 'Modifica movimento ricorrente';
+
+            const tipo = rec.tipo || 'Uscita';
+            setRecType(tipo);
+
+            document.getElementById('rec-importo').value = Math.abs(Number(rec.importo) || 0);
+            document.getElementById('rec-frequenza').value = rec.frequenza || 'mensile';
+            document.getElementById('rec-next-date').value = (rec.nextDate || '').slice(0, 10);
+            document.getElementById('rec-conto').value = rec.conto || 'Banca';
+            if (tipo === 'Trasferimento') {
+                document.getElementById('rec-conto-dest').value = rec.contoDest || 'Risparmi';
+            } else {
+                const catSel = document.getElementById('rec-categoria');
+                if (rec.categoria && ![...catSel.options].some(o => o.value === rec.categoria)) {
+                    const opt = document.createElement('option');
+                    opt.value = rec.categoria;
+                    opt.textContent = rec.categoria;
+                    catSel.appendChild(opt);
+                }
+                catSel.value = rec.categoria || 'Altro';
+            }
+            document.getElementById('rec-descrizione').value = rec.descrizione || '';
+            document.getElementById('rec-attivo').checked = rec.attivo !== false;
+
+            const modal = document.getElementById('recurring-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeRecurringModal() {
+            const modal = document.getElementById('recurring-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function submitRecurringForm(e) {
+            e.preventDefault();
+            const editId = document.getElementById('rec-edit-id').value;
+            const tipo = document.getElementById('rec-tipo').value;
+            const importo = parseFloat(document.getElementById('rec-importo').value);
+            const frequenza = document.getElementById('rec-frequenza').value;
+            const nextDate = document.getElementById('rec-next-date').value;
+            const conto = document.getElementById('rec-conto').value;
+            const contoDest = document.getElementById('rec-conto-dest').value;
+            const categoria = tipo === 'Trasferimento' ? 'Trasferimento' : (document.getElementById('rec-categoria').value || 'Altro');
+            const descrizione = document.getElementById('rec-descrizione').value.trim();
+            const attivo = document.getElementById('rec-attivo').checked;
+
+            if (!importo || importo <= 0 || !nextDate) return;
+
+            const dataObj = {
+                tipo,
+                importo,
+                frequenza,
+                nextDate,
+                conto,
+                contoDest: tipo === 'Trasferimento' ? contoDest : null,
+                categoria,
+                descrizione,
+                attivo
+            };
+
+            if (editId) {
+                const idx = recurringTransactions.findIndex(r => String(r.id) === String(editId));
+                if (idx !== -1) {
+                    recurringTransactions[idx] = { ...recurringTransactions[idx], ...dataObj };
+                }
+                showToast('Ricorrenza aggiornata');
+            } else {
+                const newId = recurringTransactions.length
+                    ? Math.max(...recurringTransactions.map(r => Number(r.id) || 0)) + 1
+                    : 1;
+                recurringTransactions.push({ id: newId, ...dataObj });
+                showToast('Movimento ricorrente aggiunto');
+            }
+
+            persistData();
+            closeRecurringModal();
+            processRecurringTransactions(true);
+            refreshAll();
+        }
+
+        function toggleRecurringActive(id) {
+            const rec = recurringTransactions.find(r => String(r.id) === String(id));
+            if (!rec) return;
+            rec.attivo = rec.attivo === false ? true : false;
+            persistData();
+            renderRecurringList();
+            showToast(rec.attivo ? 'Ricorrenza riattivata' : 'Ricorrenza messa in pausa');
+        }
+
+        function deleteRecurring(id) {
+            recurringTransactions = recurringTransactions.filter(r => String(r.id) !== String(id));
+            persistData();
+            renderRecurringList();
+            showToast('Movimento ricorrente annullato');
+        }
+
+        function advanceDateByFrequency(dateStr, freq) {
+            const d = new Date(`${dateStr.slice(0, 10)}T12:00:00`);
+            if (freq === 'settimanale') d.setDate(d.getDate() + 7);
+            else if (freq === 'annuale') d.setFullYear(d.getFullYear() + 1);
+            else d.setMonth(d.getMonth() + 1);
+            return d.toISOString().slice(0, 10);
+        }
+
+        async function processRecurringTransactions(silent = true) {
+            const todayStr = new Date().toISOString().slice(0, 10);
+            let createdCount = 0;
+
+            for (const rec of recurringTransactions) {
+                if (rec.attivo === false || !rec.nextDate) continue;
+                let guard = 0;
+                while (rec.nextDate <= todayStr && guard < 24) {
+                    guard++;
+                    const txData = `${rec.nextDate}T09:00:00`;
+                    const newTx = {
+                        Data: txData,
+                        Importo: Math.abs(Number(rec.importo) || 0),
+                        Tipo: rec.tipo,
+                        Categoria: rec.tipo === 'Trasferimento' ? 'Trasferimento' : (rec.categoria || 'Altro'),
+                        Conto: rec.conto,
+                        ContoDest: rec.tipo === 'Trasferimento' ? rec.contoDest : null,
+                        Descrizione: rec.descrizione ? `${rec.descrizione} (ricorrente)` : 'Movimento ricorrente'
+                    };
+
+                    if (supabaseClient) {
+                        try {
+                            const { data: inserted, error } = await supabaseClient
+                                .from('movimenti')
+                                .insert([{
+                                    data: newTx.Data,
+                                    importo: newTx.Importo,
+                                    tipo: newTx.Tipo,
+                                    categoria: newTx.Categoria,
+                                    conto: newTx.Conto,
+                                    conto_dest: newTx.ContoDest,
+                                    descrizione: newTx.Descrizione
+                                }])
+                                .select()
+                                .single();
+                            if (!error && inserted) newTx.Id = inserted.id;
+                        } catch (e) {
+                            console.warn('Errore insert ricorrente Supabase:', e);
+                        }
+                    }
+
+                    if (!newTx.Id) {
+                        newTx.Id = transactions.length ? Math.max(...transactions.map(t => Number(t.Id) || 0)) + 1 : 1;
+                    }
+
+                    transactions.push(newTx);
+                    createdCount++;
+                    rec.nextDate = advanceDateByFrequency(rec.nextDate, rec.frequenza || 'mensile');
+                }
+            }
+
+            if (createdCount > 0) {
+                persistData();
+                if (!silent) showToast(`Applicate ${createdCount} occorrenze ricorrenti`);
+            } else if (!silent) {
+                showToast('Nessuna occorrenza ricorrente da applicare oggi', 'info');
+            }
+        }
+
+        function renderRecurringList() {
+            const container = document.getElementById('recurring-list');
+            if (!container) return;
+
+            if (!recurringTransactions.length) {
+                container.innerHTML = '<p class="text-sm text-slate-400 text-center py-6">Nessun movimento ricorrente configurato.</p>';
+                return;
+            }
+
+            const freqLabel = { settimanale: 'Settimanale', mensile: 'Mensile', annuale: 'Annuale' };
+
+            container.innerHTML = recurringTransactions.map(rec => {
+                const isActive = rec.attivo !== false;
+                const isEntrata = rec.tipo === 'Entrata';
+                const isTr = rec.tipo === 'Trasferimento';
+                const amtColor = isEntrata ? 'text-emerald-600' : (isTr ? 'text-blue-600' : 'text-rose-600');
+                const sign = isEntrata ? '+' : (isTr ? '⇄ ' : '-');
+                const title = rec.descrizione || (isTr ? `Da ${rec.conto} a ${rec.contoDest || ''}` : (rec.categoria || 'Ricorrente'));
+
+                return `
+                    <div class="py-3.5 flex items-center justify-between gap-3 ${isActive ? '' : 'opacity-60'}">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <p class="font-semibold text-slate-900 text-sm truncate">${title}</p>
+                                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">${freqLabel[rec.frequenza] || 'Mensile'}</span>
+                                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}">${isActive ? 'Attivo' : 'In pausa'}</span>
+                            </div>
+                            <p class="text-xs text-slate-400 mt-0.5">Prossima: ${formatDateIT(rec.nextDate)} • ${rec.conto}${isTr ? ` → ${rec.contoDest}` : ` • ${rec.categoria || 'Altro'}`}</p>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <span class="font-bold text-sm mr-1 ${amtColor}">${sign}${formatCurrency(rec.importo)}</span>
+                            <button type="button" onclick="toggleRecurringActive('${rec.id}')" title="${isActive ? 'Metti in pausa' : 'Riattiva'}" class="p-1.5 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors">
+                                <i data-lucide="${isActive ? 'pause-circle' : 'play-circle'}" class="w-4 h-4"></i>
+                            </button>
+                            <button type="button" onclick="openEditRecurringModal('${rec.id}')" title="Modifica ricorrente" class="p-1.5 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
+                                <i data-lucide="pencil" class="w-4 h-4"></i>
+                            </button>
+                            <button type="button" onclick="deleteRecurring('${rec.id}')" title="Annulla ricorrente" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
         }
 
         // ======================== SUPABASE CLOUD ========================
@@ -1047,6 +1530,10 @@
             if (tabId === 'home') renderHomeChart();
             if (tabId === 'statistiche') renderStatsCharts();
             if (tabId === 'riepilogo') populatePdfPeriodSelect();
+            if (tabId === 'impostazioni') {
+                renderRecurringList();
+                safeIcons();
+            }
             syncMobileDockClearance();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
@@ -1109,7 +1596,7 @@
                     if (runningBal[tx.Conto] !== undefined) runningBal[tx.Conto] -= amt;
                 } else if (tx.Tipo === 'Trasferimento') {
                     if (runningBal[tx.Conto] !== undefined) runningBal[tx.Conto] -= amt;
-                    if (tx.ContoDest && runningBal[tx.ContoDest] !== undefined) runningBal[tx.ContoDest] += amt;
+                    if (runningBal[tx.ContoDest] !== undefined) runningBal[tx.ContoDest] += amt;
                 }
 
                 monthMap[mk].banca = runningBal.Banca;
@@ -1311,12 +1798,13 @@
             renderHome();
             renderMovimenti();
             renderRiepilogo();
+            renderRecurringList();
             renderStatsCharts();
             safeIcons();
             syncMobileDockClearance();
         }
 
-        function createTxRowHTML(tx, showDelete = false) {
+        function createTxRowHTML(tx, showActions = false) {
             const isEntrata = tx.Tipo === 'Entrata';
             const isTr = tx.Tipo === 'Trasferimento';
             const amtColor = isEntrata ? 'text-emerald-600' : (isTr ? 'text-blue-600' : 'text-rose-600');
@@ -1345,10 +1833,13 @@
                             </div>
                         </div>
                     </div>
-                    <div class="flex items-center gap-2.5 shrink-0">
-                        <span class="font-bold text-sm sm:text-base ${amtColor}">${sign}${formatCurrency(tx.Importo)}</span>
-                        ${showDelete ? `
-                            <button type="button" onclick="deleteTransaction(${tx.Id})" title="Elimina" class="p-1.5 text-slate-300 hover:text-rose-500 hover:bg-rose-50 rounded-lg transition-colors">
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <span class="font-bold text-sm sm:text-base mr-1 ${amtColor}">${sign}${formatCurrency(tx.Importo)}</span>
+                        ${showActions ? `
+                            <button type="button" onclick="openEditTransactionModal('${tx.Id}')" title="Modifica" class="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
+                                <i data-lucide="pencil" class="w-4 h-4"></i>
+                            </button>
+                            <button type="button" onclick="deleteTransaction('${tx.Id}')" title="Elimina" class="p-1.5 text-slate-300 hover:text-rose-500 hover:bg-rose-50 rounded-lg transition-colors">
                                 <i data-lucide="trash-2" class="w-4 h-4"></i>
                             </button>
                         ` : ''}
@@ -1652,18 +2143,6 @@
         }
 
         // ======================== AZIONI & MODALE ========================
-        function openNewModal() {
-            const modal = document.getElementById('new-tx-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeNewModal() {
-            const modal = document.getElementById('new-tx-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
         function saveInitialBalances() {
             initialBalances = {
                 Banca: parseFloat(document.getElementById('init-banca').value) || 0,
@@ -1688,7 +2167,7 @@
         }
 
         function exportCurrentJSON() {
-            const blob = new Blob([JSON.stringify({ initialBalances, transactions }, null, 2)], { type: 'application/json' });
+            const blob = new Blob([JSON.stringify({ initialBalances, transactions, recurringTransactions }, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
