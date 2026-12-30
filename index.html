@@ -1,10 +1,1479 @@
-<!doctype html>
-<html lang="it"><head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0e2534"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Le mie spese"><title>Le mie spese</title><style>
-:root{font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#142b3b;background:#edf3f5}*{box-sizing:border-box}body{margin:0}.app{max-width:520px;margin:auto;min-height:100dvh;background:#f6f9fa;padding:24px 20px 100px}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}header h1{font-size:26px;margin:0}header small{color:#607480}.avatar{background:#d6e8e8;border-radius:50%;padding:12px;font-size:20px}.hero{background:linear-gradient(135deg,#10364a,#176b69);color:white;border-radius:24px;padding:25px;box-shadow:0 14px 28px #123e4830}.hero small{opacity:.8}.hero h2{font-size:28px;margin:12px 0}.muted{color:#607480}.hero p{font-size:13px;opacity:.85;margin:0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}.tile,.panel{background:white;border-radius:19px;padding:18px;box-shadow:0 4px 18px #193e4b0a}.tile b{display:block;font-size:22px;margin-top:9px}.tile small{color:#607480}.section-title{font-size:18px;margin:25px 0 12px}.primary{display:block;width:100%;border:0;background:#087d78;color:white;text-align:center;text-decoration:none;border-radius:16px;padding:17px;font-weight:750;font-size:16px;cursor:pointer}.panel p{line-height:1.5;color:#607480}.panel h3{margin-top:0}.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);max-width:520px;width:100%;background:white;display:flex;padding:12px 8px max(12px,env(safe-area-inset-bottom));box-shadow:0 -5px 22px #193e4b16}.tabs button{flex:1;border:0;background:none;color:#607480;font:inherit;font-size:12px;padding:6px;cursor:pointer}.tabs button[aria-selected=true]{color:#087d78;font-weight:750}.tabs span{display:block;font-size:23px;margin-bottom:4px}.view[hidden]{display:none}button:focus-visible,a:focus-visible{outline:3px solid #ffad46;outline-offset:3px}@media(prefers-color-scheme:dark){:root{background:#0c1c24;color:#eaf3f6}.app{background:#10222b}.tile,.panel,.tabs{background:#19323c}.muted,.tile small,.panel p,header small,.tabs button{color:#aec4cd}.avatar{background:#274a50}}
-</style></head><body><div class="app"><header><div><small>IL TUO BUDGET PERSONALE</small><h1>Le mie spese</h1></div><div class="avatar" aria-hidden="true">💳</div></header>
-<main><section class="view" id="home"><div class="hero"><small>Saldo complessivo</small><h2>Da collegare</h2><p>I dati verranno mostrati dopo il collegamento a Excel.</p></div><div class="grid"><div class="tile">📈 <small>Entrate</small><b>—</b></div><div class="tile">📉 <small>Uscite</small><b>—</b></div></div><h2 class="section-title">Nuovo movimento</h2><a class="primary" href="https://forms.cloud.microsoft/r/Dms0RD0yiQ" target="_blank" rel="noopener noreferrer">＋ Aggiungi entrata o uscita ↗</a><h2 class="section-title">Il tuo archivio</h2><div class="panel"><h3>☁️ Microsoft Forms + Excel</h3><p>Il modulo registra le risposte nel tuo file Excel su OneDrive. Usa i pulsanti Movimenti e Statistiche per aprire il workbook online.</p></div></section>
-<section class="view" id="movimenti" hidden><h2>Movimenti</h2><div class="panel"><h3>Apri il registro Excel</h3><p>Visualizza e consulta i movimenti registrati nel tuo file su OneDrive. Il file si apre in Excel online.</p><a class="primary" href="https://1drv.ms/x/c/a88c102e4b98c71c/IQBoZ_RGMpSkTpl8bEnFRufxAQTEVvg2vZsNV8mNrjsMkNk?e=QBfMox" target="_blank" rel="noopener noreferrer">Apri Movimenti in Excel ↗</a></div></section>
-<section class="view" id="statistiche" hidden><h2>Statistiche</h2><div class="panel"><h3>Consulta le statistiche in Excel</h3><p>Apri il workbook su OneDrive per vedere i grafici e le statistiche aggiornate in Excel. I grafici non vengono incorporati direttamente nell’app.</p><a class="primary" href="https://1drv.ms/x/c/a88c102e4b98c71c/IQBoZ_RGMpSkTpl8bEnFRufxAQTEVvg2vZsNV8mNrjsMkNk?e=QBfMox" target="_blank" rel="noopener noreferrer">Apri Excel e le statistiche ↗</a></div></section>
-<section class="view" id="info" hidden><h2>Informazioni</h2><div class="panel"><h3>Origine dati</h3><p>Microsoft Forms: collegato tramite link.<br>Excel su OneDrive: collegamento diretto al workbook online.</p><p>Non vengono memorizzate credenziali nell'app.</p><p>Fatta dal prof per la sua trottolina</p></div></section></main></div>
-<nav class="tabs" aria-label="Navigazione principale"><button type="button" data-view="home" aria-selected="true"><span>⌂</span>Home</button><button type="button" data-view="movimenti" aria-selected="false"><span>☷</span>Movimenti</button><button type="button" data-view="statistiche" aria-selected="false"><span>▥</span>Statistiche</button><button type="button" data-view="info" aria-selected="false"><span>⚙</span>Info</button></nav>
-<script>const buttons=document.querySelectorAll('.tabs button');const views=document.querySelectorAll('.view');buttons.forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.view;views.forEach(v=>v.hidden=v.id!==id);buttons.forEach(x=>x.setAttribute('aria-selected',String(x===b)));window.scrollTo({top:0,behavior:'instant'});}));</script></body></html>
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Finanze Personali</title>
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="icon" type="image/png" href="apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Finanze">
+    <!-- Font Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js per i grafici -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- SheetJS per leggere file Excel .xlsx / .csv direttamente nel browser -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+    <!-- MSAL Browser per autenticazione Microsoft personale gratuita -->
+    <script src="https://alcdn.msauth.net/browser/2.38.0/js/msal-browser.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+                    },
+                    colors: {
+                        appbg: '#F5F7FA',
+                        banca: '#3B82F6',
+                        contanti: '#F59E0B',
+                        risparmi: '#8B5CF6',
+                        entrata: '#10B981',
+                        uscita: '#F43F5E',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f5f5f7;
+            color: #0F172A;
+            -webkit-tap-highlight-color: transparent;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        /* Nasconde la scrollbar mantenendo lo scorrimento fluido */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Safe area per iPhone con notch / home indicator */
+        .pb-safe {
+            padding-bottom: env(safe-area-inset-bottom, 16px);
+        }
+        .card-shadow {
+            box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.03);
+        }
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.25s ease-out;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .nav-btn.active {
+            color: #0F172A;
+        }
+        .nav-btn-mobile.active {
+            color: #2563EB;
+        }
+        .nav-btn-mobile.active .icon-wrap {
+            background-color: #EFF6FF;
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col md:flex-row">
+
+    <!-- Sidebar Desktop -->
+    <aside class="hidden md:flex md:flex-col md:w-64 md:fixed md:inset-y-0 bg-white border-r border-slate-200/80 z-30">
+        <div class="p-6 flex items-center gap-3 border-b border-slate-100">
+            <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-blue-500/20">
+                <i data-lucide="wallet" class="w-5 h-5"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-slate-900 leading-tight">Finanze</h1>
+                <p class="text-xs text-slate-500">Gestionale personale</p>
+            </div>
+        </div>
+
+        <nav class="flex-1 p-4 space-y-1.5">
+            <button onclick="switchTab('home')" data-tab="home" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors active">
+                <i data-lucide="home" class="w-5 h-5"></i>
+                <span>Home</span>
+            </button>
+            <button onclick="switchTab('movimenti')" data-tab="movimenti" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">
+                <i data-lucide="list" class="w-5 h-5"></i>
+                <span>Movimenti</span>
+            </button>
+            <button onclick="switchTab('statistiche')" data-tab="statistiche" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">
+                <i data-lucide="pie-chart" class="w-5 h-5"></i>
+                <span>Statistiche</span>
+            </button>
+            <button onclick="switchTab('riepilogo')" data-tab="riepilogo" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">
+                <i data-lucide="calendar" class="w-5 h-5"></i>
+                <span>Riepilogo mensile</span>
+            </button>
+            <button onclick="switchTab('impostazioni')" data-tab="impostazioni" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">
+                <i data-lucide="settings" class="w-5 h-5"></i>
+                <span>Impostazioni</span>
+            </button>
+        </nav>
+
+        <div class="p-4 border-t border-slate-100">
+            <button onclick="openNewModal()" class="w-full py-3 px-4 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all shadow-sm">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span>Nuovo movimento</span>
+            </button>
+            <div class="mt-3 flex items-center justify-between text-[11px] text-slate-400 px-1">
+                <span>Dati in locale</span>
+                <span id="sidebar-tx-count">4 movimenti</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Container -->
+    <div class="flex-1 md:pl-64 flex flex-col min-h-screen">
+        <!-- Mobile Top Header -->
+        <header class="sticky top-0 z-20 bg-white/80 backdrop-blur-md border-b border-slate-200/70 px-4 py-3 flex items-center justify-between md:hidden">
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-sm">
+                    <i data-lucide="wallet" class="w-4 h-4"></i>
+                </div>
+                <span id="mobile-header-title" class="font-bold text-slate-900 text-base">Home</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="syncFromOneDrive(false)" title="Aggiorna da OneDrive" class="p-1.5 bg-slate-100 text-slate-700 rounded-full active:scale-95 transition-transform">
+                    <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                </button>
+                <button onclick="openNewModal()" class="px-3 py-1.5 bg-slate-900 text-white rounded-full text-xs font-semibold flex items-center gap-1 shadow-sm active:scale-95 transition-transform">
+                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                    <span>Nuovo</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Content Area -->
+        <main class="flex-1 w-full max-w-5xl mx-auto p-4 sm:p-6 pb-28 md:pb-10">
+
+            <!-- Toast Notification -->
+            <div id="toast" class="fixed top-4 right-4 z-50 hidden transform transition-all duration-300 translate-y-[-10px] opacity-0">
+                <div class="bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-sm font-medium max-w-sm">
+                    <i id="toast-icon" data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                    <span id="toast-msg">Operazione completata</span>
+                </div>
+            </div>
+
+            <!-- ==================== TAB 1: HOME ==================== -->
+            <section id="tab-home" class="tab-content active space-y-5">
+                <div class="hidden md:flex items-center justify-between">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-900">Riepilogo</h2>
+                        <p class="text-sm text-slate-500">Situazione aggiornata di tutti i tuoi conti</p>
+                    </div>
+                    <div class="flex items-center gap-2 bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-600 shadow-sm">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                        <span id="data-source-badge">Dati di esempio (Spese 1.xlsx)</span>
+                    </div>
+                </div>
+
+                <!-- Hero Card Saldo Totale -->
+                <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 text-white p-6 sm:p-8 shadow-xl shadow-slate-900/10">
+                    <div class="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-blue-500/20 blur-2xl"></div>
+                    <div class="absolute -left-12 -bottom-12 w-40 h-40 rounded-full bg-emerald-500/15 blur-2xl"></div>
+                    <div class="relative z-10 flex flex-col sm:flex-row sm:items-end justify-between gap-5">
+                        <div>
+                            <p class="text-slate-300 text-xs sm:text-sm font-medium uppercase tracking-wider mb-1">Patrimonio totale</p>
+                            <h3 id="home-saldo-totale" class="text-3xl sm:text-5xl font-extrabold tracking-tight">€ 0,00</h3>
+                        </div>
+                        <div class="flex gap-2.5 sm:gap-3">
+                            <div class="bg-white/10 backdrop-blur-md border border-white/10 rounded-2xl px-3.5 py-2.5 flex-1 sm:flex-initial">
+                                <div class="flex items-center gap-1.5 text-emerald-300 text-xs font-medium mb-0.5">
+                                    <i data-lucide="arrow-down-left" class="w-3.5 h-3.5"></i>
+                                    <span>Entrate</span>
+                                </div>
+                                <p id="home-month-entrate" class="text-sm sm:text-base font-bold text-white">€ 0,00</p>
+                    <div class="flex items-center gap-2">
+                        <button onclick="syncFromOneDrive(false)" class="px-3 py-2 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 shadow-sm flex items-center gap-1.5 transition-colors">
+                            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                            <span>Aggiorna</span>
+                        </button>
+                        <div class="flex items-center gap-2 bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-600 shadow-sm">
+                            <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                            <span id="data-source-badge">Dati di esempio (Spese 1.xlsx)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3 Conti Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                    <div class="bg-white rounded-2xl p-4 sm:p-5 card-shadow border border-slate-100 flex items-center justify-between">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-11 h-11 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                                <i data-lucide="landmark" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs font-medium text-slate-500">Banca</p>
+                                <p id="home-saldo-banca" class="text-lg font-bold text-slate-900">€ 0,00</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-2xl p-4 sm:p-5 card-shadow border border-slate-100 flex items-center justify-between">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                                <i data-lucide="banknote" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs font-medium text-slate-500">Contanti</p>
+                                <p id="home-saldo-contanti" class="text-lg font-bold text-slate-900">€ 0,00</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-2xl p-4 sm:p-5 card-shadow border border-slate-100 flex items-center justify-between">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-11 h-11 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
+                                <i data-lucide="piggy-bank" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs font-medium text-slate-500">Risparmi</p>
+                                <p id="home-saldo-risparmi" class="text-lg font-bold text-slate-900">€ 0,00</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Grafico Andamento Finanziario -->
+                <div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-base">Andamento finanziario</h3>
+                            <p class="text-xs text-slate-500">Evoluzione del patrimonio nel tempo</p>
+                        </div>
+                        <span class="text-xs font-medium text-blue-600 bg-blue-50 px-2.5 py-1 rounded-full">Live</span>
+                    </div>
+                    <div class="relative w-full h-56 sm:h-64">
+                        <canvas id="homeTrendChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Ultimi Movimenti -->
+                <div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-bold text-slate-900 text-base">Ultimi movimenti</h3>
+                        <button onclick="switchTab('movimenti')" class="text-xs font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-1">
+                            <span>Vedi tutti</span>
+                            <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                    <div id="home-recent-list" class="divide-y divide-slate-100"></div>
+                </div>
+            </section>
+
+            <!-- ==================== TAB 2: MOVIMENTI ==================== -->
+            <section id="tab-movimenti" class="tab-content space-y-5">
+                <div class="hidden md:flex items-center justify-between">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-900">Storico movimenti</h2>
+                        <p class="text-sm text-slate-500">Cerca e filtra tutte le entrate, uscite e trasferimenti</p>
+                    </div>
+                    <button onclick="openNewModal()" class="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-sm font-semibold flex items-center gap-2 transition-colors">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>Aggiungi</span>
+                    </button>
+                </div>
+
+                <!-- Ricerca e Filtri -->
+                <div class="bg-white rounded-3xl p-4 card-shadow border border-slate-100 space-y-3">
+                    <div class="relative">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input id="filter-search" type="text" placeholder="Cerca per categoria, descrizione, conto o importo..." oninput="renderMovimenti()"
+                            class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all">
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                        <select id="filter-month" onchange="renderMovimenti()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-700 focus:outline-none focus:border-blue-500">
+                            <option value="all">Tutti i mesi</option>
+                        </select>
+                        <select id="filter-type" onchange="renderMovimenti()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-700 focus:outline-none focus:border-blue-500">
+                            <option value="all">Tutti i tipi</option>
+                            <option value="Entrata">Entrata</option>
+                            <option value="Uscita">Uscita</option>
+                            <option value="Trasferimento">Trasferimento</option>
+                        </select>
+                        <select id="filter-account" onchange="renderMovimenti()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-700 focus:outline-none focus:border-blue-500">
+                            <option value="all">Tutti i conti</option>
+                            <option value="Banca">Banca</option>
+                            <option value="Contanti">Contanti</option>
+                            <option value="Risparmi">Risparmi</option>
+                        </select>
+                        <select id="filter-category" onchange="renderMovimenti()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-700 focus:outline-none focus:border-blue-500">
+                            <option value="all">Tutte le categorie</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Elenco Movimenti -->
+                <div class="bg-white rounded-3xl p-4 sm:p-5 card-shadow border border-slate-100">
+                    <div class="flex items-center justify-between mb-3 px-1">
+                        <span id="movimenti-count" class="text-xs font-semibold text-slate-500">0 movimenti trovati</span>
+                        <span id="movimenti-subtotal" class="text-xs font-bold text-slate-700">Bilancio filtro: € 0,00</span>
+                    </div>
+                    <div id="movimenti-list" class="divide-y divide-slate-100"></div>
+                </div>
+            </section>
+
+            <!-- ==================== TAB 3: STATISTICHE ==================== -->
+            <section id="tab-statistiche" class="tab-content space-y-5">
+                <div class="hidden md:block">
+                    <h2 class="text-2xl font-bold text-slate-900">Statistiche e analisi</h2>
+                    <p class="text-sm text-slate-500">Confronto entrate vs uscite, spese per categoria e andamento dei risparmi</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                    <!-- Grafico Entrate vs Uscite -->
+                    <div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100">
+                        <h3 class="font-bold text-slate-900 text-base mb-1">Entrate vs uscite</h3>
+                        <p class="text-xs text-slate-500 mb-4">Confronto mensile dei flussi di cassa</p>
+                        <div class="relative w-full h-64">
+                            <canvas id="statsBarChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Grafico Spese per Categoria -->
+                    <div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100">
+                        <h3 class="font-bold text-slate-900 text-base mb-1">Spese per categoria</h3>
+                        <p class="text-xs text-slate-500 mb-4">Distribuzione percentuale delle uscite</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+                            <div class="relative w-full h-52 flex items-center justify-center">
+                                <canvas id="statsCategoryChart"></canvas>
+                            </div>
+                            <div id="category-breakdown" class="space-y-2.5 max-h-52 overflow-y-auto pr-1"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Grafico Andamento Risparmi -->
+                <div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100">
+                    <h3 class="font-bold text-slate-900 text-base mb-1">Andamento dei risparmi</h3>
+                    <p class="text-xs text-slate-500 mb-4">Evoluzione del conto Risparmi rispetto al patrimonio totale</p>
+                    <div class="relative w-full h-64">
+                        <canvas id="statsSavingsChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== TAB 4: RIEPILOGO MENSILE ==================== -->
+            <section id="tab-riepilogo" class="tab-content space-y-5">
+                <div class="hidden md:block">
+                    <h2 class="text-2xl font-bold text-slate-900">Riepilogo mensile</h2>
+                    <p class="text-sm text-slate-500">Per ogni mese: entrate, uscite, bilancio netto e saldi finali per conto</p>
+                </div>
+
+                <div id="riepilogo-cards-container" class="space-y-4"></div>
+            </section>
+
+            <!-- ==================== TAB 5: IMPOSTAZIONI ==================== -->
+            <section id="tab-impostazioni" class="tab-content space-y-5">
+                <div class="hidden md:block">
+                    <h2 class="text-2xl font-bold text-slate-900">Impostazioni</h2>
+                    <p class="text-sm text-slate-500">Gestisci saldi iniziali, importazione Excel e collegamento OneDrive</p>
+                </div>
+
+                <!-- Saldi Iniziali -->
+                <div class="bg-white rounded-3xl p-5 sm:p-6 card-shadow border border-slate-100">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                            <i data-lucide="sliders-horizontal" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-slate-900">Saldi iniziali</h3>
+                            <p class="text-xs text-slate-500">Sommati automaticamente a tutti i movimenti registrati</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Banca (€)</label>
+                            <input id="init-banca" type="number" step="0.01" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Contanti (€)</label>
+                            <input id="init-contanti" type="number" step="0.01" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Risparmi (€)</label>
+                            <input id="init-risparmi" type="number" step="0.01" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500">
+                        </div>
+                    </div>
+                    <button onclick="saveInitialBalances()" class="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-sm font-semibold transition-colors">
+                        Salva saldi iniziali
+                    </button>
+                </div>
+
+                <!-- Importa Excel -->
+                <div class="bg-white rounded-3xl p-5 sm:p-6 card-shadow border border-slate-100">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                            <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-slate-900">Importa file Excel (.xlsx / .csv)</h3>
+                            <p class="text-xs text-slate-500">Legge direttamente il file di Microsoft Forms senza server esterni</p>
+                        </div>
+                    </div>
+
+                    <label for="excel-upload" class="block border-2 border-dashed border-slate-200 hover:border-blue-400 hover:bg-blue-50/30 rounded-2xl p-6 text-center cursor-pointer transition-all">
+                        <i data-lucide="upload-cloud" class="w-8 h-8 text-slate-400 mx-auto mb-2"></i>
+                        <p class="text-sm font-semibold text-slate-700">Tocca per caricare Spese 1.xlsx</p>
+                        <p class="text-xs text-slate-500 mt-1">Colonne riconosciute: Id, Ora di completamento, Importo, Tipo, Categoria spesa, Categoria entrata, Conto, Descrizione</p>
+                        <input id="excel-upload" type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleExcelUpload(event)">
+                    </label>
+
+                    <div class="mt-4 flex flex-wrap gap-2.5">
+                        <button onclick="resetDemoData()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors">
+                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                            <span>Ripristina dati di esempio</span>
+                        </button>
+                        <button onclick="exportCurrentJSON()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors">
+                            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                            <span>Esporta backup JSON</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Collegamento Microsoft Graph / OneDrive -->
+                <div class="bg-white rounded-3xl p-5 sm:p-6 card-shadow border border-slate-100">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                                <i data-lucide="cloud" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-slate-900">Sincronizzazione OneDrive</h3>
+                                <p class="text-xs text-slate-500">Account Microsoft personale gratuito (Microsoft Graph)</p>
+                            </div>
+                        </div>
+                        <span id="ms-status-badge" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold">Non connesso</span>
+                    </div>
+
+                    <div class="space-y-3 mb-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Client ID Azure (Gratuito)</label>
+                            <input id="ms-client-id" type="text" placeholder="es. 00000000-0000-0000-0000-000000000000" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Nome file su OneDrive</label>
+                            <input id="ms-file-path" type="text" value="Spese 1.xlsx" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-blue-500">
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-3">
+                        <button onclick="connectAndSyncOneDrive()" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-semibold flex items-center gap-2 transition-colors">
+                            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                            <span>Connetti e sincronizza con OneDrive</span>
+                        </button>
+                        <button id="ms-disconnect-btn" onclick="disconnectOneDrive()" class="hidden px-4 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl text-sm font-semibold transition-colors">
+                            Disconnetti
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Bottom Navigation Bar Mobile (iPhone style) -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white/90 backdrop-blur-lg border-t border-slate-200/80 z-30 pb-safe">
+        <div class="grid grid-cols-5 h-16">
+            <button onclick="switchTab('home')" data-tab="home" class="nav-btn-mobile flex flex-col items-center justify-center gap-0.5 text-slate-400 active">
+                <div class="icon-wrap px-3 py-1 rounded-full transition-colors">
+                    <i data-lucide="home" class="w-5 h-5"></i>
+                </div>
+                <span class="text-[10px] font-semibold">Home</span>
+            </button>
+            <button onclick="switchTab('movimenti')" data-tab="movimenti" class="nav-btn-mobile flex flex-col items-center justify-center gap-0.5 text-slate-400">
+                <div class="icon-wrap px-3 py-1 rounded-full transition-colors">
+                    <i data-lucide="list" class="w-5 h-5"></i>
+                </div>
+                <span class="text-[10px] font-semibold">Movimenti</span>
+            </button>
+            <button onclick="switchTab('statistiche')" data-tab="statistiche" class="nav-btn-mobile flex flex-col items-center justify-center gap-0.5 text-slate-400">
+                <div class="icon-wrap px-3 py-1 rounded-full transition-colors">
+                    <i data-lucide="pie-chart" class="w-5 h-5"></i>
+                </div>
+                <span class="text-[10px] font-semibold">Statistiche</span>
+            </button>
+            <button onclick="switchTab('riepilogo')" data-tab="riepilogo" class="nav-btn-mobile flex flex-col items-center justify-center gap-0.5 text-slate-400">
+                <div class="icon-wrap px-3 py-1 rounded-full transition-colors">
+                    <i data-lucide="calendar" class="w-5 h-5"></i>
+                </div>
+                <span class="text-[10px] font-semibold">Riepilogo</span>
+            </button>
+            <button onclick="switchTab('impostazioni')" data-tab="impostazioni" class="nav-btn-mobile flex flex-col items-center justify-center gap-0.5 text-slate-400">
+                <div class="icon-wrap px-3 py-1 rounded-full transition-colors">
+                    <i data-lucide="settings" class="w-5 h-5"></i>
+                </div>
+                <span class="text-[10px] font-semibold">Altro</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Modale Nuovo Movimento -->
+    <div id="new-tx-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/40 backdrop-blur-sm p-0 sm:p-4">
+        <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl transform transition-all">
+            <div class="flex items-center justify-between mb-5">
+                <h3 class="text-lg font-bold text-slate-900">Nuovo movimento</h3>
+                <button onclick="closeNewModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center hover:bg-slate-200">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <form id="new-tx-form" onsubmit="submitNewTransaction(event)" class="space-y-4">
+                <!-- Tipo Toggle -->
+                <div class="grid grid-cols-3 gap-2 p-1 bg-slate-100 rounded-xl">
+                    <button type="button" onclick="setModalType('Uscita')" id="btn-type-Uscita" class="py-2 rounded-lg text-xs font-semibold bg-white text-rose-600 shadow-sm">Uscita</button>
+                    <button type="button" onclick="setModalType('Entrata')" id="btn-type-Entrata" class="py-2 rounded-lg text-xs font-semibold text-slate-600">Entrata</button>
+                    <button type="button" onclick="setModalType('Trasferimento')" id="btn-type-Trasferimento" class="py-2 rounded-lg text-xs font-semibold text-slate-600">Trasferimento</button>
+                </div>
+                <input type="hidden" id="tx-tipo" value="Uscita">
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Importo (€)</label>
+                        <input id="tx-importo" type="number" step="0.01" min="0.01" required placeholder="0.00" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold focus:outline-none focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Data</label>
+                        <input id="tx-data" type="datetime-local" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:border-blue-500">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Conto</label>
+                        <select id="tx-conto" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-blue-500">
+                            <option value="Banca">Banca</option>
+                            <option value="Contanti">Contanti</option>
+                            <option value="Risparmi">Risparmi</option>
+                        </select>
+                    </div>
+                    <div id="tx-dest-wrap" class="hidden">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Verso conto</label>
+                        <select id="tx-conto-dest" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-blue-500">
+                            <option value="Risparmi">Risparmi</option>
+                            <option value="Banca">Banca</option>
+                            <option value="Contanti">Contanti</option>
+                        </select>
+                    </div>
+                    <div id="tx-cat-wrap">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Categoria</label>
+                        <input id="tx-categoria" type="text" placeholder="es. Spesa, Stipendio" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-blue-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Descrizione (opzionale)</label>
+                    <input id="tx-descrizione" type="text" placeholder="Aggiungi una nota..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-blue-500">
+                </div>
+
+                <button type="submit" class="w-full py-3 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-sm font-semibold shadow-md transition-all">
+                    Salva movimento
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // ======================== STATO E DATI INIZIALI ========================
+        // Dati reali precaricati dal file Spese 1.xlsx dell'utente
+        const DEFAULT_TRANSACTIONS = [
+            { Id: 1, Data: "2026-12-30T11:46:29", Importo: 30, Tipo: "Uscita", Categoria: "Beauty", Conto: "Banca", Descrizione: "" },
+            { Id: 2, Data: "2026-12-30T11:49:44", Importo: 22, Tipo: "Entrata", Categoria: "Rimborso", Conto: "Risparmi", Descrizione: "" },
+            { Id: 3, Data: "2026-12-30T12:00:56", Importo: 333, Tipo: "Uscita", Categoria: "Telefono", Conto: "Risparmi", Descrizione: "" },
+            { Id: 4, Data: "2026-12-30T12:36:11", Importo: 385, Tipo: "Entrata", Categoria: "Vendita", Conto: "Banca", Descrizione: "" }
+        ];
+
+        const STORAGE_KEY_TX = 'fp_transactions_v1';
+        const STORAGE_KEY_INIT = 'fp_initial_balances_v1';
+        const STORAGE_KEY_SOURCE = 'fp_data_source_v1';
+        const STORAGE_KEY_MS = 'fp_ms_config_v1';
+
+        let transactions = [];
+        let initialBalances = { Banca: 0, Contanti: 0, Risparmi: 0 };
+        let dataSourceLabel = 'Dati di esempio (Spese 1.xlsx)';
+        let charts = { homeTrend: null, statsBar: null, statsCategory: null, statsSavings: null };
+        let msalInstance = null;
+
+        // ======================== INIZIALIZZAZIONE ========================
+        function initApp() {
+            try {
+                const savedTx = localStorage.getItem(STORAGE_KEY_TX);
+                transactions = savedTx ? JSON.parse(savedTx) : [...DEFAULT_TRANSACTIONS];
+
+                const savedInit = localStorage.getItem(STORAGE_KEY_INIT);
+                if (savedInit) initialBalances = JSON.parse(savedInit);
+
+                const savedSource = localStorage.getItem(STORAGE_KEY_SOURCE);
+                if (savedSource) dataSourceLabel = savedSource;
+
+                const savedMs = localStorage.getItem(STORAGE_KEY_MS);
+                if (savedMs) {
+                    const ms = JSON.parse(savedMs);
+                    document.getElementById('ms-client-id').value = ms.clientId || '';
+                    document.getElementById('ms-file-path').value = ms.filePath || 'Spese 1.xlsx';
+                }
+            } catch (e) {
+                transactions = [...DEFAULT_TRANSACTIONS];
+            }
+
+            // Popola input saldi iniziali
+            document.getElementById('init-banca').value = initialBalances.Banca;
+            document.getElementById('init-contanti').value = initialBalances.Contanti;
+            document.getElementById('init-risparmi').value = initialBalances.Risparmi;
+
+            // Imposta data/ora default nel modale
+            const now = new Date();
+            now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+            document.getElementById('tx-data').value = now.toISOString().slice(0, 16);
+
+            lucide.createIcons();
+            refreshAll();
+
+            // Se c'è un Client ID salvato e un account MSAL in cache, aggiorna in automatico
+            initMsalAndAutoSync();
+        }
+
+        function persistData() {
+            localStorage.setItem(STORAGE_KEY_TX, JSON.stringify(transactions));
+            localStorage.setItem(STORAGE_KEY_INIT, JSON.stringify(initialBalances));
+            localStorage.setItem(STORAGE_KEY_SOURCE, dataSourceLabel);
+        }
+
+        // ======================== FORMATTAZIONE & HELPER ========================
+        function formatCurrency(val) {
+            return new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format(val || 0);
+        }
+
+        function formatDateIT(isoStr) {
+            if (!isoStr) return '';
+            const d = new Date(isoStr);
+            if (isNaN(d)) return isoStr;
+            return d.toLocaleDateString('it-IT', { day: '2-digit', month: 'short', year: 'numeric' });
+        }
+
+        function getMonthKey(isoStr) {
+            const d = new Date(isoStr);
+            if (isNaN(d)) return 'Sconosciuto';
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            return `${y}-${m}`;
+        }
+
+        function formatMonthLabel(monthKey) {
+            if (!monthKey || monthKey === 'Sconosciuto') return 'Altro';
+            const [y, m] = monthKey.split('-');
+            const d = new Date(Number(y), Number(m) - 1, 1);
+            const str = d.toLocaleDateString('it-IT', { month: 'long', year: 'numeric' });
+            return str.charAt(0).toUpperCase() + str.slice(1);
+        }
+
+        function showToast(msg, type = 'success') {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toast-icon');
+            const text = document.getElementById('toast-msg');
+            text.textContent = msg;
+            if (type === 'info') {
+                icon.setAttribute('data-lucide', 'info');
+                icon.className = 'w-4 h-4 text-blue-400 shrink-0';
+            } else {
+                icon.setAttribute('data-lucide', 'check-circle-2');
+                icon.className = 'w-4 h-4 text-emerald-400 shrink-0';
+            }
+            lucide.createIcons();
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.remove('translate-y-[-10px]', 'opacity-0');
+            }, 10);
+            setTimeout(() => {
+                toast.classList.add('translate-y-[-10px]', 'opacity-0');
+                setTimeout(() => toast.classList.add('hidden'), 300);
+            }, 3200);
+        }
+
+        // ======================== NAVIGAZIONE TAB ========================
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.getElementById(`tab-${tabId}`).classList.add('active');
+
+            document.querySelectorAll('.nav-btn, .nav-btn-mobile').forEach(btn => {
+                if (btn.dataset.tab === tabId) btn.classList.add('active');
+                else btn.classList.remove('active');
+            });
+
+            const titles = {
+                home: 'Home',
+                movimenti: 'Movimenti',
+                statistiche: 'Statistiche',
+                riepilogo: 'Riepilogo mensile',
+                impostazioni: 'Impostazioni'
+            };
+            document.getElementById('mobile-header-title').textContent = titles[tabId] || 'Finanze';
+
+            // Aggiorna i grafici quando la tab diventa visibile per evitare problemi di ridimensionamento
+            if (tabId === 'home') renderHomeChart();
+            if (tabId === 'statistiche') renderStatsCharts();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ======================== CALCOLI CONTABILI ========================
+        function calculateAccountBalances(txList = transactions) {
+            const bal = {
+                Banca: Number(initialBalances.Banca) || 0,
+                Contanti: Number(initialBalances.Contanti) || 0,
+                Risparmi: Number(initialBalances.Risparmi) || 0
+            };
+
+            txList.forEach(tx => {
+                const amt = Math.abs(Number(tx.Importo) || 0);
+                if (tx.Tipo === 'Entrata') {
+                    if (bal[tx.Conto] !== undefined) bal[tx.Conto] += amt;
+                } else if (tx.Tipo === 'Uscita') {
+                    if (bal[tx.Conto] !== undefined) bal[tx.Conto] -= amt;
+                } else if (tx.Tipo === 'Trasferimento') {
+                    if (bal[tx.Conto] !== undefined) bal[tx.Conto] -= amt;
+                    if (tx.ContoDest && bal[tx.ContoDest] !== undefined) bal[tx.ContoDest] += amt;
+                }
+            });
+            return bal;
+        }
+
+        function getSortedTransactions() {
+            return [...transactions].sort((a, b) => new Date(a.Data) - new Date(b.Data));
+        }
+
+        function computeMonthlySummaries() {
+            const sorted = getSortedTransactions();
+            const monthMap = {};
+            const runningBal = {
+                Banca: Number(initialBalances.Banca) || 0,
+                Contanti: Number(initialBalances.Contanti) || 0,
+                Risparmi: Number(initialBalances.Risparmi) || 0
+            };
+
+            sorted.forEach(tx => {
+                const mk = getMonthKey(tx.Data);
+                if (!monthMap[mk]) {
+                    monthMap[mk] = {
+                        monthKey: mk,
+                        label: formatMonthLabel(mk),
+                        entrate: 0,
+                        uscite: 0,
+                        banca: runningBal.Banca,
+                        contanti: runningBal.Contanti,
+                        risparmi: runningBal.Risparmi
+                    };
+                }
+
+                const amt = Math.abs(Number(tx.Importo) || 0);
+                if (tx.Tipo === 'Entrata') {
+                    monthMap[mk].entrate += amt;
+                    if (runningBal[tx.Conto] !== undefined) runningBal[tx.Conto] += amt;
+                } else if (tx.Tipo === 'Uscita') {
+                    monthMap[mk].uscite += amt;
+                    if (runningBal[tx.Conto] !== undefined) runningBal[tx.Conto] -= amt;
+                } else if (tx.Tipo === 'Trasferimento') {
+                    if (runningBal[tx.Conto] !== undefined) runningBal[tx.Conto] -= amt;
+                    if (tx.ContoDest && runningBal[tx.ContoDest] !== undefined) runningBal[tx.ContoDest] += amt;
+                }
+
+                monthMap[mk].banca = runningBal.Banca;
+                monthMap[mk].contanti = runningBal.Contanti;
+                monthMap[mk].risparmi = runningBal.Risparmi;
+            });
+
+            return Object.values(monthMap).sort((a, b) => a.monthKey.localeCompare(b.monthKey));
+        }
+
+        // ======================== RENDERING INTERFACCIA ========================
+        function refreshAll() {
+            document.getElementById('sidebar-tx-count').textContent = `${transactions.length} moviment${transactions.length === 1 ? 'o' : 'i'}`;
+            document.getElementById('data-source-badge').textContent = dataSourceLabel;
+
+            populateFilterOptions();
+            renderHome();
+            renderMovimenti();
+            renderRiepilogo();
+            renderStatsCharts();
+            lucide.createIcons();
+        }
+
+        function createTxRowHTML(tx, showDelete = false) {
+            const isEntrata = tx.Tipo === 'Entrata';
+            const isTr = tx.Tipo === 'Trasferimento';
+            const amtColor = isEntrata ? 'text-emerald-600' : (isTr ? 'text-blue-600' : 'text-rose-600');
+            const sign = isEntrata ? '+' : (isTr ? '⇄ ' : '-');
+            const iconBg = isEntrata ? 'bg-emerald-50 text-emerald-600' : (isTr ? 'bg-blue-50 text-blue-600' : 'bg-rose-50 text-rose-600');
+            const iconName = isEntrata ? 'arrow-down-left' : (isTr ? 'arrow-left-right' : 'arrow-up-right');
+
+            const contoBadgeColor = tx.Conto === 'Banca'
+                ? 'bg-blue-50 text-blue-700'
+                : (tx.Conto === 'Contanti' ? 'bg-amber-50 text-amber-700' : 'bg-purple-50 text-purple-700');
+
+            const catText = isTr ? `Da ${tx.Conto} a ${tx.ContoDest || ''}` : (tx.Categoria || 'Altro');
+
+            return `
+                <div class="py-3.5 flex items-center justify-between gap-3 group">
+                    <div class="flex items-center gap-3.5 min-w-0">
+                        <div class="w-10 h-10 rounded-2xl ${iconBg} flex items-center justify-center shrink-0">
+                            <i data-lucide="${iconName}" class="w-4 h-4"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="font-semibold text-slate-900 text-sm truncate">${catText}</p>
+                            <div class="flex items-center gap-2 mt-0.5 flex-wrap">
+                                <span class="text-xs text-slate-400">${formatDateIT(tx.Data)}</span>
+                                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${contoBadgeColor}">${tx.Conto}</span>
+                                ${tx.Descrizione ? `<span class="text-xs text-slate-500 truncate max-w-[140px]">• ${tx.Descrizione}</span>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2.5 shrink-0">
+                        <span class="font-bold text-sm sm:text-base ${amtColor}">${sign}${formatCurrency(tx.Importo)}</span>
+                        ${showDelete ? `
+                            <button onclick="deleteTransaction(${tx.Id})" title="Elimina" class="p-1.5 text-slate-300 hover:text-rose-500 hover:bg-rose-50 rounded-lg transition-colors">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderHome() {
+            const bal = calculateAccountBalances();
+            const totale = bal.Banca + bal.Contanti + bal.Risparmi;
+
+            document.getElementById('home-saldo-totale').textContent = formatCurrency(totale);
+            document.getElementById('home-saldo-banca').textContent = formatCurrency(bal.Banca);
+            document.getElementById('home-saldo-contanti').textContent = formatCurrency(bal.Contanti);
+            document.getElementById('home-saldo-risparmi').textContent = formatCurrency(bal.Risparmi);
+
+            const summaries = computeMonthlySummaries();
+            const latestMonth = summaries[summaries.length - 1];
+            document.getElementById('home-month-entrate').textContent = formatCurrency(latestMonth ? latestMonth.entrate : 0);
+            document.getElementById('home-month-uscite').textContent = formatCurrency(latestMonth ? latestMonth.uscite : 0);
+
+            const recent = [...transactions].sort((a, b) => new Date(b.Data) - new Date(a.Data)).slice(0, 5);
+            const recentEl = document.getElementById('home-recent-list');
+            recentEl.innerHTML = recent.length
+                ? recent.map(tx => createTxRowHTML(tx, false)).join('')
+                : '<p class="text-sm text-slate-400 text-center py-6">Nessun movimento registrato</p>';
+
+            renderHomeChart();
+        }
+
+        function populateFilterOptions() {
+            const monthSelect = document.getElementById('filter-month');
+            const catSelect = document.getElementById('filter-category');
+            const prevMonth = monthSelect.value;
+            const prevCat = catSelect.value;
+
+            const months = [...new Set(transactions.map(tx => getMonthKey(tx.Data)))].sort().reverse();
+            const cats = [...new Set(transactions.map(tx => tx.Categoria).filter(Boolean))].sort();
+
+            monthSelect.innerHTML = '<option value="all">Tutti i mesi</option>' +
+                months.map(m => `<option value="${m}">${formatMonthLabel(m)}</option>`).join('');
+            catSelect.innerHTML = '<option value="all">Tutte le categorie</option>' +
+                cats.map(c => `<option value="${c}">${c}</option>`).join('');
+
+            if (months.includes(prevMonth)) monthSelect.value = prevMonth;
+            if (cats.includes(prevCat)) catSelect.value = prevCat;
+        }
+
+        function renderMovimenti() {
+            const q = (document.getElementById('filter-search').value || '').toLowerCase();
+            const fMonth = document.getElementById('filter-month').value;
+            const fType = document.getElementById('filter-type').value;
+            const fAccount = document.getElementById('filter-account').value;
+            const fCat = document.getElementById('filter-category').value;
+
+            const filtered = [...transactions]
+                .sort((a, b) => new Date(b.Data) - new Date(a.Data))
+                .filter(tx => {
+                    if (fMonth !== 'all' && getMonthKey(tx.Data) !== fMonth) return false;
+                    if (fType !== 'all' && tx.Tipo !== fType) return false;
+                    if (fAccount !== 'all' && tx.Conto !== fAccount && tx.ContoDest !== fAccount) return false;
+                    if (fCat !== 'all' && tx.Categoria !== fCat) return false;
+                    if (q) {
+                        const hay = `${tx.Categoria || ''} ${tx.Descrizione || ''} ${tx.Conto || ''} ${tx.Importo}`.toLowerCase();
+                        if (!hay.includes(q)) return false;
+                    }
+                    return true;
+                });
+
+            let net = 0;
+            filtered.forEach(tx => {
+                if (tx.Tipo === 'Entrata') net += Number(tx.Importo) || 0;
+                else if (tx.Tipo === 'Uscita') net -= Number(tx.Importo) || 0;
+            });
+
+            document.getElementById('movimenti-count').textContent = `${filtered.length} moviment${filtered.length === 1 ? 'o' : 'i'} trovat${filtered.length === 1 ? 'o' : 'i'}`;
+            const subEl = document.getElementById('movimenti-subtotal');
+            subEl.textContent = `Bilancio filtro: ${net >= 0 ? '+' : ''}${formatCurrency(net)}`;
+            subEl.className = `text-xs font-bold ${net >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
+
+            const listEl = document.getElementById('movimenti-list');
+            listEl.innerHTML = filtered.length
+                ? filtered.map(tx => createTxRowHTML(tx, true)).join('')
+                : '<p class="text-sm text-slate-400 text-center py-8">Nessun movimento corrisponde ai filtri selezionati.</p>';
+
+            lucide.createIcons();
+        }
+
+        function renderRiepilogo() {
+            const summaries = computeMonthlySummaries().reverse();
+            const container = document.getElementById('riepilogo-cards-container');
+
+            if (!summaries.length) {
+                container.innerHTML = '<div class="bg-white rounded-3xl p-8 text-center text-slate-400 card-shadow">Nessun dato mensile disponibile.</div>';
+                return;
+            }
+
+            container.innerHTML = summaries.map(m => {
+                const net = m.entrate - m.uscite;
+                const netClass = net >= 0 ? 'text-emerald-600 bg-emerald-50' : 'text-rose-600 bg-rose-50';
+                return `
+                    <div class="bg-white rounded-3xl p-5 sm:p-6 card-shadow border border-slate-100">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="font-bold text-slate-900 text-lg">${m.label}</h3>
+                            <span class="px-3 py-1 rounded-full text-xs font-bold ${netClass}">
+                                Bilancio: ${net >= 0 ? '+' : ''}${formatCurrency(net)}
+                            </span>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                            <div class="bg-emerald-50/60 rounded-2xl p-3">
+                                <p class="text-[11px] font-medium text-emerald-700">Entrate</p>
+                                <p class="text-sm sm:text-base font-bold text-emerald-700 mt-0.5">${formatCurrency(m.entrate)}</p>
+                            </div>
+                            <div class="bg-rose-50/60 rounded-2xl p-3">
+                                <p class="text-[11px] font-medium text-rose-700">Uscite</p>
+                                <p class="text-sm sm:text-base font-bold text-rose-700 mt-0.5">${formatCurrency(m.uscite)}</p>
+                            </div>
+                            <div class="bg-blue-50/60 rounded-2xl p-3">
+                                <p class="text-[11px] font-medium text-blue-700">Banca</p>
+                                <p class="text-sm sm:text-base font-bold text-blue-900 mt-0.5">${formatCurrency(m.banca)}</p>
+                            </div>
+                            <div class="bg-amber-50/60 rounded-2xl p-3">
+                                <p class="text-[11px] font-medium text-amber-700">Contanti</p>
+                                <p class="text-sm sm:text-base font-bold text-amber-900 mt-0.5">${formatCurrency(m.contanti)}</p>
+                            </div>
+                            <div class="bg-purple-50/60 rounded-2xl p-3 col-span-2 sm:col-span-1">
+                                <p class="text-[11px] font-medium text-purple-700">Risparmi</p>
+                                <p class="text-sm sm:text-base font-bold text-purple-900 mt-0.5">${formatCurrency(m.risparmi)}</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ======================== GRAFICI CHART.JS ========================
+        function renderHomeChart() {
+            const ctx = document.getElementById('homeTrendChart');
+            if (!ctx) return;
+
+            const sorted = getSortedTransactions();
+            let runningTotal = (Number(initialBalances.Banca) || 0) + (Number(initialBalances.Contanti) || 0) + (Number(initialBalances.Risparmi) || 0);
+
+            const labels = ['Inizio'];
+            const values = [runningTotal];
+
+            sorted.forEach(tx => {
+                const amt = Math.abs(Number(tx.Importo) || 0);
+                if (tx.Tipo === 'Entrata') runningTotal += amt;
+                else if (tx.Tipo === 'Uscita') runningTotal -= amt;
+                labels.push(formatDateIT(tx.Data));
+                values.push(runningTotal);
+            });
+
+            if (charts.homeTrend) charts.homeTrend.destroy();
+            charts.homeTrend = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels,
+                    datasets: [{
+                        label: 'Patrimonio (€)',
+                        data: values,
+                        borderColor: '#2563EB',
+                        backgroundColor: 'rgba(37, 99, 235, 0.08)',
+                        borderWidth: 2.5,
+                        pointBackgroundColor: '#FFFFFF',
+                        pointBorderColor: '#2563EB',
+                        pointBorderWidth: 2,
+                        pointRadius: 4,
+                        fill: true,
+                        tension: 0.35
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { grid: { color: '#F1F5F9' }, ticks: { callback: v => '€ ' + v } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        function renderStatsCharts() {
+            const summaries = computeMonthlySummaries();
+
+            // 1. Bar Chart Entrate vs Uscite
+            const barCtx = document.getElementById('statsBarChart');
+            if (barCtx) {
+                if (charts.statsBar) charts.statsBar.destroy();
+                charts.statsBar = new Chart(barCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: summaries.map(m => m.label),
+                        datasets: [
+                            { label: 'Entrate', data: summaries.map(m => m.entrate), backgroundColor: '#10B981', borderRadius: 8 },
+                            { label: 'Uscite', data: summaries.map(m => m.uscite), backgroundColor: '#F43F5E', borderRadius: 8 }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { position: 'bottom' } },
+                        scales: {
+                            y: { grid: { color: '#F1F5F9' }, ticks: { callback: v => '€ ' + v } },
+                            x: { grid: { display: false } }
+                        }
+                    }
+                });
+            }
+
+            // 2. Doughnut Spese per Categoria
+            const catTotals = {};
+            transactions.filter(tx => tx.Tipo === 'Uscita').forEach(tx => {
+                const c = tx.Categoria || 'Altro';
+                catTotals[c] = (catTotals[c] || 0) + Math.abs(Number(tx.Importo) || 0);
+            });
+            const catEntries = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
+            const palette = ['#F43F5E', '#3B82F6', '#F59E0B', '#8B5CF6', '#10B981', '#06B6D4', '#EC4899'];
+
+            const catCtx = document.getElementById('statsCategoryChart');
+            if (catCtx) {
+                if (charts.statsCategory) charts.statsCategory.destroy();
+                charts.statsCategory = new Chart(catCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: catEntries.length ? catEntries.map(e => e[0]) : ['Nessuna spesa'],
+                        datasets: [{
+                            data: catEntries.length ? catEntries.map(e => e[1]) : [1],
+                            backgroundColor: catEntries.length ? palette.slice(0, catEntries.length) : ['#E2E8F0'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '68%',
+                        plugins: { legend: { display: false } }
+                    }
+                });
+            }
+
+            const totalExp = catEntries.reduce((s, e) => s + e[1], 0);
+            document.getElementById('category-breakdown').innerHTML = catEntries.length
+                ? catEntries.map(([name, val], i) => {
+                    const pct = totalExp ? Math.round((val / totalExp) * 100) : 0;
+                    return `
+                        <div class="flex items-center justify-between text-xs">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${palette[i % palette.length]}"></span>
+                                <span class="font-medium text-slate-700 truncate">${name}</span>
+                            </div>
+                            <div class="text-right shrink-0">
+                                <span class="font-bold text-slate-900">${formatCurrency(val)}</span>
+                                <span class="text-slate-400 ml-1">${pct}%</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('')
+                : '<p class="text-xs text-slate-400">Nessuna uscita registrata.</p>';
+
+            // 3. Line Chart Risparmi vs Patrimonio
+            const savCtx = document.getElementById('statsSavingsChart');
+            if (savCtx) {
+                if (charts.statsSavings) charts.statsSavings.destroy();
+                charts.statsSavings = new Chart(savCtx, {
+                    type: 'line',
+                    data: {
+                        labels: summaries.map(m => m.label),
+                        datasets: [
+                            {
+                                label: 'Saldo risparmi',
+                                data: summaries.map(m => m.risparmi),
+                                borderColor: '#8B5CF6',
+                                backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                                fill: true,
+                                tension: 0.35
+                            },
+                            {
+                                label: 'Patrimonio totale',
+                                data: summaries.map(m => m.banca + m.contanti + m.risparmi),
+                                borderColor: '#0F172A',
+                                borderDash: [5, 5],
+                                fill: false,
+                                tension: 0.35
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { position: 'bottom' } },
+                        scales: {
+                            y: { grid: { color: '#F1F5F9' }, ticks: { callback: v => '€ ' + v } },
+                            x: { grid: { display: false } }
+                        }
+                    }
+                });
+            }
+        }
+
+        // ======================== AZIONI & MODALE ========================
+        function openNewModal() {
+            const modal = document.getElementById('new-tx-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeNewModal() {
+            const modal = document.getElementById('new-tx-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function setModalType(type) {
+            document.getElementById('tx-tipo').value = type;
+            ['Uscita', 'Entrata', 'Trasferimento'].forEach(t => {
+                const btn = document.getElementById(`btn-type-${t}`);
+                if (t === type) {
+                    const color = t === 'Entrata' ? 'text-emerald-600' : (t === 'Uscita' ? 'text-rose-600' : 'text-blue-600');
+                    btn.className = `py-2 rounded-lg text-xs font-semibold bg-white ${color} shadow-sm`;
+                } else {
+                    btn.className = 'py-2 rounded-lg text-xs font-semibold text-slate-600';
+                }
+            });
+            const isTr = type === 'Trasferimento';
+            document.getElementById('tx-dest-wrap').classList.toggle('hidden', !isTr);
+            document.getElementById('tx-cat-wrap').classList.toggle('hidden', isTr);
+        }
+
+        function submitNewTransaction(e) {
+            e.preventDefault();
+            const tipo = document.getElementById('tx-tipo').value;
+            const importo = parseFloat(document.getElementById('tx-importo').value);
+            const data = document.getElementById('tx-data').value;
+            const conto = document.getElementById('tx-conto').value;
+            const contoDest = document.getElementById('tx-conto-dest').value;
+            const categoria = tipo === 'Trasferimento' ? 'Trasferimento' : (document.getElementById('tx-categoria').value.trim() || 'Altro');
+            const descrizione = document.getElementById('tx-descrizione').value.trim();
+
+            if (!importo || importo <= 0) return;
+
+            const nextId = transactions.length ? Math.max(...transactions.map(t => Number(t.Id) || 0)) + 1 : 1;
+            transactions.push({
+                Id: nextId,
+                Data: data,
+                Importo: importo,
+                Tipo: tipo,
+                Categoria: categoria,
+                Conto: conto,
+                ContoDest: tipo === 'Trasferimento' ? contoDest : undefined,
+                Descrizione: descrizione
+            });
+
+            persistData();
+            closeNewModal();
+            document.getElementById('new-tx-form').reset();
+            setModalType('Uscita');
+            refreshAll();
+            showToast('Movimento aggiunto con successo');
+        }
+
+        function deleteTransaction(id) {
+            transactions = transactions.filter(t => t.Id !== id);
+            persistData();
+            refreshAll();
+            showToast('Movimento eliminato');
+        }
+
+        function saveInitialBalances() {
+            initialBalances = {
+                Banca: parseFloat(document.getElementById('init-banca').value) || 0,
+                Contanti: parseFloat(document.getElementById('init-contanti').value) || 0,
+                Risparmi: parseFloat(document.getElementById('init-risparmi').value) || 0
+            };
+            persistData();
+            refreshAll();
+            showToast('Saldi iniziali aggiornati');
+        }
+
+        function saveMsConfig() {
+            const clientId = document.getElementById('ms-client-id').value.trim();
+            const filePath = document.getElementById('ms-file-path').value.trim() || 'Spese 1.xlsx';
+            localStorage.setItem(STORAGE_KEY_MS, JSON.stringify({ clientId, filePath }));
+            return { clientId, filePath };
+        }
+
+        function getMsalInstance(clientId) {
+            if (!window.msal) return null;
+            if (!msalInstance || msalInstance.config?.auth?.clientId !== clientId) {
+                msalInstance = new msal.PublicClientApplication({
+                    auth: {
+                        clientId: clientId,
+                        authority: "https://login.microsoftonline.com/consumers",
+                        redirectUri: window.location.origin + window.location.pathname
+                    },
+                    cache: { cacheLocation: "localStorage", storeAuthStateInCookie: false }
+                });
+            }
+            return msalInstance;
+        }
+
+        function updateMsStatusUI(connected, msg) {
+            const badge = document.getElementById('ms-status-badge');
+            const disBtn = document.getElementById('ms-disconnect-btn');
+            if (!badge || !disBtn) return;
+            if (connected) {
+                badge.textContent = msg || 'Connesso';
+                badge.className = 'px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-semibold';
+                disBtn.classList.remove('hidden');
+            } else {
+                badge.textContent = msg || 'Non connesso';
+                badge.className = 'px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold';
+                disBtn.classList.add('hidden');
+            }
+        }
+
+        async function initMsalAndAutoSync() {
+            const savedMs = localStorage.getItem(STORAGE_KEY_MS);
+            if (!savedMs) return;
+            try {
+                const { clientId } = JSON.parse(savedMs);
+                if (!clientId) return;
+                const pca = getMsalInstance(clientId);
+                if (!pca) return;
+                await pca.handleRedirectPromise().catch(() => null);
+                const accounts = pca.getAllAccounts();
+                if (accounts.length > 0) {
+                    await syncFromOneDrive(true);
+                }
+            } catch (err) {
+                console.warn('Auto-sync OneDrive saltato:', err);
+            }
+        }
+
+        async function connectAndSyncOneDrive() {
+            const { clientId } = saveMsConfig();
+            if (!clientId) {
+                showToast('Inserisci prima il Client ID Azure gratuito', 'info');
+                return;
+            }
+            const pca = getMsalInstance(clientId);
+            if (!pca) {
+                showToast('Libreria MSAL non disponibile, riprova', 'info');
+                return;
+            }
+            try {
+                let accounts = pca.getAllAccounts();
+                if (accounts.length === 0) {
+                    const loginResp = await pca.loginPopup({ scopes: ["Files.Read", "User.Read"] });
+                    pca.setActiveAccount(loginResp.account);
+                } else {
+                    pca.setActiveAccount(accounts[0]);
+                }
+                await syncFromOneDrive(false);
+            } catch (err) {
+                console.error(err);
+                showToast('Accesso Microsoft annullato o non riuscito', 'info');
+            }
+        }
+
+        async function syncFromOneDrive(silentOnly = false) {
+            const { clientId, filePath } = saveMsConfig();
+            if (!clientId) {
+                if (!silentOnly) showToast('Configura prima il Client ID in Impostazioni', 'info');
+                return;
+            }
+            const pca = getMsalInstance(clientId);
+            if (!pca) return;
+            const accounts = pca.getAllAccounts();
+            if (accounts.length === 0) {
+                if (!silentOnly) switchTab('impostazioni');
+                if (!silentOnly) showToast('Connetti prima il tuo account OneDrive', 'info');
+                return;
+            }
+
+            try {
+                const tokenResp = await pca.acquireTokenSilent({
+                    scopes: ["Files.Read", "User.Read"],
+                    account: accounts[0]
+                }).catch(async () => {
+                    if (silentOnly) throw new Error('silent_failed');
+                    return await pca.acquireTokenPopup({ scopes: ["Files.Read", "User.Read"] });
+                });
+
+                const headers = { Authorization: `Bearer ${tokenResp.accessToken}` };
+                const cleanName = filePath.replace(/^\/+/, '');
+                const searchUrl = `https://graph.microsoft.com/v1.0/me/drive/root/search(q='${encodeURIComponent(cleanName)}')`;
+                const searchRes = await fetch(searchUrl, { headers });
+                if (!searchRes.ok) throw new Error('Errore ricerca file su OneDrive');
+                const searchJson = await searchRes.json();
+                const items = searchJson.value || [];
+                const fileItem = items.find(i => i.name.toLowerCase() === cleanName.toLowerCase()) || items[0];
+                if (!fileItem) {
+                    showToast(`File "${cleanName}" non trovato su OneDrive`, 'info');
+                    return;
+                }
+
+                const contentRes = await fetch(`https://graph.microsoft.com/v1.0/me/drive/items/${fileItem.id}/content`, { headers });
+                if (!contentRes.ok) throw new Error('Errore download contenuto Excel');
+                const arrayBuffer = await contentRes.arrayBuffer();
+                const count = parseExcelArrayBuffer(arrayBuffer, `OneDrive: ${fileItem.name}`);
+                if (count > 0) {
+                    const now = new Date();
+                    const hh = String(now.getHours()).padStart(2, '0');
+                    const mm = String(now.getMinutes()).padStart(2, '0');
+                    updateMsStatusUI(true, `Connesso - ultimo aggiornamento: ${hh}:${mm}`);
+                    showToast(`Sincronizzati ${count} movimenti da OneDrive`);
+                }
+            } catch (err) {
+                if (err.message !== 'silent_failed') {
+                    console.error(err);
+                    showToast('Errore durante la sincronizzazione con OneDrive', 'info');
+                }
+            }
+        }
+
+        async function disconnectOneDrive() {
+            const { clientId } = saveMsConfig();
+            const pca = clientId ? getMsalInstance(clientId) : null;
+            if (pca) {
+                const accounts = pca.getAllAccounts();
+                if (accounts.length > 0) {
+                    await pca.logoutPopup({ account: accounts[0] }).catch(() => null);
+                }
+            }
+            updateMsStatusUI(false, 'Non connesso');
+            showToast('Disconnesso da OneDrive');
+        }
+
+        function resetDemoData() {
+            transactions = [...DEFAULT_TRANSACTIONS];
+            initialBalances = { Banca: 0, Contanti: 0, Risparmi: 0 };
+            dataSourceLabel = 'Dati di esempio (Spese 1.xlsx)';
+            document.getElementById('init-banca').value = 0;
+            document.getElementById('init-contanti').value = 0;
+            document.getElementById('init-risparmi').value = 0;
+            persistData();
+            refreshAll();
+            showToast('Dati di esempio ripristinati');
+        }
+
+        function exportCurrentJSON() {
+            const blob = new Blob([JSON.stringify({ initialBalances, transactions }, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'finanze_personali_backup.json';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // ======================== PARSER EXCEL CON SHEETJS ========================
+        function excelDateToISO(val) {
+            if (!val) return new Date().toISOString();
+            if (typeof val === 'number') {
+                const utcDays = Math.floor(val - 25569);
+                const utcValue = utcDays * 86400;
+                const d = new Date(utcValue * 1000);
+                return isNaN(d.getTime()) ? new Date().toISOString() : d.toISOString();
+            }
+            const parsed = new Date(val);
+            return isNaN(parsed.getTime()) ? new Date().toISOString() : parsed.toISOString();
+        }
+
+        function parseExcelArrayBuffer(arrayBuffer, sourceLabel) {
+            const data = new Uint8Array(arrayBuffer);
+            const workbook = XLSX.read(data, { type: 'array' });
+            const firstSheetName = workbook.SheetNames[0];
+            const sheet = workbook.Sheets[firstSheetName];
+            const rows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+
+            const imported = [];
+            rows.forEach((row, idx) => {
+                const rawImporto = row['Importo'];
+                if (rawImporto === '' || rawImporto === undefined) return;
+                const importo = typeof rawImporto === 'number'
+                    ? rawImporto
+                    : parseFloat(String(rawImporto).replace(',', '.'));
+                if (isNaN(importo)) return;
+
+                const tipo = String(row['Tipo'] || 'Uscita').trim();
+                const catSpesa = String(row['Categoria spesa'] || '').trim();
+                const catEntrata = String(row['Categoria entrata'] || '').trim();
+                const categoria = tipo.toLowerCase() === 'entrata'
+                    ? (catEntrata || catSpesa || 'Altro')
+                    : (catSpesa || catEntrata || 'Altro');
+
+                imported.push({
+                    Id: row['Id'] || (idx + 1),
+                    Data: excelDateToISO(row['Ora di completamento'] || row['Data']),
+                    Importo: Math.abs(importo),
+                    Tipo: tipo,
+                    Categoria: categoria,
+                    Conto: String(row['Conto'] || 'Banca').trim(),
+                    Descrizione: String(row['Descrizione'] || '').trim()
+                });
+            });
+
+            if (imported.length > 0) {
+                transactions = imported;
+                dataSourceLabel = sourceLabel;
+                persistData();
+                refreshAll();
+            }
+            return imported.length;
+        }
+
+        function handleExcelUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const count = parseExcelArrayBuffer(e.target.result, `File importato: ${file.name}`);
+                    if (!count) {
+                        showToast('Nessun movimento valido trovato nel file', 'info');
+                        return;
+                    }
+                    showToast(`Importati ${count} movimenti da ${file.name}`);
+                    switchTab('home');
+                } catch (err) {
+                    console.error(err);
+                    showToast('Errore nella lettura del file Excel', 'info');
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        window.onload = initApp;
+    </script>
+</body>
+</html>
