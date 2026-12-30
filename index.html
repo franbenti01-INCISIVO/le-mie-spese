@@ -8,7 +8,7 @@
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
     <link rel="icon" type="image/png" href="apple-touch-icon.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Finanze">
     <!-- Font Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -53,6 +53,13 @@
             -webkit-tap-highlight-color: transparent;
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             overflow-x: hidden;
+            scroll-padding-top: var(--mobile-header-clearance, calc(env(safe-area-inset-top, 0px) + 72px));
+        }
+        .mobile-header-safe {
+            padding-top: calc(env(safe-area-inset-top, 0px) + 12px);
+        }
+        .tab-content > * {
+            scroll-margin-top: var(--mobile-header-clearance, calc(env(safe-area-inset-top, 0px) + 72px));
         }
         .no-scrollbar::-webkit-scrollbar {
             display: none;
@@ -63,10 +70,10 @@
         }
         /* Spazio sicuro per bordi stondati e Home Indicator iPhone */
         .mobile-dock-wrap {
-            bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+            bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
         }
         .pb-mobile-dock {
-            padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 96px);
+            padding-bottom: var(--mobile-dock-clearance, calc(env(safe-area-inset-bottom, 0px) + 140px));
         }
         .card-shadow {
             box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.03);
@@ -147,7 +154,7 @@
     <!-- Main Container -->
     <div class="flex-1 w-full md:pl-64 flex flex-col min-h-screen min-w-0">
         <!-- Mobile Top Header -->
-        <header class="sticky top-0 z-20 bg-white/80 backdrop-blur-md border-b border-slate-200/70 px-4 py-3 flex items-center justify-between md:hidden">
+        <header id="mobile-header" class="sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200/70 px-4 pb-3 mobile-header-safe flex items-center justify-between md:hidden">
             <div class="flex items-center gap-2.5">
                 <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-sm">
                     <i data-lucide="wallet" class="w-4 h-4"></i>
@@ -169,8 +176,8 @@
         <main class="flex-1 w-full max-w-5xl mx-auto p-4 sm:p-6 pb-mobile-dock md:pb-10 min-w-0">
 
             <!-- Toast Notification -->
-            <div id="toast" class="fixed top-4 right-4 z-50 hidden transform transition-all duration-300 translate-y-[-10px] opacity-0">
-                <div class="bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-sm font-medium max-w-sm">
+            <div id="toast" class="fixed top-4 right-4 z-50 hidden pointer-events-none transform transition-all duration-300 translate-y-[-10px] opacity-0">
+                <div class="pointer-events-auto bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-sm font-medium max-w-sm">
                     <i id="toast-icon" data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
                     <span id="toast-msg">Operazione completata</span>
                 </div>
@@ -522,7 +529,7 @@
     </div>
 
     <!-- Bottom Navigation Bar Mobile (sollevata per bordi stondati iPhone) -->
-    <nav class="md:hidden fixed inset-x-3 mobile-dock-wrap bg-white/95 backdrop-blur-xl border border-slate-200/90 rounded-3xl shadow-xl shadow-slate-900/10 z-30">
+    <nav id="mobile-dock" class="md:hidden fixed inset-x-3 mobile-dock-wrap bg-white/95 backdrop-blur-xl border border-slate-200/90 rounded-3xl shadow-xl shadow-slate-900/10 z-30">
         <div class="grid grid-cols-5 h-16 px-1">
             <button type="button" onclick="switchTab('home')" data-tab="home" class="nav-btn-mobile flex flex-col items-center justify-center gap-0.5 text-slate-400 active">
                 <div class="icon-wrap px-3 py-1 rounded-full transition-colors">
@@ -652,6 +659,22 @@
         let supabaseClient = null;
         let pdfMode = 'month'; // 'month' | 'year'
 
+        function syncMobileDockClearance() {
+            const dock = document.getElementById('mobile-dock');
+            const header = document.getElementById('mobile-header');
+            if (window.innerWidth >= 768) return;
+
+            if (header) {
+                const headerHeight = Math.ceil(header.getBoundingClientRect().height);
+                document.documentElement.style.setProperty('--mobile-header-clearance', `${headerHeight + 12}px`);
+            }
+
+            if (!dock) return;
+            const rect = dock.getBoundingClientRect();
+            const clearance = Math.max(120, Math.ceil(window.innerHeight - rect.top + 28));
+            document.documentElement.style.setProperty('--mobile-dock-clearance', `${clearance}px`);
+        }
+
         function safeIcons() {
             try {
                 if (window.lucide && typeof window.lucide.createIcons === 'function') {
@@ -705,6 +728,7 @@
 
             safeIcons();
             refreshAll();
+            syncMobileDockClearance();
             initSupabaseAndAutoSync();
         }
 
@@ -1014,6 +1038,7 @@
             if (tabId === 'home') renderHomeChart();
             if (tabId === 'statistiche') renderStatsCharts();
             if (tabId === 'riepilogo') populatePdfPeriodSelect();
+            syncMobileDockClearance();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
@@ -1173,7 +1198,6 @@
             const titlePeriod = pdfMode === 'month' ? formatMonthLabel(period) : `Anno ${period}`;
             const generatedAt = new Date().toLocaleString('it-IT');
 
-            // Intestazione
             doc.setFillColor(15, 23, 42);
             doc.rect(0, 0, 210, 32, 'F');
             doc.setTextColor(255, 255, 255);
@@ -1184,7 +1208,6 @@
             doc.setFontSize(10);
             doc.text(`Periodo: ${titlePeriod}  |  Generato: ${generatedAt}`, 14, 24);
 
-            // Riepilogo KPI
             doc.setTextColor(15, 23, 42);
             doc.setFont('helvetica', 'bold');
             doc.setFontSize(11);
@@ -1205,7 +1228,6 @@
                 headStyles: { fillColor: [37, 99, 235] }
             });
 
-            // Saldi attuali per conto
             const afterKpiY = doc.lastAutoTable.finalY + 8;
             doc.setFont('helvetica', 'bold');
             doc.text('Saldi attuali per conto', 14, afterKpiY);
@@ -1222,7 +1244,6 @@
                 headStyles: { fillColor: [51, 65, 85] }
             });
 
-            // Spese per categoria
             const catRows = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
             let nextY = doc.lastAutoTable.finalY + 8;
             if (catRows.length) {
@@ -1243,7 +1264,6 @@
                 nextY = doc.lastAutoTable.finalY + 8;
             }
 
-            // Tabella movimenti
             doc.setFont('helvetica', 'bold');
             doc.text(`Dettaglio movimenti (${filteredTx.length})`, 14, nextY);
             doc.autoTable({
@@ -1284,6 +1304,7 @@
             renderRiepilogo();
             renderStatsCharts();
             safeIcons();
+            syncMobileDockClearance();
         }
 
         function createTxRowHTML(tx, showDelete = false) {
@@ -1746,6 +1767,7 @@
         }
 
         window.addEventListener('DOMContentLoaded', initApp);
+        window.addEventListener('resize', syncMobileDockClearance);
     </script>
 </body>
 </html>
