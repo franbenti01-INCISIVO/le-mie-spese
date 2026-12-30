@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Finanze Personali</title>
     <!-- Icone per iPhone / PWA -->
-    <link rel="apple-touch-icon" href="apple-touch-icon.png">
-    <link rel="icon" type="image/png" href="apple-touch-icon.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon-1.png.jpeg">
+    <link rel="icon" type="image/jpeg" href="apple-touch-icon-1.png.jpeg">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Finanze">
@@ -731,21 +731,17 @@
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div id="rec-dest-wrap" class="hidden">
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Verso conto</label>
-                        <select id="rec-conto-dest" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500">
-                            <option value="Risparmi">Risparmi</option>
+                    <div class="min-w-0">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Prossima data</label>
+                        <input id="rec-next-date" type="date" required class="w-full min-w-0 max-w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <div class="min-w-0">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Conto</label>
+                        <select id="rec-conto" class="w-full min-w-0 max-w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500">
                             <option value="Banca">Banca</option>
                             <option value="Contanti">Contanti</option>
+                            <option value="Risparmi">Risparmi</option>
                         </select>
-                    </div>
-                    <div id="rec-cat-wrap">
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Categoria</label>
-                        <select id="rec-categoria" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500"></select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Descrizione</label>
-                        <input id="rec-descrizione" type="text" placeholder="Es. Affitto, Spotify, Stipendio..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500">
                     </div>
                 </div>
 
