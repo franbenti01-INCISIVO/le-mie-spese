@@ -44,11 +44,12 @@
         }
     </script>
     <style>
-        body {
+        html, body {
             background-color: #f5f5f7;
             color: #0F172A;
             -webkit-tap-highlight-color: transparent;
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            overflow-x: hidden;
         }
         .no-scrollbar::-webkit-scrollbar {
             display: none;
@@ -76,6 +77,8 @@
         }
         .nav-btn.active {
             color: #0F172A;
+            background-color: #F1F5F9;
+            font-weight: 600;
         }
         .nav-btn-mobile.active {
             color: #2563EB;
@@ -88,7 +91,7 @@
 <body class="antialiased min-h-screen flex flex-col md:flex-row">
 
     <!-- Sidebar Desktop -->
-    <aside class="hidden md:flex md:flex-col md:w-64 md:fixed md:inset-y-0 bg-white border-r border-slate-200/80 z-30">
+    <aside class="hidden md:flex md:flex-col md:w-64 md:fixed md:inset-y-0 md:left-0 bg-white border-r border-slate-200/80 z-30 shrink-0">
         <div class="p-6 flex items-center gap-3 border-b border-slate-100">
             <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-blue-500/20">
                 <i data-lucide="wallet" class="w-5 h-5"></i>
@@ -100,30 +103,30 @@
         </div>
 
         <nav class="flex-1 p-4 space-y-1.5">
-            <button onclick="switchTab('home')" data-tab="home" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors active">
+            <button type="button" onclick="switchTab('home')" data-tab="home" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors active">
                 <i data-lucide="home" class="w-5 h-5"></i>
                 <span>Home</span>
             </button>
-            <button onclick="switchTab('movimenti')" data-tab="movimenti" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">
+            <button type="button" onclick="switchTab('movimenti')" data-tab="movimenti" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">
                 <i data-lucide="list" class="w-5 h-5"></i>
                 <span>Movimenti</span>
             </button>
-            <button onclick="switchTab('statistiche')" data-tab="statistiche" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">
+            <button type="button" onclick="switchTab('statistiche')" data-tab="statistiche" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">
                 <i data-lucide="pie-chart" class="w-5 h-5"></i>
                 <span>Statistiche</span>
             </button>
-            <button onclick="switchTab('riepilogo')" data-tab="riepilogo" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">
+            <button type="button" onclick="switchTab('riepilogo')" data-tab="riepilogo" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">
                 <i data-lucide="calendar" class="w-5 h-5"></i>
                 <span>Riepilogo mensile</span>
             </button>
-            <button onclick="switchTab('impostazioni')" data-tab="impostazioni" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">
+            <button type="button" onclick="switchTab('impostazioni')" data-tab="impostazioni" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">
                 <i data-lucide="settings" class="w-5 h-5"></i>
                 <span>Impostazioni</span>
             </button>
         </nav>
 
         <div class="p-4 border-t border-slate-100">
-            <button onclick="openNewModal()" class="w-full py-3 px-4 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all shadow-sm">
+            <button type="button" onclick="openNewModal()" class="w-full py-3 px-4 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all shadow-sm">
                 <i data-lucide="plus" class="w-4 h-4"></i>
                 <span>Nuovo movimento</span>
             </button>
@@ -135,7 +138,7 @@
     </aside>
 
     <!-- Main Container -->
-    <div class="flex-1 md:pl-64 flex flex-col min-h-screen">
+    <div class="flex-1 w-full md:pl-64 flex flex-col min-h-screen min-w-0">
         <!-- Mobile Top Header -->
         <header class="sticky top-0 z-20 bg-white/80 backdrop-blur-md border-b border-slate-200/70 px-4 py-3 flex items-center justify-between md:hidden">
             <div class="flex items-center gap-2.5">
@@ -145,10 +148,10 @@
                 <span id="mobile-header-title" class="font-bold text-slate-900 text-base">Home</span>
             </div>
             <div class="flex items-center gap-2">
-                <button onclick="syncFromSupabase(false)" title="Aggiorna da Supabase" class="p-1.5 bg-slate-100 text-slate-700 rounded-full active:scale-95 transition-transform">
+                <button type="button" onclick="syncFromSupabase(false)" title="Aggiorna da Supabase" class="p-1.5 bg-slate-100 text-slate-700 rounded-full active:scale-95 transition-transform">
                     <i data-lucide="refresh-cw" class="w-4 h-4"></i>
                 </button>
-                <button onclick="openNewModal()" class="px-3 py-1.5 bg-slate-900 text-white rounded-full text-xs font-semibold flex items-center gap-1 shadow-sm active:scale-95 transition-transform">
+                <button type="button" onclick="openNewModal()" class="px-3 py-1.5 bg-slate-900 text-white rounded-full text-xs font-semibold flex items-center gap-1 shadow-sm active:scale-95 transition-transform">
                     <i data-lucide="plus" class="w-3.5 h-3.5"></i>
                     <span>Nuovo</span>
                 </button>
@@ -156,7 +159,7 @@
         </header>
 
         <!-- Content Area -->
-        <main class="flex-1 w-full max-w-5xl mx-auto p-4 sm:p-6 pb-28 md:pb-10">
+        <main class="flex-1 w-full max-w-5xl mx-auto p-4 sm:p-6 pb-28 md:pb-10 min-w-0">
 
             <!-- Toast Notification -->
             <div id="toast" class="fixed top-4 right-4 z-50 hidden transform transition-all duration-300 translate-y-[-10px] opacity-0">
@@ -173,9 +176,15 @@
                         <h2 class="text-2xl font-bold text-slate-900">Riepilogo</h2>
                         <p class="text-sm text-slate-500">Situazione aggiornata di tutti i tuoi conti</p>
                     </div>
-                    <div class="flex items-center gap-2 bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-600 shadow-sm">
-                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                        <span id="data-source-badge">Dati di esempio (Spese 1.xlsx)</span>
+                    <div class="flex items-center gap-2.5">
+                        <button type="button" onclick="syncFromSupabase(false)" class="inline-flex items-center gap-1.5 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm transition-colors">
+                            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                            <span>Sincronizza</span>
+                        </button>
+                        <div class="flex items-center gap-2 bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-600 shadow-sm">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                            <span id="data-source-badge">Dati di esempio (Spese 1.xlsx)</span>
+                        </div>
                     </div>
                 </div>
 
@@ -256,7 +265,7 @@
                 <div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100">
                     <div class="flex items-center justify-between mb-4">
                         <h3 class="font-bold text-slate-900 text-base">Ultimi movimenti</h3>
-                        <button onclick="switchTab('movimenti')" class="text-xs font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-1">
+                        <button type="button" onclick="switchTab('movimenti')" class="text-xs font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-1">
                             <span>Vedi tutti</span>
                             <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
                         </button>
@@ -272,7 +281,7 @@
                         <h2 class="text-2xl font-bold text-slate-900">Storico movimenti</h2>
                         <p class="text-sm text-slate-500">Cerca e filtra tutte le entrate, uscite e trasferimenti</p>
                     </div>
-                    <button onclick="openNewModal()" class="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-sm font-semibold flex items-center gap-2 transition-colors">
+                    <button type="button" onclick="openNewModal()" class="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-sm font-semibold flex items-center gap-2 transition-colors">
                         <i data-lucide="plus" class="w-4 h-4"></i>
                         <span>Aggiungi</span>
                     </button>
@@ -394,7 +403,7 @@
                             <input id="init-risparmi" type="number" step="0.01" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500">
                         </div>
                     </div>
-                    <button onclick="saveInitialBalances()" class="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-sm font-semibold transition-colors">
+                    <button type="button" onclick="saveInitialBalances()" class="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-sm font-semibold transition-colors">
                         Salva saldi iniziali
                     </button>
                 </div>
@@ -419,11 +428,11 @@
                     </label>
 
                     <div class="mt-4 flex flex-wrap gap-2.5">
-                        <button onclick="resetDemoData()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors">
+                        <button type="button" onclick="resetDemoData()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors">
                             <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
                             <span>Ripristina dati di esempio</span>
                         </button>
-                        <button onclick="exportCurrentJSON()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors">
+                        <button type="button" onclick="exportCurrentJSON()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors">
                             <i data-lucide="download" class="w-3.5 h-3.5"></i>
                             <span>Esporta backup JSON</span>
                         </button>
@@ -457,11 +466,11 @@
                     </div>
 
                     <div class="flex flex-wrap items-center gap-3">
-                        <button onclick="saveAndConnectSupabase()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-semibold flex items-center gap-2 transition-colors">
+                        <button type="button" onclick="saveAndConnectSupabase()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-semibold flex items-center gap-2 transition-colors">
                             <i data-lucide="refresh-cw" class="w-4 h-4"></i>
                             <span>Salva e sincronizza</span>
                         </button>
-                        <button id="sb-disconnect-btn" onclick="disconnectSupabase()" class="hidden px-4 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl text-sm font-semibold transition-colors">
+                        <button type="button" id="sb-disconnect-btn" onclick="disconnectSupabase()" class="hidden px-4 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl text-sm font-semibold transition-colors">
                             Disconnetti
                         </button>
                     </div>
@@ -473,31 +482,31 @@
     <!-- Bottom Navigation Bar Mobile -->
     <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white/90 backdrop-blur-lg border-t border-slate-200/80 z-30 pb-safe">
         <div class="grid grid-cols-5 h-16">
-            <button onclick="switchTab('home')" data-tab="home" class="nav-btn-mobile flex flex-col items-center justify-center gap-0.5 text-slate-400 active">
+            <button type="button" onclick="switchTab('home')" data-tab="home" class="nav-btn-mobile flex flex-col items-center justify-center gap-0.5 text-slate-400 active">
                 <div class="icon-wrap px-3 py-1 rounded-full transition-colors">
                     <i data-lucide="home" class="w-5 h-5"></i>
                 </div>
                 <span class="text-[10px] font-semibold">Home</span>
             </button>
-            <button onclick="switchTab('movimenti')" data-tab="movimenti" class="nav-btn-mobile flex flex-col items-center justify-center gap-0.5 text-slate-400">
+            <button type="button" onclick="switchTab('movimenti')" data-tab="movimenti" class="nav-btn-mobile flex flex-col items-center justify-center gap-0.5 text-slate-400">
                 <div class="icon-wrap px-3 py-1 rounded-full transition-colors">
                     <i data-lucide="list" class="w-5 h-5"></i>
                 </div>
                 <span class="text-[10px] font-semibold">Movimenti</span>
             </button>
-            <button onclick="switchTab('statistiche')" data-tab="statistiche" class="nav-btn-mobile flex flex-col items-center justify-center gap-0.5 text-slate-400">
+            <button type="button" onclick="switchTab('statistiche')" data-tab="statistiche" class="nav-btn-mobile flex flex-col items-center justify-center gap-0.5 text-slate-400">
                 <div class="icon-wrap px-3 py-1 rounded-full transition-colors">
                     <i data-lucide="pie-chart" class="w-5 h-5"></i>
                 </div>
                 <span class="text-[10px] font-semibold">Statistiche</span>
             </button>
-            <button onclick="switchTab('riepilogo')" data-tab="riepilogo" class="nav-btn-mobile flex flex-col items-center justify-center gap-0.5 text-slate-400">
+            <button type="button" onclick="switchTab('riepilogo')" data-tab="riepilogo" class="nav-btn-mobile flex flex-col items-center justify-center gap-0.5 text-slate-400">
                 <div class="icon-wrap px-3 py-1 rounded-full transition-colors">
                     <i data-lucide="calendar" class="w-5 h-5"></i>
                 </div>
                 <span class="text-[10px] font-semibold">Riepilogo</span>
             </button>
-            <button onclick="switchTab('impostazioni')" data-tab="impostazioni" class="nav-btn-mobile flex flex-col items-center justify-center gap-0.5 text-slate-400">
+            <button type="button" onclick="switchTab('impostazioni')" data-tab="impostazioni" class="nav-btn-mobile flex flex-col items-center justify-center gap-0.5 text-slate-400">
                 <div class="icon-wrap px-3 py-1 rounded-full transition-colors">
                     <i data-lucide="settings" class="w-5 h-5"></i>
                 </div>
@@ -511,7 +520,7 @@
         <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl transform transition-all">
             <div class="flex items-center justify-between mb-5">
                 <h3 class="text-lg font-bold text-slate-900">Nuovo movimento</h3>
-                <button onclick="closeNewModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center hover:bg-slate-200">
+                <button type="button" onclick="closeNewModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center hover:bg-slate-200">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
@@ -600,6 +609,16 @@
         let charts = { homeTrend: null, statsBar: null, statsCategory: null, statsSavings: null };
         let supabaseClient = null;
 
+        function safeIcons() {
+            try {
+                if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                    window.lucide.createIcons();
+                }
+            } catch (e) {
+                console.warn('Errore icone Lucide:', e);
+            }
+        }
+
         function persistData() {
             try {
                 localStorage.setItem(STORAGE_KEY_TX, JSON.stringify(transactions));
@@ -614,9 +633,10 @@
             try {
                 const savedTx = localStorage.getItem(STORAGE_KEY_TX);
                 transactions = savedTx ? JSON.parse(savedTx) : [...DEFAULT_TRANSACTIONS];
+                if (!Array.isArray(transactions)) transactions = [...DEFAULT_TRANSACTIONS];
 
                 const savedInit = localStorage.getItem(STORAGE_KEY_INIT);
-                if (savedInit) initialBalances = JSON.parse(savedInit);
+                if (savedInit) initialBalances = { Banca: 0, Contanti: 0, Risparmi: 0, ...JSON.parse(savedInit) };
 
                 const savedSource = localStorage.getItem(STORAGE_KEY_SOURCE);
                 if (savedSource) dataSourceLabel = savedSource;
@@ -640,7 +660,7 @@
             document.getElementById('tx-data').value = now.toISOString().slice(0, 16);
             populateModalCategories('Uscita');
 
-            lucide.createIcons();
+            safeIcons();
             refreshAll();
             initSupabaseAndAutoSync();
         }
@@ -897,7 +917,7 @@
                 icon.setAttribute('data-lucide', 'check-circle-2');
                 icon.className = 'w-4 h-4 text-emerald-400 shrink-0';
             }
-            lucide.createIcons();
+            safeIcons();
             toast.classList.remove('hidden');
             setTimeout(() => {
                 toast.classList.remove('translate-y-[-10px]', 'opacity-0');
@@ -911,7 +931,8 @@
         // ======================== NAVIGAZIONE TAB ========================
         function switchTab(tabId) {
             document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-            document.getElementById(`tab-${tabId}`).classList.add('active');
+            const target = document.getElementById(`tab-${tabId}`);
+            if (target) target.classList.add('active');
 
             document.querySelectorAll('.nav-btn, .nav-btn-mobile').forEach(btn => {
                 if (btn.dataset.tab === tabId) btn.classList.add('active');
@@ -1011,7 +1032,7 @@
             renderMovimenti();
             renderRiepilogo();
             renderStatsCharts();
-            lucide.createIcons();
+            safeIcons();
         }
 
         function createTxRowHTML(tx, showDelete = false) {
@@ -1046,7 +1067,7 @@
                     <div class="flex items-center gap-2.5 shrink-0">
                         <span class="font-bold text-sm sm:text-base ${amtColor}">${sign}${formatCurrency(tx.Importo)}</span>
                         ${showDelete ? `
-                            <button onclick="deleteTransaction(${tx.Id})" title="Elimina" class="p-1.5 text-slate-300 hover:text-rose-500 hover:bg-rose-50 rounded-lg transition-colors">
+                            <button type="button" onclick="deleteTransaction(${tx.Id})" title="Elimina" class="p-1.5 text-slate-300 hover:text-rose-500 hover:bg-rose-50 rounded-lg transition-colors">
                                 <i data-lucide="trash-2" class="w-4 h-4"></i>
                             </button>
                         ` : ''}
@@ -1133,7 +1154,7 @@
                 ? filtered.map(tx => createTxRowHTML(tx, true)).join('')
                 : '<p class="text-sm text-slate-400 text-center py-8">Nessun movimento corrisponde ai filtri selezionati.</p>';
 
-            lucide.createIcons();
+            safeIcons();
         }
 
         function renderRiepilogo() {
@@ -1186,7 +1207,7 @@
         // ======================== GRAFICI CHART.JS ========================
         function renderHomeChart() {
             const ctx = document.getElementById('homeTrendChart');
-            if (!ctx) return;
+            if (!ctx || !window.Chart) return;
 
             const sorted = getSortedTransactions();
             let runningTotal = (Number(initialBalances.Banca) || 0) + (Number(initialBalances.Contanti) || 0) + (Number(initialBalances.Risparmi) || 0);
@@ -1234,6 +1255,7 @@
         }
 
         function renderStatsCharts() {
+            if (!window.Chart) return;
             const summaries = computeMonthlySummaries();
 
             const barCtx = document.getElementById('statsBarChart');
@@ -1472,7 +1494,7 @@
             reader.readAsArrayBuffer(file);
         }
 
-        window.onload = initApp;
+        window.addEventListener('DOMContentLoaded', initApp);
     </script>
 </body>
 </html>
