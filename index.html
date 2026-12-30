@@ -56,7 +56,11 @@
             scroll-padding-top: var(--mobile-header-clearance, calc(env(safe-area-inset-top, 0px) + 72px));
         }
         .mobile-header-safe {
-            padding-top: calc(env(safe-area-inset-top, 0px) + 12px);
+            padding-top: calc(env(safe-area-inset-top, 0px) + 10px);
+            background-color: #ffffff;
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+            box-shadow: 0 1px 0 rgba(226, 232, 240, 0.8);
         }
         .tab-content > * {
             scroll-margin-top: var(--mobile-header-clearance, calc(env(safe-area-inset-top, 0px) + 72px));
@@ -73,7 +77,7 @@
             bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
         }
         .pb-mobile-dock {
-            padding-bottom: var(--mobile-dock-clearance, calc(env(safe-area-inset-bottom, 0px) + 140px));
+            padding-bottom: var(--mobile-dock-clearance, calc(env(safe-area-inset-bottom, 0px) + 170px));
         }
         .card-shadow {
             box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.03);
@@ -84,6 +88,11 @@
         }
         .tab-content.active {
             display: block;
+        }
+        @media (max-width: 767px) {
+            .tab-content.active {
+                padding-bottom: var(--mobile-dock-clearance, calc(env(safe-area-inset-bottom, 0px) + 170px));
+            }
         }
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(6px); }
@@ -154,7 +163,7 @@
     <!-- Main Container -->
     <div class="flex-1 w-full md:pl-64 flex flex-col min-h-screen min-w-0">
         <!-- Mobile Top Header -->
-        <header id="mobile-header" class="sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200/70 px-4 pb-3 mobile-header-safe flex items-center justify-between md:hidden">
+        <header id="mobile-header" class="sticky top-0 z-20 bg-white border-b border-slate-200/80 px-4 pb-3 mobile-header-safe flex items-center justify-between md:hidden">
             <div class="flex items-center gap-2.5">
                 <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-sm">
                     <i data-lucide="wallet" class="w-4 h-4"></i>
@@ -176,7 +185,7 @@
         <main class="flex-1 w-full max-w-5xl mx-auto p-4 sm:p-6 pb-mobile-dock md:pb-10 min-w-0">
 
             <!-- Toast Notification -->
-            <div id="toast" class="fixed top-4 right-4 z-50 hidden pointer-events-none transform transition-all duration-300 translate-y-[-10px] opacity-0">
+            <div id="toast" class="fixed right-4 z-50 hidden pointer-events-none transform transition-all duration-300 translate-y-[-10px] opacity-0" style="top: calc(env(safe-area-inset-top, 0px) + 64px);">
                 <div class="pointer-events-auto bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-sm font-medium max-w-sm">
                     <i id="toast-icon" data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
                     <span id="toast-msg">Operazione completata</span>
@@ -671,7 +680,7 @@
 
             if (!dock) return;
             const rect = dock.getBoundingClientRect();
-            const clearance = Math.max(120, Math.ceil(window.innerHeight - rect.top + 28));
+            const clearance = Math.max(150, Math.ceil(window.innerHeight - rect.top + 48));
             document.documentElement.style.setProperty('--mobile-dock-clearance', `${clearance}px`);
         }
 
