@@ -761,54 +761,58 @@
         </div>
     </div>
 
+    <!-- Modale Conferma Eliminazione Movimento -->
+    <div id="confirm-delete-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
+        <div class="bg-white w-full sm:max-w-sm rounded-3xl p-6 shadow-2xl transform transition-all">
+            <div class="flex items-start gap-3.5 mb-5">
+                <div class="w-10 h-10 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                    <i data-lucide="trash-2" class="w-5 h-5"></i>
+                </div>
+                <div class="min-w-0">
+                    <h3 class="text-base font-bold text-slate-900">Eliminare questo movimento?</h3>
+                    <p id="confirm-delete-desc" class="text-xs text-slate-500 mt-1 break-words">L'azione rimuoverà il movimento dall'app e da Supabase.</p>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+                <button type="button" onclick="closeDeleteModal()" class="py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-semibold transition-colors">
+                    Annulla
+                </button>
+                <button type="button" id="confirm-delete-btn" onclick="confirmDeleteTransaction()" class="py-2.5 px-4 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-semibold shadow-sm transition-colors">
+                    Elimina
+                </button>
+            </div>
+        </div>
+    </div>
+
     <script>
-        // ======================== STATO E DATI INIZIALI ========================
-        const DEFAULT_TRANSACTIONS = [
-            { Id: 1, Data: "2026-12-30T11:46:29", Importo: 30, Tipo: "Uscita", Categoria: "Beauty", Conto: "Banca", Descrizione: "" },
-            { Id: 2, Data: "2026-12-30T11:49:44", Importo: 22, Tipo: "Entrata", Categoria: "Rimborso", Conto: "Risparmi", Descrizione: "" },
-            { Id: 3, Data: "2026-12-30T12:00:56", Importo: 333, Tipo: "Uscita", Categoria: "Telefono", Conto: "Risparmi", Descrizione: "" },
-            { Id: 4, Data: "2026-12-30T12:36:11", Importo: 385, Tipo: "Entrata", Categoria: "Vendita", Conto: "Banca", Descrizione: "" }
+        // ======================== STATO & PERSISTENZA ========================
+        const STORAGE_KEY_TX = 'finanze_app_transactions_v1';
+        const STORAGE_KEY_INIT = 'finanze_app_init_balances_v1';
+        const STORAGE_KEY_SB = 'finanze_app_supabase_config_v1';
+        const STORAGE_KEY_REC = 'finanze_app_recurring_v1';
+
+        const CATEGORIES_SPESA = [
+            'Eating out', 'Spesa alimentare', 'Trasporti', 'Casa / Bollette',
+            'Abbonamenti', 'Salute', 'Svago', 'Shopping', 'Viaggi', 'Altro'
+        ];
+        const CATEGORIES_ENTRATA = [
+            'Stipendio', 'Rimborsi', 'Freelance', 'Regali', 'Interessi', 'Altro'
         ];
 
-        const STORAGE_KEY_TX = 'fp_transactions_v1';
-        const STORAGE_KEY_INIT = 'fp_initial_balances_v1';
-        const STORAGE_KEY_SOURCE = 'fp_data_source_v1';
-        const STORAGE_KEY_SB = 'fp_supabase_config_v1';
-        const STORAGE_KEY_REC = 'fp_recurring_v1';
-
-        const CATEGORIE_SPESA = [
-            "Affitto / Casa", "Spesa alimentare", "Università", "Casa Affitto",
-            "Beauty", "Telefono", "Trasporti / Macchina", "Eating out",
-            "Libri / Fun", "Vestiti", "Abbonamenti", "Regali", "Investimenti", "Altro"
-        ];
-
-        const CATEGORIE_ENTRATA = [
-            "Stipendio", "Lavoretti", "Rimborso", "Regalo", "Vendita", "Investimenti", "Altro"
+        const DEMO_TRANSACTIONS = [
+            { Id: 1, Data: '2026-12-28T19:30:00', Importo: 18.50, Tipo: 'Uscita', Categoria: 'Eating out', Conto: 'Banca', ContoDest: '', Descrizione: 'Pizza con amici' },
+            { Id: 2, Data: '2026-12-27T10:15:00', Importo: 64.20, Tipo: 'Uscita', Categoria: 'Spesa alimentare', Conto: 'Banca', ContoDest: '', Descrizione: 'Supermercato' },
+            { Id: 3, Data: '2026-12-26T09:00:00', Importo: 500.00, Tipo: 'Trasferimento', Categoria: '', Conto: 'Banca', ContoDest: 'Risparmi', Descrizione: 'Accantonamento mensile' },
+            { Id: 4, Data: '2026-12-25T08:00:00', Importo: 1200.00, Tipo: 'Entrata', Categoria: 'Stipendio', Conto: 'Banca', ContoDest: '', Descrizione: 'Acconto stipendio' }
         ];
 
         let transactions = [];
-        let recurringTransactions = [];
         let initialBalances = { Banca: 0, Contanti: 0, Risparmi: 0 };
-        let dataSourceLabel = 'Dati di esempio (Spese 1.xlsx)';
+        let recurringRules = [];
         let charts = { homeTrend: null, statsBar: null, statsCategory: null, statsSavings: null };
         let supabaseClient = null;
         let pdfMode = 'month'; // 'month' | 'year'
-
-        function syncMobileDockClearance() {
-            const dock = document.getElementById('mobile-dock');
-            const header = document.getElementById('mobile-header');
-            if (window.innerWidth >= 768) return;
-
-            if (header) {
-                const headerHeight = Math.ceil(header.getBoundingClientRect().height);
-                document.documentElement.style.setProperty('--mobile-header-clearance', `${headerHeight + 12}px`);
-            }
-
-            if (!dock) return;
-            const rect = dock.getBoundingClientRect();
-            const clearance = Math.max(150, Math.ceil(window.innerHeight - rect.top + 48));
-            document.documentElement.style.setProperty('--mobile-dock-clearance', `${clearance}px`);
-        }
+        let pendingDeleteTxId = null;
 
         function safeIcons() {
             try {
@@ -816,7 +820,109 @@
                     window.lucide.createIcons();
                 }
             } catch (e) {
-                console.warn('Errore icone Lucide:', e);
+                console.warn('Lucide icons error:', e);
+            }
+        }
+
+        function syncMobileDockClearance() {
+            try {
+                const dock = document.getElementById('mobile-dock');
+                const header = document.getElementById('mobile-header');
+                const isMobile = window.innerWidth < 768;
+
+                if (header && isMobile) {
+                    const hRect = header.getBoundingClientRect();
+                    const topClearance = Math.max(72, Math.ceil(hRect.height + 10));
+                    document.documentElement.style.setProperty('--mobile-header-clearance', `${topClearance}px`);
+                }
+
+                if (!dock || !isMobile) return;
+                const rect = dock.getBoundingClientRect();
+                const viewportH = window.innerHeight || document.documentElement.clientHeight;
+                const dockHeightFromBottom = Math.max(0, viewportH - rect.top);
+                const clearance = Math.max(170, Math.ceil(dockHeightFromBottom + 36));
+                document.documentElement.style.setProperty('--mobile-dock-clearance', `${clearance}px`);
+            } catch (e) {
+                console.warn('Dock clearance error:', e);
+            }
+        }
+
+        function formatCurrency(val) {
+            const num = Number(val) || 0;
+            return num.toLocaleString('it-IT', { style: 'currency', currency: 'EUR' });
+        }
+
+        function formatDateIT(isoStr) {
+            if (!isoStr) return '';
+            const d = new Date(isoStr);
+            if (isNaN(d.getTime())) return String(isoStr);
+            return d.toLocaleDateString('it-IT', { day: '2-digit', month: 'short', year: 'numeric' });
+        }
+
+        function toMonthKey(isoStr) {
+            const d = new Date(isoStr);
+            if (isNaN(d.getTime())) return '1970-01';
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        }
+
+        function formatMonthLabel(key) {
+            const [y, m] = String(key).split('-');
+            const d = new Date(Number(y), Number(m) - 1, 1);
+            if (isNaN(d.getTime())) return key;
+            const label = d.toLocaleDateString('it-IT', { month: 'long', year: 'numeric' });
+            return label.charAt(0).toUpperCase() + label.slice(1);
+        }
+
+        function showToast(msg, type = 'success') {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toast-msg');
+            const iconEl = document.getElementById('toast-icon');
+            if (!toast || !msgEl) return;
+            msgEl.textContent = msg;
+            if (iconEl) {
+                iconEl.setAttribute('data-lucide', type === 'error' ? 'alert-circle' : (type === 'info' ? 'info' : 'check-circle-2'));
+            }
+            safeIcons();
+            toast.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-[-10px]', 'opacity-0');
+            });
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-[-10px]', 'opacity-0');
+                setTimeout(() => toast.classList.add('hidden'), 300);
+            }, 3400);
+        }
+
+        function loadLocalData() {
+            try {
+                const rawTx = localStorage.getItem(STORAGE_KEY_TX);
+                transactions = rawTx ? JSON.parse(rawTx) : [...DEMO_TRANSACTIONS];
+                if (!Array.isArray(transactions)) transactions = [...DEMO_TRANSACTIONS];
+            } catch (e) {
+                transactions = [...DEMO_TRANSACTIONS];
+            }
+
+            try {
+                const rawInit = localStorage.getItem(STORAGE_KEY_INIT);
+                const parsed = rawInit ? JSON.parse(rawInit) : null;
+                if (parsed && typeof parsed === 'object') {
+                    initialBalances = {
+                        Banca: Number(parsed.Banca) || 0,
+                        Contanti: Number(parsed.Contanti) || 0,
+                        Risparmi: Number(parsed.Risparmi) || 0
+                    };
+                }
+            } catch (e) {
+                initialBalances = { Banca: 0, Contanti: 0, Risparmi: 0 };
+            }
+
+            try {
+                const rawRec = localStorage.getItem(STORAGE_KEY_REC);
+                recurringRules = rawRec ? JSON.parse(rawRec) : [];
+                if (!Array.isArray(recurringRules)) recurringRules = [];
+            } catch (e) {
+                recurringRules = [];
             }
         }
 
@@ -824,76 +930,97 @@
             try {
                 localStorage.setItem(STORAGE_KEY_TX, JSON.stringify(transactions));
                 localStorage.setItem(STORAGE_KEY_INIT, JSON.stringify(initialBalances));
-                localStorage.setItem(STORAGE_KEY_SOURCE, dataSourceLabel);
-                localStorage.setItem(STORAGE_KEY_REC, JSON.stringify(recurringTransactions));
+                localStorage.setItem(STORAGE_KEY_REC, JSON.stringify(recurringRules));
             } catch (e) {
-                console.warn('Errore salvataggio locale:', e);
+                console.warn('Persist error:', e);
             }
         }
 
-        function initApp() {
-            try {
-                const savedTx = localStorage.getItem(STORAGE_KEY_TX);
-                transactions = savedTx ? JSON.parse(savedTx) : [...DEFAULT_TRANSACTIONS];
-                if (!Array.isArray(transactions)) transactions = [...DEFAULT_TRANSACTIONS];
-
-                const savedRec = localStorage.getItem(STORAGE_KEY_REC);
-                recurringTransactions = savedRec ? JSON.parse(savedRec) : [];
-                if (!Array.isArray(recurringTransactions)) recurringTransactions = [];
-
-                const savedInit = localStorage.getItem(STORAGE_KEY_INIT);
-                if (savedInit) initialBalances = { Banca: 0, Contanti: 0, Risparmi: 0, ...JSON.parse(savedInit) };
-
-                const savedSource = localStorage.getItem(STORAGE_KEY_SOURCE);
-                if (savedSource) dataSourceLabel = savedSource;
-
-                const savedSb = localStorage.getItem(STORAGE_KEY_SB);
-                if (savedSb) {
-                    const sb = JSON.parse(savedSb);
-                    document.getElementById('sb-url').value = sb.url || '';
-                    document.getElementById('sb-key').value = sb.key || '';
+        function computeBalances(txList = transactions) {
+            const balances = {
+                Banca: Number(initialBalances.Banca) || 0,
+                Contanti: Number(initialBalances.Contanti) || 0,
+                Risparmi: Number(initialBalances.Risparmi) || 0
+            };
+            const sorted = [...txList].sort((a, b) => new Date(a.Data) - new Date(b.Data));
+            for (const tx of sorted) {
+                const amt = Number(tx.Importo) || 0;
+                if (tx.Tipo === 'Entrata') {
+                    balances[tx.Conto] = (balances[tx.Conto] || 0) + amt;
+                } else if (tx.Tipo === 'Uscita') {
+                    balances[tx.Conto] = (balances[tx.Conto] || 0) - amt;
+                } else if (tx.Tipo === 'Trasferimento') {
+                    balances[tx.Conto] = (balances[tx.Conto] || 0) - amt;
+                    if (tx.ContoDest) {
+                        balances[tx.ContoDest] = (balances[tx.ContoDest] || 0) + amt;
+                    }
                 }
-            } catch (e) {
-                transactions = [...DEFAULT_TRANSACTIONS];
-                recurringTransactions = [];
             }
+            return balances;
+        }
 
-            document.getElementById('init-banca').value = initialBalances.Banca;
-            document.getElementById('init-contanti').value = initialBalances.Contanti;
-            document.getElementById('init-risparmi').value = initialBalances.Risparmi;
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            const target = document.getElementById(`tab-${tabName}`);
+            if (target) target.classList.add('active');
 
-            populateModalCategories('Uscita');
-            populateRecCategories('Uscita');
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.tab === tabName);
+            });
+            document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.tab === tabName);
+            });
 
-            safeIcons();
-            processRecurringTransactions(true);
-            refreshAll();
+            const titles = {
+                home: 'Home',
+                movimenti: 'Movimenti',
+                statistiche: 'Statistiche',
+                riepilogo: 'Riepilogo mensile',
+                impostazioni: 'Impostazioni'
+            };
+            const headerTitle = document.getElementById('mobile-header-title');
+            if (headerTitle) headerTitle.textContent = titles[tabName] || 'Finanze';
+
+            window.scrollTo({ top: 0, behavior: 'instant' });
             syncMobileDockClearance();
-            initSupabaseAndAutoSync();
+            safeIcons();
+
+            if (tabName === 'statistiche') {
+                setTimeout(() => {
+                    Object.values(charts).forEach(ch => ch && ch.resize && ch.resize());
+                }, 60);
+            }
         }
 
-        function populateModalCategories(type) {
-            const sel = document.getElementById('tx-categoria');
+        function populateCategorySelect(selectId, tipo, selectedVal = '') {
+            const sel = document.getElementById(selectId);
             if (!sel) return;
-            const list = type === 'Entrata' ? CATEGORIE_ENTRATA : CATEGORIE_SPESA;
-            sel.innerHTML = list.map(c => `<option value="${c}">${c}</option>`).join('');
+            const list = tipo === 'Entrata' ? CATEGORIES_ENTRATA : CATEGORIES_SPESA;
+            sel.innerHTML = list.map(c => `<option value="${c}" ${c === selectedVal ? 'selected' : ''}>${c}</option>`).join('');
         }
 
-        function setModalType(type) {
-            document.getElementById('tx-tipo').value = type;
+        function setModalType(tipo, selectedCat = '') {
+            document.getElementById('tx-tipo').value = tipo;
             ['Uscita', 'Entrata', 'Trasferimento'].forEach(t => {
                 const btn = document.getElementById(`btn-type-${t}`);
-                if (t === type) {
+                if (!btn) return;
+                btn.className = 'py-2 rounded-lg text-xs font-semibold text-slate-600';
+                if (t === tipo) {
                     const color = t === 'Entrata' ? 'text-emerald-600' : (t === 'Uscita' ? 'text-rose-600' : 'text-blue-600');
                     btn.className = `py-2 rounded-lg text-xs font-semibold bg-white ${color} shadow-sm`;
-                } else {
-                    btn.className = 'py-2 rounded-lg text-xs font-semibold text-slate-600';
                 }
             });
-            const isTr = type === 'Trasferimento';
-            document.getElementById('tx-dest-wrap').classList.toggle('hidden', !isTr);
-            document.getElementById('tx-cat-wrap').classList.toggle('hidden', isTr);
-            if (!isTr) populateModalCategories(type);
+
+            const destWrap = document.getElementById('tx-dest-wrap');
+            const catWrap = document.getElementById('tx-cat-wrap');
+            if (tipo === 'Trasferimento') {
+                destWrap.classList.remove('hidden');
+                catWrap.classList.add('hidden');
+            } else {
+                destWrap.classList.add('hidden');
+                catWrap.classList.remove('hidden');
+                populateCategorySelect('tx-categoria', tipo, selectedCat);
+            }
         }
 
         function openNewModal() {
@@ -901,29 +1028,29 @@
             document.getElementById('tx-modal-title').textContent = 'Nuovo movimento';
             document.getElementById('tx-submit-btn').textContent = 'Salva movimento';
             document.getElementById('new-tx-form').reset();
-            setModalType('Uscita');
 
             const now = new Date();
             now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
             document.getElementById('tx-data').value = now.toISOString().slice(0, 16);
+            document.getElementById('tx-conto').value = 'Banca';
+            document.getElementById('tx-conto-dest').value = 'Risparmi';
+            setModalType('Uscita');
 
             const modal = document.getElementById('new-tx-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
+            safeIcons();
         }
 
         function openEditTransactionModal(id) {
             const tx = transactions.find(t => String(t.Id) === String(id));
             if (!tx) return;
 
-            document.getElementById('tx-edit-id').value = String(tx.Id);
+            document.getElementById('tx-edit-id').value = tx.Id;
             document.getElementById('tx-modal-title').textContent = 'Modifica movimento';
             document.getElementById('tx-submit-btn').textContent = 'Aggiorna movimento';
+            document.getElementById('tx-importo').value = Number(tx.Importo) || '';
 
-            const tipo = tx.Tipo || 'Uscita';
-            setModalType(tipo);
-
-            document.getElementById('tx-importo').value = Math.abs(Number(tx.Importo) || 0);
             const d = new Date(tx.Data);
             if (!isNaN(d.getTime())) {
                 d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
@@ -931,23 +1058,14 @@
             }
 
             document.getElementById('tx-conto').value = tx.Conto || 'Banca';
-            if (tipo === 'Trasferimento') {
-                document.getElementById('tx-conto-dest').value = tx.ContoDest || 'Risparmi';
-            } else {
-                const catSel = document.getElementById('tx-categoria');
-                if (tx.Categoria && ![...catSel.options].some(o => o.value === tx.Categoria)) {
-                    const opt = document.createElement('option');
-                    opt.value = tx.Categoria;
-                    opt.textContent = tx.Categoria;
-                    catSel.appendChild(opt);
-                }
-                catSel.value = tx.Categoria || 'Altro';
-            }
+            document.getElementById('tx-conto-dest').value = tx.ContoDest || 'Risparmi';
             document.getElementById('tx-descrizione').value = tx.Descrizione || '';
+            setModalType(tx.Tipo || 'Uscita', tx.Categoria || '');
 
             const modal = document.getElementById('new-tx-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
+            safeIcons();
         }
 
         function closeNewModal() {
@@ -960,52 +1078,57 @@
             e.preventDefault();
             const editId = document.getElementById('tx-edit-id').value;
             const tipo = document.getElementById('tx-tipo').value;
-            const importo = parseFloat(document.getElementById('tx-importo').value);
-            const data = document.getElementById('tx-data').value;
+            const importo = Number(document.getElementById('tx-importo').value);
+            const dataRaw = document.getElementById('tx-data').value;
             const conto = document.getElementById('tx-conto').value;
-            const contoDest = document.getElementById('tx-conto-dest').value;
-            const categoria = tipo === 'Trasferimento' ? 'Trasferimento' : (document.getElementById('tx-categoria').value || 'Altro');
+            const contoDest = tipo === 'Trasferimento' ? document.getElementById('tx-conto-dest').value : '';
+            const categoria = tipo === 'Trasferimento' ? '' : document.getElementById('tx-categoria').value;
             const descrizione = document.getElementById('tx-descrizione').value.trim();
 
-            if (!importo || importo <= 0) return;
+            if (!importo || importo <= 0) {
+                showToast('Inserisci un importo valido', 'error');
+                return;
+            }
+            if (tipo === 'Trasferimento' && conto === contoDest) {
+                showToast('Scegli due conti diversi per il trasferimento', 'error');
+                return;
+            }
 
-            const payload = {
-                Data: data,
-                Importo: importo,
-                Tipo: tipo,
-                Categoria: categoria,
-                Conto: conto,
-                ContoDest: tipo === 'Trasferimento' ? contoDest : null,
-                Descrizione: descrizione
-            };
+            const isoData = new Date(dataRaw).toISOString();
 
             if (editId) {
                 const idx = transactions.findIndex(t => String(t.Id) === String(editId));
                 if (idx === -1) return;
-                const currentId = transactions[idx].Id;
+                const updated = {
+                    ...transactions[idx],
+                    Data: isoData,
+                    Importo: importo,
+                    Tipo: tipo,
+                    Categoria: categoria,
+                    Conto: conto,
+                    ContoDest: contoDest,
+                    Descrizione: descrizione
+                };
 
                 if (supabaseClient) {
                     try {
-                        const { error } = await supabaseClient
-                            .from('movimenti')
-                            .update({
-                                data: payload.Data,
-                                importo: payload.Importo,
-                                tipo: payload.Tipo,
-                                categoria: payload.Categoria,
-                                conto: payload.Conto,
-                                conto_dest: payload.ContoDest,
-                                descrizione: payload.Descrizione
-                            })
-                            .eq('id', currentId);
+                        const { error } = await supabaseClient.from('movimenti').update({
+                            data: updated.Data,
+                            importo: updated.Importo,
+                            tipo: updated.Tipo,
+                            categoria: updated.Categoria,
+                            conto: updated.Conto,
+                            conto_dest: updated.ContoDest,
+                            descrizione: updated.Descrizione
+                        }).eq('id', updated.Id);
                         if (error) throw error;
                     } catch (err) {
                         console.error(err);
-                        showToast('Errore aggiornamento su Supabase, salvato in locale', 'info');
+                        showToast('Aggiornato in locale (errore Supabase)', 'info');
                     }
                 }
 
-                transactions[idx] = { ...transactions[idx], ...payload };
+                transactions[idx] = updated;
                 persistData();
                 closeNewModal();
                 refreshAll();
@@ -1013,130 +1136,161 @@
                 return;
             }
 
-            const newTx = { ...payload };
+            const newTx = {
+                Id: Date.now(),
+                Data: isoData,
+                Importo: importo,
+                Tipo: tipo,
+                Categoria: categoria,
+                Conto: conto,
+                ContoDest: contoDest,
+                Descrizione: descrizione
+            };
+
             if (supabaseClient) {
                 try {
-                    const { data: inserted, error } = await supabaseClient
-                        .from('movimenti')
-                        .insert([{
-                            data: newTx.Data,
-                            importo: newTx.Importo,
-                            tipo: newTx.Tipo,
-                            categoria: newTx.Categoria,
-                            conto: newTx.Conto,
-                            conto_dest: newTx.ContoDest,
-                            descrizione: newTx.Descrizione
-                        }])
-                        .select()
-                        .single();
+                    const { data, error } = await supabaseClient.from('movimenti').insert([{
+                        data: newTx.Data,
+                        importo: newTx.Importo,
+                        tipo: newTx.Tipo,
+                        categoria: newTx.Categoria,
+                        conto: newTx.Conto,
+                        conto_dest: newTx.ContoDest,
+                        descrizione: newTx.Descrizione
+                    }]).select();
                     if (error) throw error;
-                    newTx.Id = inserted.id;
+                    if (data && data[0] && data[0].id) newTx.Id = data[0].id;
                 } catch (err) {
                     console.error(err);
-                    showToast('Errore salvataggio su Supabase, salvato in locale', 'info');
-                    newTx.Id = transactions.length ? Math.max(...transactions.map(t => Number(t.Id) || 0)) + 1 : 1;
+                    showToast('Salvato in locale (errore Supabase)', 'info');
                 }
-            } else {
-                newTx.Id = transactions.length ? Math.max(...transactions.map(t => Number(t.Id) || 0)) + 1 : 1;
             }
 
-            transactions.push(newTx);
+            transactions.unshift(newTx);
             persistData();
             closeNewModal();
             refreshAll();
-            showToast(supabaseClient ? 'Movimento salvato su Supabase!' : 'Movimento aggiunto in locale');
+            showToast('Movimento salvato');
         }
 
         async function deleteTransaction(id) {
-            if (supabaseClient) {
-                try {
-                    const { error } = await supabaseClient.from('movimenti').delete().eq('id', id);
-                    if (error) throw error;
-                } catch (err) {
-                    console.error(err);
-                    showToast('Errore eliminazione su Supabase', 'info');
-                }
+            const tx = transactions.find(t => String(t.Id) === String(id));
+            if (!tx) return;
+
+            pendingDeleteTxId = tx.Id;
+            const isTr = tx.Tipo === 'Trasferimento';
+            const title = isTr ? `Trasferimento ${tx.Conto} → ${tx.ContoDest || ''}` : (tx.Categoria || 'Movimento');
+            const descEl = document.getElementById('confirm-delete-desc');
+            if (descEl) {
+                descEl.textContent = `${title} • ${formatDateIT(tx.Data)} • ${formatCurrency(tx.Importo)}`;
             }
-            transactions = transactions.filter(t => String(t.Id) !== String(id));
-            persistData();
-            refreshAll();
-            showToast('Movimento eliminato');
+
+            const modal = document.getElementById('confirm-delete-modal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                safeIcons();
+            }
+        }
+
+        function closeDeleteModal() {
+            pendingDeleteTxId = null;
+            const modal = document.getElementById('confirm-delete-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        async function confirmDeleteTransaction() {
+            if (pendingDeleteTxId === null) return;
+            const id = pendingDeleteTxId;
+            const btn = document.getElementById('confirm-delete-btn');
+            if (btn) btn.disabled = true;
+
+            try {
+                if (supabaseClient) {
+                    try {
+                        const { error } = await supabaseClient.from('movimenti').delete().eq('id', id);
+                        if (error) throw error;
+                    } catch (err) {
+                        console.error(err);
+                        showToast('Errore eliminazione su Supabase', 'info');
+                    }
+                }
+                transactions = transactions.filter(t => String(t.Id) !== String(id));
+                persistData();
+                refreshAll();
+                showToast('Movimento eliminato');
+            } finally {
+                if (btn) btn.disabled = false;
+                closeDeleteModal();
+            }
         }
 
         // ======================== MOVIMENTI RICORRENTI ========================
-        function populateRecCategories(type) {
-            const sel = document.getElementById('rec-categoria');
-            if (!sel) return;
-            const list = type === 'Entrata' ? CATEGORIE_ENTRATA : CATEGORIE_SPESA;
-            sel.innerHTML = list.map(c => `<option value="${c}">${c}</option>`).join('');
-        }
-
-        function setRecType(type) {
-            document.getElementById('rec-tipo').value = type;
+        function setRecType(tipo, selectedCat = '') {
+            document.getElementById('rec-tipo').value = tipo;
             ['Uscita', 'Entrata', 'Trasferimento'].forEach(t => {
                 const btn = document.getElementById(`btn-rec-type-${t}`);
-                if (t === type) {
+                if (!btn) return;
+                btn.className = 'py-2 rounded-lg text-xs font-semibold text-slate-600';
+                if (t === tipo) {
                     const color = t === 'Entrata' ? 'text-emerald-600' : (t === 'Uscita' ? 'text-rose-600' : 'text-blue-600');
                     btn.className = `py-2 rounded-lg text-xs font-semibold bg-white ${color} shadow-sm`;
-                } else {
-                    btn.className = 'py-2 rounded-lg text-xs font-semibold text-slate-600';
                 }
             });
-            const isTr = type === 'Trasferimento';
-            document.getElementById('rec-dest-wrap').classList.toggle('hidden', !isTr);
-            document.getElementById('rec-cat-wrap').classList.toggle('hidden', isTr);
-            if (!isTr) populateRecCategories(type);
+
+            const destWrap = document.getElementById('rec-dest-wrap');
+            const catWrap = document.getElementById('rec-cat-wrap');
+            if (tipo === 'Trasferimento') {
+                destWrap.classList.remove('hidden');
+                catWrap.classList.add('hidden');
+            } else {
+                destWrap.classList.add('hidden');
+                catWrap.classList.remove('hidden');
+                populateCategorySelect('rec-categoria', tipo, selectedCat);
+            }
         }
 
         function openRecurringModal() {
             document.getElementById('rec-edit-id').value = '';
             document.getElementById('rec-modal-title').textContent = 'Nuovo movimento ricorrente';
             document.getElementById('recurring-form').reset();
-            setRecType('Uscita');
-            document.getElementById('rec-frequenza').value = 'mensile';
-            document.getElementById('rec-attivo').checked = true;
 
-            const today = new Date();
-            today.setMinutes(today.getMinutes() - today.getTimezoneOffset());
-            document.getElementById('rec-next-date').value = today.toISOString().slice(0, 10);
+            const today = new Date().toISOString().slice(0, 10);
+            document.getElementById('rec-next-date').value = today;
+            document.getElementById('rec-frequenza').value = 'mensile';
+            document.getElementById('rec-conto').value = 'Banca';
+            document.getElementById('rec-conto-dest').value = 'Risparmi';
+            document.getElementById('rec-attivo').checked = true;
+            setRecType('Uscita');
 
             const modal = document.getElementById('recurring-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
+            safeIcons();
         }
 
         function openEditRecurringModal(id) {
-            const rec = recurringTransactions.find(r => String(r.id) === String(id));
+            const rec = recurringRules.find(r => String(r.id) === String(id));
             if (!rec) return;
 
-            document.getElementById('rec-edit-id').value = String(rec.id);
+            document.getElementById('rec-edit-id').value = rec.id;
             document.getElementById('rec-modal-title').textContent = 'Modifica movimento ricorrente';
-
-            const tipo = rec.tipo || 'Uscita';
-            setRecType(tipo);
-
-            document.getElementById('rec-importo').value = Math.abs(Number(rec.importo) || 0);
+            document.getElementById('rec-importo').value = Number(rec.importo) || '';
             document.getElementById('rec-frequenza').value = rec.frequenza || 'mensile';
             document.getElementById('rec-next-date').value = (rec.nextDate || '').slice(0, 10);
             document.getElementById('rec-conto').value = rec.conto || 'Banca';
-            if (tipo === 'Trasferimento') {
-                document.getElementById('rec-conto-dest').value = rec.contoDest || 'Risparmi';
-            } else {
-                const catSel = document.getElementById('rec-categoria');
-                if (rec.categoria && ![...catSel.options].some(o => o.value === rec.categoria)) {
-                    const opt = document.createElement('option');
-                    opt.value = rec.categoria;
-                    opt.textContent = rec.categoria;
-                    catSel.appendChild(opt);
-                }
-                catSel.value = rec.categoria || 'Altro';
-            }
+            document.getElementById('rec-conto-dest').value = rec.contoDest || 'Risparmi';
             document.getElementById('rec-descrizione').value = rec.descrizione || '';
             document.getElementById('rec-attivo').checked = rec.attivo !== false;
+            setRecType(rec.tipo || 'Uscita', rec.categoria || '');
 
             const modal = document.getElementById('recurring-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
+            safeIcons();
         }
 
         function closeRecurringModal() {
@@ -1145,55 +1299,62 @@
             modal.classList.remove('flex');
         }
 
-        function submitRecurringForm(e) {
+        function advanceDateByFrequency(dateStr, freq) {
+            const d = new Date(`${dateStr}T12:00:00`);
+            if (isNaN(d.getTime())) return dateStr;
+            if (freq === 'settimanale') d.setDate(d.getDate() + 7);
+            else if (freq === 'annuale') d.setFullYear(d.getFullYear() + 1);
+            else d.setMonth(d.getMonth() + 1);
+            return d.toISOString().slice(0, 10);
+        }
+
+        async function submitRecurringForm(e) {
             e.preventDefault();
             const editId = document.getElementById('rec-edit-id').value;
             const tipo = document.getElementById('rec-tipo').value;
-            const importo = parseFloat(document.getElementById('rec-importo').value);
+            const importo = Number(document.getElementById('rec-importo').value);
             const frequenza = document.getElementById('rec-frequenza').value;
             const nextDate = document.getElementById('rec-next-date').value;
             const conto = document.getElementById('rec-conto').value;
-            const contoDest = document.getElementById('rec-conto-dest').value;
-            const categoria = tipo === 'Trasferimento' ? 'Trasferimento' : (document.getElementById('rec-categoria').value || 'Altro');
+            const contoDest = tipo === 'Trasferimento' ? document.getElementById('rec-conto-dest').value : '';
+            const categoria = tipo === 'Trasferimento' ? '' : document.getElementById('rec-categoria').value;
             const descrizione = document.getElementById('rec-descrizione').value.trim();
             const attivo = document.getElementById('rec-attivo').checked;
 
-            if (!importo || importo <= 0 || !nextDate) return;
-
-            const dataObj = {
-                tipo,
-                importo,
-                frequenza,
-                nextDate,
-                conto,
-                contoDest: tipo === 'Trasferimento' ? contoDest : null,
-                categoria,
-                descrizione,
-                attivo
-            };
+            if (!importo || importo <= 0 || !nextDate) {
+                showToast('Compila importo e prossima data', 'error');
+                return;
+            }
+            if (tipo === 'Trasferimento' && conto === contoDest) {
+                showToast('Scegli due conti diversi per il trasferimento', 'error');
+                return;
+            }
 
             if (editId) {
-                const idx = recurringTransactions.findIndex(r => String(r.id) === String(editId));
+                const idx = recurringRules.findIndex(r => String(r.id) === String(editId));
                 if (idx !== -1) {
-                    recurringTransactions[idx] = { ...recurringTransactions[idx], ...dataObj };
+                    recurringRules[idx] = {
+                        ...recurringRules[idx],
+                        tipo, importo, frequenza, nextDate, conto, contoDest, categoria, descrizione, attivo
+                    };
                 }
                 showToast('Ricorrenza aggiornata');
             } else {
-                const newId = recurringTransactions.length
-                    ? Math.max(...recurringTransactions.map(r => Number(r.id) || 0)) + 1
-                    : 1;
-                recurringTransactions.push({ id: newId, ...dataObj });
-                showToast('Movimento ricorrente aggiunto');
+                recurringRules.unshift({
+                    id: `rec_${Date.now()}`,
+                    tipo, importo, frequenza, nextDate, conto, contoDest, categoria, descrizione, attivo
+                });
+                showToast('Movimento ricorrente salvato');
             }
 
             persistData();
             closeRecurringModal();
-            processRecurringTransactions(true);
-            refreshAll();
+            await processRecurringTransactions(true);
+            renderRecurringList();
         }
 
         function toggleRecurringActive(id) {
-            const rec = recurringTransactions.find(r => String(r.id) === String(id));
+            const rec = recurringRules.find(r => String(r.id) === String(id));
             if (!rec) return;
             rec.attivo = rec.attivo === false ? true : false;
             persistData();
@@ -1202,76 +1363,67 @@
         }
 
         function deleteRecurring(id) {
-            recurringTransactions = recurringTransactions.filter(r => String(r.id) !== String(id));
+            recurringRules = recurringRules.filter(r => String(r.id) !== String(id));
             persistData();
             renderRecurringList();
-            showToast('Movimento ricorrente annullato');
-        }
-
-        function advanceDateByFrequency(dateStr, freq) {
-            const d = new Date(`${dateStr.slice(0, 10)}T12:00:00`);
-            if (freq === 'settimanale') d.setDate(d.getDate() + 7);
-            else if (freq === 'annuale') d.setFullYear(d.getFullYear() + 1);
-            else d.setMonth(d.getMonth() + 1);
-            return d.toISOString().slice(0, 10);
+            showToast('Ricorrenza annullata');
         }
 
         async function processRecurringTransactions(silent = true) {
+            if (!Array.isArray(recurringRules) || recurringRules.length === 0) {
+                if (!silent) showToast('Nessun movimento ricorrente configurato', 'info');
+                return;
+            }
+
             const todayStr = new Date().toISOString().slice(0, 10);
             let createdCount = 0;
+            let guard = 0;
 
-            for (const rec of recurringTransactions) {
+            for (const rec of recurringRules) {
                 if (rec.attivo === false || !rec.nextDate) continue;
-                let guard = 0;
+                guard = 0;
                 while (rec.nextDate <= todayStr && guard < 24) {
-                    guard++;
-                    const txData = `${rec.nextDate}T09:00:00`;
-                    const newTx = {
-                        Data: txData,
-                        Importo: Math.abs(Number(rec.importo) || 0),
+                    const tx = {
+                        Id: Date.now() + Math.floor(Math.random() * 100000),
+                        Data: `${rec.nextDate}T09:00:00.000Z`,
+                        Importo: Number(rec.importo) || 0,
                         Tipo: rec.tipo,
-                        Categoria: rec.tipo === 'Trasferimento' ? 'Trasferimento' : (rec.categoria || 'Altro'),
+                        Categoria: rec.tipo === 'Trasferimento' ? '' : (rec.categoria || 'Altro'),
                         Conto: rec.conto,
-                        ContoDest: rec.tipo === 'Trasferimento' ? rec.contoDest : null,
-                        Descrizione: rec.descrizione ? `${rec.descrizione} (ricorrente)` : 'Movimento ricorrente'
+                        ContoDest: rec.tipo === 'Trasferimento' ? (rec.contoDest || '') : '',
+                        Descrizione: rec.descrizione ? `${rec.descrizione} (Ricorrente)` : 'Movimento ricorrente'
                     };
 
                     if (supabaseClient) {
                         try {
-                            const { data: inserted, error } = await supabaseClient
-                                .from('movimenti')
-                                .insert([{
-                                    data: newTx.Data,
-                                    importo: newTx.Importo,
-                                    tipo: newTx.Tipo,
-                                    categoria: newTx.Categoria,
-                                    conto: newTx.Conto,
-                                    conto_dest: newTx.ContoDest,
-                                    descrizione: newTx.Descrizione
-                                }])
-                                .select()
-                                .single();
-                            if (!error && inserted) newTx.Id = inserted.id;
+                            const { data, error } = await supabaseClient.from('movimenti').insert([{
+                                data: tx.Data,
+                                importo: tx.Importo,
+                                tipo: tx.Tipo,
+                                categoria: tx.Categoria,
+                                conto: tx.Conto,
+                                conto_dest: tx.ContoDest,
+                                descrizione: tx.Descrizione
+                            }]).select();
+                            if (!error && data && data[0] && data[0].id) tx.Id = data[0].id;
                         } catch (e) {
-                            console.warn('Errore insert ricorrente Supabase:', e);
+                            console.warn('Recurring supabase insert error:', e);
                         }
                     }
 
-                    if (!newTx.Id) {
-                        newTx.Id = transactions.length ? Math.max(...transactions.map(t => Number(t.Id) || 0)) + 1 : 1;
-                    }
-
-                    transactions.push(newTx);
-                    createdCount++;
+                    transactions.unshift(tx);
                     rec.nextDate = advanceDateByFrequency(rec.nextDate, rec.frequenza || 'mensile');
+                    createdCount++;
+                    guard++;
                 }
             }
 
             if (createdCount > 0) {
                 persistData();
-                if (!silent) showToast(`Applicate ${createdCount} occorrenze ricorrenti`);
+                refreshAll();
+                showToast(`Applicate ${createdCount} occorrenze ricorrenti`);
             } else if (!silent) {
-                showToast('Nessuna occorrenza ricorrente da applicare oggi', 'info');
+                showToast('Nessuna occorrenza matura da applicare', 'info');
             }
         }
 
@@ -1279,739 +1431,335 @@
             const container = document.getElementById('recurring-list');
             if (!container) return;
 
-            if (!recurringTransactions.length) {
-                container.innerHTML = '<p class="text-sm text-slate-400 text-center py-6">Nessun movimento ricorrente configurato.</p>';
+            if (!recurringRules.length) {
+                container.innerHTML = '<p class="text-sm text-slate-400 py-6 text-center">Nessun movimento ricorrente. Usa "Nuovo ricorrente" per automatizzare affitto, abbonamenti o stipendio.</p>';
                 return;
             }
 
             const freqLabel = { settimanale: 'Settimanale', mensile: 'Mensile', annuale: 'Annuale' };
-
-            container.innerHTML = recurringTransactions.map(rec => {
-                const isActive = rec.attivo !== false;
-                const isEntrata = rec.tipo === 'Entrata';
+            container.innerHTML = recurringRules.map(rec => {
                 const isTr = rec.tipo === 'Trasferimento';
-                const amtColor = isEntrata ? 'text-emerald-600' : (isTr ? 'text-blue-600' : 'text-rose-600');
-                const sign = isEntrata ? '+' : (isTr ? '⇄ ' : '-');
-                const title = rec.descrizione || (isTr ? `Da ${rec.conto} a ${rec.contoDest || ''}` : (rec.categoria || 'Ricorrente'));
-
+                const isActive = rec.attivo !== false;
+                const title = rec.descrizione || (isTr ? `Trasferimento ${rec.conto} → ${rec.contoDest}` : (rec.categoria || 'Ricorrente'));
+                const amtColor = rec.tipo === 'Entrata' ? 'text-emerald-600' : (rec.tipo === 'Uscita' ? 'text-rose-600' : 'text-blue-600');
+                const sign = rec.tipo === 'Entrata' ? '+' : (rec.tipo === 'Uscita' ? '-' : '');
                 return `
-                    <div class="py-3.5 flex items-center justify-between gap-3 ${isActive ? '' : 'opacity-60'}">
-                        <div class="min-w-0">
-                            <div class="flex items-center gap-2 flex-wrap">
-                                <p class="font-semibold text-slate-900 text-sm truncate">${title}</p>
-                                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">${freqLabel[rec.frequenza] || 'Mensile'}</span>
-                                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}">${isActive ? 'Attivo' : 'In pausa'}</span>
+                    <div class="py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 ${isActive ? '' : 'opacity-60'}">
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <p class="font-semibold text-slate-900 text-sm break-words">${title}</p>
+                                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 shrink-0">${freqLabel[rec.frequenza] || 'Mensile'}</span>
+                                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}">${isActive ? 'Attivo' : 'In pausa'}</span>
                             </div>
-                            <p class="text-xs text-slate-400 mt-0.5">Prossima: ${formatDateIT(rec.nextDate)} • ${rec.conto}${isTr ? ` → ${rec.contoDest}` : ` • ${rec.categoria || 'Altro'}`}</p>
+                            <p class="text-xs text-slate-400 mt-1 break-words">Prossima: ${formatDateIT(rec.nextDate)} • ${rec.conto}${isTr ? ` → ${rec.contoDest}` : ` • ${rec.categoria || 'Altro'}`}</p>
                         </div>
-                        <div class="flex items-center gap-1.5 shrink-0">
-                            <span class="font-bold text-sm mr-1 ${amtColor}">${sign}${formatCurrency(rec.importo)}</span>
-                            <button type="button" onclick="toggleRecurringActive('${rec.id}')" title="${isActive ? 'Metti in pausa' : 'Riattiva'}" class="p-1.5 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors">
-                                <i data-lucide="${isActive ? 'pause-circle' : 'play-circle'}" class="w-4 h-4"></i>
-                            </button>
-                            <button type="button" onclick="openEditRecurringModal('${rec.id}')" title="Modifica ricorrente" class="p-1.5 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
-                                <i data-lucide="pencil" class="w-4 h-4"></i>
-                            </button>
-                            <button type="button" onclick="deleteRecurring('${rec.id}')" title="Annulla ricorrente" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors">
-                                <i data-lucide="trash-2" class="w-4 h-4"></i>
-                            </button>
+                        <div class="flex items-center justify-between sm:justify-end gap-2 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
+                            <span class="font-bold text-sm ${amtColor}">${sign}${formatCurrency(rec.importo)}</span>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <button type="button" onclick="toggleRecurringActive('${rec.id}')" title="${isActive ? 'Metti in pausa' : 'Riattiva'}" class="p-1.5 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors">
+                                    <i data-lucide="${isActive ? 'pause-circle' : 'play-circle'}" class="w-4 h-4"></i>
+                                </button>
+                                <button type="button" onclick="openEditRecurringModal('${rec.id}')" title="Modifica ricorrente" class="p-1.5 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
+                                    <i data-lucide="pencil" class="w-4 h-4"></i>
+                                </button>
+                                <button type="button" onclick="deleteRecurring('${rec.id}')" title="Annulla ricorrente" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
                         </div>
                     </div>
                 `;
             }).join('');
+            safeIcons();
         }
 
         // ======================== SUPABASE CLOUD ========================
-        function updateSbStatusUI(connected, msg) {
+        function loadSupabaseConfig() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_SB);
+                return raw ? JSON.parse(raw) : null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function updateSupabaseUI(status, text) {
             const badge = document.getElementById('sb-status-badge');
-            const disBtn = document.getElementById('sb-disconnect-btn');
-            if (!badge || !disBtn) return;
-            if (connected) {
-                badge.textContent = msg || 'Connesso';
+            const discBtn = document.getElementById('sb-disconnect-btn');
+            const sourceBadge = document.getElementById('data-source-badge');
+            if (!badge) return;
+            if (status === 'connected') {
                 badge.className = 'px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-semibold';
-                disBtn.classList.remove('hidden');
+                badge.textContent = text || 'Connesso';
+                if (discBtn) discBtn.classList.remove('hidden');
+                if (sourceBadge) sourceBadge.textContent = 'Sincronizzato con Supabase';
+            } else if (status === 'error') {
+                badge.className = 'px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 text-[11px] font-semibold';
+                badge.textContent = text || 'Errore connessione';
+                if (sourceBadge) sourceBadge.textContent = 'Errore Supabase (dati locali)';
             } else {
-                badge.textContent = msg || 'Non configurato';
                 badge.className = 'px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold';
-                disBtn.classList.add('hidden');
+                badge.textContent = text || 'Non configurato';
+                if (sourceBadge) sourceBadge.textContent = 'Dati in locale';
             }
         }
 
         function initSupabaseClient(url, key) {
-            if (!window.supabase || !url || !key) return null;
-            return window.supabase.createClient(url, key);
+            const cleanUrl = (url || '').trim().replace(/\/+$/, '');
+            const cleanKey = (key || '').trim();
+            if (!cleanUrl || !cleanKey || !window.supabase) return null;
+            supabaseClient = window.supabase.createClient(cleanUrl, cleanKey);
+            return supabaseClient;
         }
 
         async function testSupabaseEndpoint() {
-            const url = document.getElementById('sb-url').value.trim().replace(/\/+$/, '');
-            if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)) {
-                showToast('URL non valido: controlla il ref del progetto', 'info');
+            const url = (document.getElementById('sb-url')?.value || '').trim().replace(/\/+$/, '');
+            if (!url) {
+                showToast('Inserisci prima il Project URL', 'error');
                 return;
             }
             try {
                 const res = await fetch(`${url}/rest/v1/`, { method: 'GET' });
-                showToast(`Endpoint raggiungibile (HTTP ${res.status})`);
-            } catch (e) {
-                showToast(`DNS/Rete bloccata su ${url}: controlla ref, VPN o adblocker`, 'info');
-            }
-        }
-
-        async function initSupabaseAndAutoSync() {
-            const saved = localStorage.getItem(STORAGE_KEY_SB);
-            if (!saved) return;
-            try {
-                const { url, key } = JSON.parse(saved);
-                if (!url || !key) return;
-                supabaseClient = initSupabaseClient(url, key);
-                await syncFromSupabase(true);
-            } catch (e) {
-                console.warn('Auto-sync Supabase non riuscito:', e);
+                showToast(`Endpoint raggiungibile (HTTP ${res.status})`, 'info');
+            } catch (err) {
+                showToast(`Test URL fallito: ${err.message}`, 'error');
             }
         }
 
         async function saveAndConnectSupabase() {
-            const url = document.getElementById('sb-url').value.trim().replace(/\/+$/, '');
-            const key = document.getElementById('sb-key').value.trim().replace(/\s+/g, '');
-            document.getElementById('sb-url').value = url;
-            document.getElementById('sb-key').value = key;
-
+            const url = (document.getElementById('sb-url')?.value || '').trim().replace(/\/+$/, '');
+            const key = (document.getElementById('sb-key')?.value || '').trim();
             if (!url || !key) {
-                showToast('Inserisci sia Project URL che Anon Public Key', 'info');
+                showToast('Inserisci sia Project URL che Anon Public Key', 'error');
                 return;
             }
-            if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)) {
-                showToast('Project URL non valido: deve essere https://<ref>.supabase.co', 'info');
+            if (key.startsWith('sb_publishable_')) {
+                showToast('Hai incollato una chiave sb_publishable_: serve la chiave anon JWT che inizia con eyJ...', 'error');
                 return;
             }
-            if (key.startsWith('sb_publishable_') || key.startsWith('sb_secret_')) {
-                updateSbStatusUI(false, 'Chiave errata');
-                showToast('Hai incollato una chiave sb_*: serve la chiave anon legacy JWT (inizia con eyJ...)', 'info');
-                return;
-            }
-
             localStorage.setItem(STORAGE_KEY_SB, JSON.stringify({ url, key }));
-            supabaseClient = initSupabaseClient(url, key);
+            initSupabaseClient(url, key);
             await syncFromSupabase(false);
         }
 
-        async function syncFromSupabase(silent = false) {
-            if (!supabaseClient) {
-                if (!silent) showToast('Configura prima URL e Key di Supabase in Impostazioni', 'info');
+        function disconnectSupabase() {
+            localStorage.removeItem(STORAGE_KEY_SB);
+            supabaseClient = null;
+            const urlEl = document.getElementById('sb-url');
+            const keyEl = document.getElementById('sb-key');
+            if (urlEl) urlEl.value = '';
+            if (keyEl) keyEl.value = '';
+            updateSupabaseUI('disconnected', 'Non configurato');
+            showToast('Disconnesso da Supabase');
+        }
+
+        async function syncFromSupabase(silent = true) {
+            const cfg = loadSupabaseConfig();
+            if (!cfg || !cfg.url || !cfg.key) {
+                if (!silent) showToast('Configura URL e Key di Supabase in Impostazioni', 'info');
                 return;
             }
+            if (!supabaseClient) initSupabaseClient(cfg.url, cfg.key);
+            if (!supabaseClient) {
+                if (!silent) showToast('Libreria Supabase non caricata', 'error');
+                return;
+            }
+
             try {
-                const cleanUrl = (supabaseClient.supabaseUrl || '').replace(/\/+$/, '');
-                if (!cleanUrl.startsWith('https://')) {
-                    throw new Error('URL Supabase non valido');
-                }
-                const { data, error, status } = await supabaseClient
+                updateSupabaseUI('connected', 'Sincronizzazione...');
+                const { data, error } = await supabaseClient
                     .from('movimenti')
                     .select('*')
-                    .order('data', { ascending: true });
-                if (error) {
-                    const code = error.code ? `[${error.code}] ` : '';
-                    const st = status ? `(HTTP ${status}) ` : '';
-                    throw new Error(`${st}${code}${error.message || 'Errore query Supabase'}`);
-                }
+                    .order('data', { ascending: false });
+                if (error) throw error;
 
                 transactions = (data || []).map(row => ({
                     Id: row.id,
                     Data: row.data,
                     Importo: Number(row.importo) || 0,
                     Tipo: row.tipo,
-                    Categoria: row.categoria,
-                    Conto: row.conto,
-                    ContoDest: row.conto_dest || undefined,
+                    Categoria: row.categoria || '',
+                    Conto: row.conto || 'Banca',
+                    ContoDest: row.conto_dest || '',
                     Descrizione: row.descrizione || ''
                 }));
-                dataSourceLabel = 'Supabase Cloud (live)';
+
                 persistData();
+                await processRecurringTransactions(true);
                 refreshAll();
-                const now = new Date();
-                updateSbStatusUI(true, `Sincronizzato ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`);
-                if (!silent) showToast(`Sincronizzati ${transactions.length} movimenti da Supabase`);
+                updateSupabaseUI('connected', 'Connesso');
+                if (!silent) showToast(`Sincronizzati ${transactions.length} movimenti`);
             } catch (err) {
                 console.error('Supabase sync error:', err);
-                updateSbStatusUI(false, 'Errore connessione');
-                const rawMsg = err?.message || String(err || 'Errore sconosciuto');
-                const hint = rawMsg.toLowerCase().includes('fetch')
-                    ? ' (rete bloccata, adblocker o progetto Supabase in pausa/inesistente)'
-                    : '';
-                if (!silent) showToast(`Supabase: ${rawMsg}${hint}`, 'info');
-            }
-        }
-
-        function disconnectSupabase() {
-            localStorage.removeItem(STORAGE_KEY_SB);
-            supabaseClient = null;
-            document.getElementById('sb-url').value = '';
-            document.getElementById('sb-key').value = '';
-            updateSbStatusUI(false, 'Non configurato');
-            showToast('Disconnesso da Supabase');
-        }
-
-        // ======================== FORMATTAZIONE & HELPER ========================
-        function formatCurrency(val) {
-            return new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format(val || 0);
-        }
-
-        function formatDateIT(isoStr) {
-            if (!isoStr) return '';
-            const d = new Date(isoStr);
-            if (isNaN(d)) return isoStr;
-            return d.toLocaleDateString('it-IT', { day: '2-digit', month: 'short', year: 'numeric' });
-        }
-
-        function getMonthKey(isoStr) {
-            const d = new Date(isoStr);
-            if (isNaN(d)) return 'Sconosciuto';
-            const y = d.getFullYear();
-            const m = String(d.getMonth() + 1).padStart(2, '0');
-            return `${y}-${m}`;
-        }
-
-        function getYearKey(isoStr) {
-            const d = new Date(isoStr);
-            if (isNaN(d)) return 'Sconosciuto';
-            return String(d.getFullYear());
-        }
-
-        function formatMonthLabel(monthKey) {
-            if (!monthKey || monthKey === 'Sconosciuto') return 'Altro';
-            const [y, m] = monthKey.split('-');
-            const d = new Date(Number(y), Number(m) - 1, 1);
-            const str = d.toLocaleDateString('it-IT', { month: 'long', year: 'numeric' });
-            return str.charAt(0).toUpperCase() + str.slice(1);
-        }
-
-        function showToast(msg, type = 'success') {
-            const toast = document.getElementById('toast');
-            const icon = document.getElementById('toast-icon');
-            const text = document.getElementById('toast-msg');
-            text.textContent = msg;
-            if (type === 'info') {
-                icon.setAttribute('data-lucide', 'info');
-                icon.className = 'w-4 h-4 text-blue-400 shrink-0';
-            } else {
-                icon.setAttribute('data-lucide', 'check-circle-2');
-                icon.className = 'w-4 h-4 text-emerald-400 shrink-0';
-            }
-            safeIcons();
-            toast.classList.remove('hidden');
-            setTimeout(() => {
-                toast.classList.remove('translate-y-[-10px]', 'opacity-0');
-            }, 10);
-            setTimeout(() => {
-                toast.classList.add('translate-y-[-10px]', 'opacity-0');
-                setTimeout(() => toast.classList.add('hidden'), 300);
-            }, 3500);
-        }
-
-        // ======================== NAVIGAZIONE TAB ========================
-        function switchTab(tabId) {
-            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-            const target = document.getElementById(`tab-${tabId}`);
-            if (target) target.classList.add('active');
-
-            document.querySelectorAll('.nav-btn, .nav-btn-mobile').forEach(btn => {
-                if (btn.dataset.tab === tabId) btn.classList.add('active');
-                else btn.classList.remove('active');
-            });
-
-            const titles = {
-                home: 'Home',
-                movimenti: 'Movimenti',
-                statistiche: 'Statistiche',
-                riepilogo: 'Riepilogo mensile',
-                impostazioni: 'Impostazioni'
-            };
-            document.getElementById('mobile-header-title').textContent = titles[tabId] || 'Finanze';
-
-            if (tabId === 'home') renderHomeChart();
-            if (tabId === 'statistiche') renderStatsCharts();
-            if (tabId === 'riepilogo') populatePdfPeriodSelect();
-            if (tabId === 'impostazioni') {
-                renderRecurringList();
-                safeIcons();
-            }
-            syncMobileDockClearance();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        // ======================== CALCOLI CONTABILI ========================
-        function calculateAccountBalances(txList = transactions) {
-            const bal = {
-                Banca: Number(initialBalances.Banca) || 0,
-                Contanti: Number(initialBalances.Contanti) || 0,
-                Risparmi: Number(initialBalances.Risparmi) || 0
-            };
-
-            txList.forEach(tx => {
-                const amt = Math.abs(Number(tx.Importo) || 0);
-                if (tx.Tipo === 'Entrata') {
-                    if (bal[tx.Conto] !== undefined) bal[tx.Conto] += amt;
-                } else if (tx.Tipo === 'Uscita') {
-                    if (bal[tx.Conto] !== undefined) bal[tx.Conto] -= amt;
-                } else if (tx.Tipo === 'Trasferimento') {
-                    if (bal[tx.Conto] !== undefined) bal[tx.Conto] -= amt;
-                    if (tx.ContoDest && bal[tx.ContoDest] !== undefined) bal[tx.ContoDest] += amt;
+                updateSupabaseUI('error', 'Errore connessione');
+                if (!silent) {
+                    const msg = err?.message || String(err);
+                    const status = err?.status ? ` (HTTP ${err.status})` : '';
+                    const code = err?.code ? ` [${err.code}]` : '';
+                    showToast(`Supabase:${status}${code} ${msg}`, 'error');
                 }
-            });
-            return bal;
-        }
-
-        function getSortedTransactions() {
-            return [...transactions].sort((a, b) => new Date(a.Data) - new Date(b.Data));
-        }
-
-        function computeMonthlySummaries() {
-            const sorted = getSortedTransactions();
-            const monthMap = {};
-            const runningBal = {
-                Banca: Number(initialBalances.Banca) || 0,
-                Contanti: Number(initialBalances.Contanti) || 0,
-                Risparmi: Number(initialBalances.Risparmi) || 0
-            };
-
-            sorted.forEach(tx => {
-                const mk = getMonthKey(tx.Data);
-                if (!monthMap[mk]) {
-                    monthMap[mk] = {
-                        monthKey: mk,
-                        label: formatMonthLabel(mk),
-                        entrate: 0,
-                        uscite: 0,
-                        banca: runningBal.Banca,
-                        contanti: runningBal.Contanti,
-                        risparmi: runningBal.Risparmi
-                    };
-                }
-
-                const amt = Math.abs(Number(tx.Importo) || 0);
-                if (tx.Tipo === 'Entrata') {
-                    monthMap[mk].entrate += amt;
-                    if (runningBal[tx.Conto] !== undefined) runningBal[tx.Conto] += amt;
-                } else if (tx.Tipo === 'Uscita') {
-                    monthMap[mk].uscite += amt;
-                    if (runningBal[tx.Conto] !== undefined) runningBal[tx.Conto] -= amt;
-                } else if (tx.Tipo === 'Trasferimento') {
-                    if (runningBal[tx.Conto] !== undefined) runningBal[tx.Conto] -= amt;
-                    if (runningBal[tx.ContoDest] !== undefined) runningBal[tx.ContoDest] += amt;
-                }
-
-                monthMap[mk].banca = runningBal.Banca;
-                monthMap[mk].contanti = runningBal.Contanti;
-                monthMap[mk].risparmi = runningBal.Risparmi;
-            });
-
-            return Object.values(monthMap).sort((a, b) => a.monthKey.localeCompare(b.monthKey));
-        }
-
-        // ======================== ESPORTAZIONE PDF ========================
-        function setPdfMode(mode) {
-            pdfMode = mode;
-            const btnMonth = document.getElementById('pdf-mode-month');
-            const btnYear = document.getElementById('pdf-mode-year');
-            const label = document.getElementById('pdf-period-label');
-
-            if (mode === 'month') {
-                btnMonth.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition-all';
-                btnYear.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 transition-all';
-                label.textContent = 'Seleziona mese';
-            } else {
-                btnYear.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition-all';
-                btnMonth.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 transition-all';
-                label.textContent = 'Seleziona anno';
-            }
-            populatePdfPeriodSelect();
-        }
-
-        function populatePdfPeriodSelect() {
-            const select = document.getElementById('pdf-period-select');
-            if (!select) return;
-            const prev = select.value;
-
-            if (pdfMode === 'month') {
-                const months = [...new Set(transactions.map(tx => getMonthKey(tx.Data)).filter(m => m !== 'Sconosciuto'))].sort().reverse();
-                select.innerHTML = months.length
-                    ? months.map(m => `<option value="${m}">${formatMonthLabel(m)}</option>`).join('')
-                    : '<option value="">Nessun mese disponibile</option>';
-                if (months.includes(prev)) select.value = prev;
-            } else {
-                const years = [...new Set(transactions.map(tx => getYearKey(tx.Data)).filter(y => y !== 'Sconosciuto'))].sort().reverse();
-                select.innerHTML = years.length
-                    ? years.map(y => `<option value="${y}">Anno ${y}</option>`).join('')
-                    : '<option value="">Nessun anno disponibile</option>';
-                if (years.includes(prev)) select.value = prev;
             }
         }
 
-        function downloadReportPDF() {
-            if (!window.jspdf || !window.jspdf.jsPDF) {
-                showToast('Libreria PDF non caricata: controlla la connessione', 'info');
-                return;
-            }
-
-            const period = document.getElementById('pdf-period-select').value;
-            if (!period) {
-                showToast('Seleziona un periodo valido per il PDF', 'info');
-                return;
-            }
-
-            const filteredTx = getSortedTransactions().filter(tx => {
-                return pdfMode === 'month' ? getMonthKey(tx.Data) === period : getYearKey(tx.Data) === period;
-            });
-
-            if (!filteredTx.length) {
-                showToast('Nessun movimento trovato per il periodo selezionato', 'info');
-                return;
-            }
-
-            let entrate = 0;
-            let uscite = 0;
-            let trasferimenti = 0;
-            const catTotals = {};
-
-            filteredTx.forEach(tx => {
-                const amt = Math.abs(Number(tx.Importo) || 0);
-                if (tx.Tipo === 'Entrata') entrate += amt;
-                else if (tx.Tipo === 'Uscita') {
-                    uscite += amt;
-                    const c = tx.Categoria || 'Altro';
-                    catTotals[c] = (catTotals[c] || 0) + amt;
-                } else if (tx.Tipo === 'Trasferimento') {
-                    trasferimenti += amt;
-                }
-            });
-
-            const bilancio = entrate - uscite;
-            const currentBalances = calculateAccountBalances();
-            const patrimonio = currentBalances.Banca + currentBalances.Contanti + currentBalances.Risparmi;
-
-            const { jsPDF } = window.jspdf;
-            const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-
-            const titlePeriod = pdfMode === 'month' ? formatMonthLabel(period) : `Anno ${period}`;
-            const generatedAt = new Date().toLocaleString('it-IT');
-
-            doc.setFillColor(15, 23, 42);
-            doc.rect(0, 0, 210, 32, 'F');
-            doc.setTextColor(255, 255, 255);
-            doc.setFont('helvetica', 'bold');
-            doc.setFontSize(17);
-            doc.text('Report Finanze Personali', 14, 15);
-            doc.setFont('helvetica', 'normal');
-            doc.setFontSize(10);
-            doc.text(`Periodo: ${titlePeriod}  |  Generato: ${generatedAt}`, 14, 24);
-
-            doc.setTextColor(15, 23, 42);
-            doc.setFont('helvetica', 'bold');
-            doc.setFontSize(11);
-            doc.text('Riepilogo economico del periodo', 14, 42);
-
-            doc.autoTable({
-                startY: 46,
-                head: [['Entrate', 'Uscite', 'Bilancio netto', 'Trasferimenti', 'Patrimonio attuale']],
-                body: [[
-                    formatCurrency(entrate),
-                    formatCurrency(uscite),
-                    `${bilancio >= 0 ? '+' : ''}${formatCurrency(bilancio)}`,
-                    formatCurrency(trasferimenti),
-                    formatCurrency(patrimonio)
-                ]],
-                theme: 'grid',
-                styles: { fontSize: 9, cellPadding: 3 },
-                headStyles: { fillColor: [37, 99, 235] }
-            });
-
-            const afterKpiY = doc.lastAutoTable.finalY + 8;
-            doc.setFont('helvetica', 'bold');
-            doc.text('Saldi attuali per conto', 14, afterKpiY);
-            doc.autoTable({
-                startY: afterKpiY + 3,
-                head: [['Banca', 'Contanti', 'Risparmi']],
-                body: [[
-                    formatCurrency(currentBalances.Banca),
-                    formatCurrency(currentBalances.Contanti),
-                    formatCurrency(currentBalances.Risparmi)
-                ]],
-                theme: 'grid',
-                styles: { fontSize: 9, cellPadding: 2.5 },
-                headStyles: { fillColor: [51, 65, 85] }
-            });
-
-            const catRows = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
-            let nextY = doc.lastAutoTable.finalY + 8;
-            if (catRows.length) {
-                doc.setFont('helvetica', 'bold');
-                doc.text('Uscite per categoria', 14, nextY);
-                doc.autoTable({
-                    startY: nextY + 3,
-                    head: [['Categoria', 'Totale', '% Uscite']],
-                    body: catRows.map(([cat, val]) => [
-                        cat,
-                        formatCurrency(val),
-                        `${uscite ? ((val / uscite) * 100).toFixed(1) : '0.0'}%`
-                    ]),
-                    theme: 'striped',
-                    styles: { fontSize: 8.5, cellPadding: 2.2 },
-                    headStyles: { fillColor: [225, 29, 72] }
-                });
-                nextY = doc.lastAutoTable.finalY + 8;
-            }
-
-            doc.setFont('helvetica', 'bold');
-            doc.text(`Dettaglio movimenti (${filteredTx.length})`, 14, nextY);
-            doc.autoTable({
-                startY: nextY + 3,
-                head: [['Data', 'Tipo', 'Categoria / Conto', 'Conto', 'Descrizione', 'Importo']],
-                body: filteredTx.map(tx => {
-                    const isTr = tx.Tipo === 'Trasferimento';
-                    const sign = tx.Tipo === 'Entrata' ? '+' : (isTr ? '⇄ ' : '-');
-                    const catLabel = isTr ? `Da ${tx.Conto} a ${tx.ContoDest || ''}` : (tx.Categoria || 'Altro');
-                    return [
-                        formatDateIT(tx.Data),
-                        tx.Tipo,
-                        catLabel,
-                        tx.Conto,
-                        tx.Descrizione || '-',
-                        `${sign}${formatCurrency(tx.Importo)}`
-                    ];
-                }),
-                theme: 'grid',
-                styles: { fontSize: 8, cellPadding: 2 },
-                headStyles: { fillColor: [15, 23, 42] }
-            });
-
-            const safeName = pdfMode === 'month' ? `report_${period}.pdf` : `report_anno_${period}.pdf`;
-            doc.save(safeName);
-            showToast(`PDF scaricato: ${safeName}`);
-        }
-
-        // ======================== RENDERING INTERFACCIA ========================
-        function refreshAll() {
-            document.getElementById('sidebar-tx-count').textContent = `${transactions.length} moviment${transactions.length === 1 ? 'o' : 'i'}`;
-            document.getElementById('data-source-badge').textContent = dataSourceLabel;
-
-            populateFilterOptions();
-            populatePdfPeriodSelect();
-            renderHome();
-            renderMovimenti();
-            renderRiepilogo();
-            renderRecurringList();
-            renderStatsCharts();
-            safeIcons();
-            syncMobileDockClearance();
-        }
-
-        function createTxRowHTML(tx, showActions = false) {
-            const isEntrata = tx.Tipo === 'Entrata';
-            const isTr = tx.Tipo === 'Trasferimento';
-            const amtColor = isEntrata ? 'text-emerald-600' : (isTr ? 'text-blue-600' : 'text-rose-600');
-            const sign = isEntrata ? '+' : (isTr ? '⇄ ' : '-');
-            const iconBg = isEntrata ? 'bg-emerald-50 text-emerald-600' : (isTr ? 'bg-blue-50 text-blue-600' : 'bg-rose-50 text-rose-600');
-            const iconName = isEntrata ? 'arrow-down-left' : (isTr ? 'arrow-left-right' : 'arrow-up-right');
-
-            const contoBadgeColor = tx.Conto === 'Banca'
-                ? 'bg-blue-50 text-blue-700'
-                : (tx.Conto === 'Contanti' ? 'bg-amber-50 text-amber-700' : 'bg-purple-50 text-purple-700');
-
-            const catText = isTr ? `Da ${tx.Conto} a ${tx.ContoDest || ''}` : (tx.Categoria || 'Altro');
-
-            return `
-                <div class="py-3.5 flex items-center justify-between gap-3 group">
-                    <div class="flex items-center gap-3.5 min-w-0">
-                        <div class="w-10 h-10 rounded-2xl ${iconBg} flex items-center justify-center shrink-0">
-                            <i data-lucide="${iconName}" class="w-4 h-4"></i>
-                        </div>
-                        <div class="min-w-0">
-                            <p class="font-semibold text-slate-900 text-sm truncate">${catText}</p>
-                            <div class="flex items-center gap-2 mt-0.5 flex-wrap">
-                                <span class="text-xs text-slate-400">${formatDateIT(tx.Data)}</span>
-                                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${contoBadgeColor}">${tx.Conto}</span>
-                                ${tx.Descrizione ? `<span class="text-xs text-slate-500 truncate max-w-[140px]">• ${tx.Descrizione}</span>` : ''}
-                            </div>
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                        <span class="font-bold text-sm sm:text-base mr-1 ${amtColor}">${sign}${formatCurrency(tx.Importo)}</span>
-                        ${showActions ? `
-                            <button type="button" onclick="openEditTransactionModal('${tx.Id}')" title="Modifica" class="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
-                                <i data-lucide="pencil" class="w-4 h-4"></i>
-                            </button>
-                            <button type="button" onclick="deleteTransaction('${tx.Id}')" title="Elimina" class="p-1.5 text-slate-300 hover:text-rose-500 hover:bg-rose-50 rounded-lg transition-colors">
-                                <i data-lucide="trash-2" class="w-4 h-4"></i>
-                            </button>
-                        ` : ''}
-                    </div>
-                </div>
-            `;
-        }
-
+        // ======================== RENDERING ========================
         function renderHome() {
-            const bal = calculateAccountBalances();
-            const totale = bal.Banca + bal.Contanti + bal.Risparmi;
+            const balances = computeBalances();
+            const total = balances.Banca + balances.Contanti + balances.Risparmi;
 
-            document.getElementById('home-saldo-totale').textContent = formatCurrency(totale);
-            document.getElementById('home-saldo-banca').textContent = formatCurrency(bal.Banca);
-            document.getElementById('home-saldo-contanti').textContent = formatCurrency(bal.Contanti);
-            document.getElementById('home-saldo-risparmi').textContent = formatCurrency(bal.Risparmi);
+            document.getElementById('home-saldo-totale').textContent = formatCurrency(total);
+            document.getElementById('home-saldo-banca').textContent = formatCurrency(balances.Banca);
+            document.getElementById('home-saldo-contanti').textContent = formatCurrency(balances.Contanti);
+            document.getElementById('home-saldo-risparmi').textContent = formatCurrency(balances.Risparmi);
 
-            const summaries = computeMonthlySummaries();
-            const latestMonth = summaries[summaries.length - 1];
-            document.getElementById('home-month-entrate').textContent = formatCurrency(latestMonth ? latestMonth.entrate : 0);
-            document.getElementById('home-month-uscite').textContent = formatCurrency(latestMonth ? latestMonth.uscite : 0);
+            const nowKey = toMonthKey(new Date().toISOString());
+            let monthEntrate = 0, monthUscite = 0;
+            for (const tx of transactions) {
+                if (toMonthKey(tx.Data) === nowKey) {
+                    if (tx.Tipo === 'Entrata') monthEntrate += Number(tx.Importo) || 0;
+                    if (tx.Tipo === 'Uscita') monthUscite += Number(tx.Importo) || 0;
+                }
+            }
+            document.getElementById('home-month-entrate').textContent = formatCurrency(monthEntrate);
+            document.getElementById('home-month-uscite').textContent = formatCurrency(monthUscite);
+
+            const countText = `${transactions.length} movimenti`;
+            const sideCount = document.getElementById('sidebar-tx-count');
+            if (sideCount) sideCount.textContent = countText;
 
             const recent = [...transactions].sort((a, b) => new Date(b.Data) - new Date(a.Data)).slice(0, 5);
-            const recentEl = document.getElementById('home-recent-list');
-            recentEl.innerHTML = recent.length
-                ? recent.map(tx => createTxRowHTML(tx, false)).join('')
-                : '<p class="text-sm text-slate-400 text-center py-6">Nessun movimento registrato</p>';
+            const listEl = document.getElementById('home-recent-list');
+            if (!recent.length) {
+                listEl.innerHTML = '<p class="text-sm text-slate-400 py-6 text-center">Nessun movimento registrato</p>';
+            } else {
+                listEl.innerHTML = recent.map(tx => {
+                    const isTr = tx.Tipo === 'Trasferimento';
+                    const color = tx.Tipo === 'Entrata' ? 'text-emerald-600' : (tx.Tipo === 'Uscita' ? 'text-rose-600' : 'text-blue-600');
+                    const sign = tx.Tipo === 'Entrata' ? '+' : (tx.Tipo === 'Uscita' ? '-' : '');
+                    const title = isTr ? `Trasferimento ${tx.Conto} → ${tx.ContoDest}` : (tx.Categoria || 'Movimento');
+                    return `
+                        <div class="py-3 flex items-center justify-between gap-3">
+                            <div class="min-w-0">
+                                <p class="font-semibold text-slate-900 text-sm truncate">${title}</p>
+                                <p class="text-xs text-slate-400 truncate">${formatDateIT(tx.Data)} • ${tx.Conto}${tx.Descrizione ? ` • ${tx.Descrizione}` : ''}</p>
+                            </div>
+                            <span class="font-bold text-sm ${color} shrink-0">${sign}${formatCurrency(tx.Importo)}</span>
+                        </div>
+                    `;
+                }).join('');
+            }
 
-            renderHomeChart();
+            renderHomeTrendChart();
         }
 
-        function populateFilterOptions() {
-            const monthSelect = document.getElementById('filter-month');
-            const catSelect = document.getElementById('filter-category');
-            const prevMonth = monthSelect.value;
-            const prevCat = catSelect.value;
+        function populateMovimentiFilters() {
+            const months = [...new Set(transactions.map(t => toMonthKey(t.Data)))].sort().reverse();
+            const monthSel = document.getElementById('filter-month');
+            const prevMonth = monthSel.value;
+            monthSel.innerHTML = '<option value="all">Tutti i mesi</option>' + months.map(m => `<option value="${m}">${formatMonthLabel(m)}</option>`).join('');
+            if (months.includes(prevMonth)) monthSel.value = prevMonth;
 
-            const months = [...new Set(transactions.map(tx => getMonthKey(tx.Data)))].sort().reverse();
-            const cats = [...new Set(transactions.map(tx => tx.Categoria).filter(Boolean))].sort();
-
-            monthSelect.innerHTML = '<option value="all">Tutti i mesi</option>' +
-                months.map(m => `<option value="${m}">${formatMonthLabel(m)}</option>`).join('');
-            catSelect.innerHTML = '<option value="all">Tutte le categorie</option>' +
-                cats.map(c => `<option value="${c}">${c}</option>`).join('');
-
-            if (months.includes(prevMonth)) monthSelect.value = prevMonth;
-            if (cats.includes(prevCat)) catSelect.value = prevCat;
+            const cats = [...new Set(transactions.map(t => t.Categoria).filter(Boolean))].sort();
+            const catSel = document.getElementById('filter-category');
+            const prevCat = catSel.value;
+            catSel.innerHTML = '<option value="all">Tutte le categorie</option>' + cats.map(c => `<option value="${c}">${c}</option>`).join('');
+            if (cats.includes(prevCat)) catSel.value = prevCat;
         }
 
         function renderMovimenti() {
-            const q = (document.getElementById('filter-search').value || '').toLowerCase();
-            const fMonth = document.getElementById('filter-month').value;
-            const fType = document.getElementById('filter-type').value;
-            const fAccount = document.getElementById('filter-account').value;
-            const fCat = document.getElementById('filter-category').value;
+            const q = (document.getElementById('filter-search')?.value || '').toLowerCase().trim();
+            const m = document.getElementById('filter-month')?.value || 'all';
+            const type = document.getElementById('filter-type')?.value || 'all';
+            const acc = document.getElementById('filter-account')?.value || 'all';
+            const cat = document.getElementById('filter-category')?.value || 'all';
 
             const filtered = [...transactions]
                 .sort((a, b) => new Date(b.Data) - new Date(a.Data))
                 .filter(tx => {
-                    if (fMonth !== 'all' && getMonthKey(tx.Data) !== fMonth) return false;
-                    if (fType !== 'all' && tx.Tipo !== fType) return false;
-                    if (fAccount !== 'all' && tx.Conto !== fAccount && tx.ContoDest !== fAccount) return false;
-                    if (fCat !== 'all' && tx.Categoria !== fCat) return false;
+                    if (m !== 'all' && toMonthKey(tx.Data) !== m) return false;
+                    if (type !== 'all' && tx.Tipo !== type) return false;
+                    if (acc !== 'all' && tx.Conto !== acc && tx.ContoDest !== acc) return false;
+                    if (cat !== 'all' && tx.Categoria !== cat) return false;
                     if (q) {
-                        const hay = `${tx.Categoria || ''} ${tx.Descrizione || ''} ${tx.Conto || ''} ${tx.Importo}`.toLowerCase();
+                        const hay = `${tx.Categoria || ''} ${tx.Descrizione || ''} ${tx.Conto || ''} ${tx.ContoDest || ''} ${tx.Tipo || ''} ${tx.Importo || ''}`.toLowerCase();
                         if (!hay.includes(q)) return false;
                     }
                     return true;
                 });
 
-            let net = 0;
-            filtered.forEach(tx => {
-                if (tx.Tipo === 'Entrata') net += Number(tx.Importo) || 0;
-                else if (tx.Tipo === 'Uscita') net -= Number(tx.Importo) || 0;
-            });
+            let subtotal = 0;
+            for (const tx of filtered) {
+                if (tx.Tipo === 'Entrata') subtotal += Number(tx.Importo) || 0;
+                if (tx.Tipo === 'Uscita') subtotal -= Number(tx.Importo) || 0;
+            }
 
-            document.getElementById('movimenti-count').textContent = `${filtered.length} moviment${filtered.length === 1 ? 'o' : 'i'} trovat${filtered.length === 1 ? 'o' : 'i'}`;
-            const subEl = document.getElementById('movimenti-subtotal');
-            subEl.textContent = `Bilancio filtro: ${net >= 0 ? '+' : ''}${formatCurrency(net)}`;
-            subEl.className = `text-xs font-bold ${net >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
+            document.getElementById('movimenti-count').textContent = `${filtered.length} movimenti trovati`;
+            document.getElementById('movimenti-subtotal').textContent = `Bilancio filtro: ${formatCurrency(subtotal)}`;
 
             const listEl = document.getElementById('movimenti-list');
-            listEl.innerHTML = filtered.length
-                ? filtered.map(tx => createTxRowHTML(tx, true)).join('')
-                : '<p class="text-sm text-slate-400 text-center py-8">Nessun movimento corrisponde ai filtri selezionati.</p>';
-
-            safeIcons();
-        }
-
-        function renderRiepilogo() {
-            const summaries = computeMonthlySummaries().reverse();
-            const container = document.getElementById('riepilogo-cards-container');
-
-            if (!summaries.length) {
-                container.innerHTML = '<div class="bg-white rounded-3xl p-8 text-center text-slate-400 card-shadow">Nessun dato mensile disponibile.</div>';
+            if (!filtered.length) {
+                listEl.innerHTML = '<p class="text-sm text-slate-400 py-8 text-center">Nessun movimento corrisponde ai filtri</p>';
                 return;
             }
 
-            container.innerHTML = summaries.map(m => {
-                const net = m.entrate - m.uscite;
-                const netClass = net >= 0 ? 'text-emerald-600 bg-emerald-50' : 'text-rose-600 bg-rose-50';
+            listEl.innerHTML = filtered.map(tx => {
+                const isTr = tx.Tipo === 'Trasferimento';
+                const color = tx.Tipo === 'Entrata' ? 'text-emerald-600' : (tx.Tipo === 'Uscita' ? 'text-rose-600' : 'text-blue-600');
+                const sign = tx.Tipo === 'Entrata' ? '+' : (tx.Tipo === 'Uscita' ? '-' : '');
+                const title = isTr ? `Trasferimento ${tx.Conto} → ${tx.ContoDest}` : (tx.Categoria || 'Movimento');
                 return `
-                    <div class="bg-white rounded-3xl p-5 sm:p-6 card-shadow border border-slate-100">
-                        <div class="flex items-center justify-between mb-4">
-                            <h3 class="font-bold text-slate-900 text-lg">${m.label}</h3>
-                            <span class="px-3 py-1 rounded-full text-xs font-bold ${netClass}">
-                                Bilancio: ${net >= 0 ? '+' : ''}${formatCurrency(net)}
-                            </span>
+                    <div class="py-3.5 flex items-center justify-between gap-3">
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <p class="font-semibold text-slate-900 text-sm truncate">${title}</p>
+                                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${tx.Conto}</span>
+                            </div>
+                            <p class="text-xs text-slate-400 mt-0.5 truncate">${formatDateIT(tx.Data)}${tx.Descrizione ? ` • ${tx.Descrizione}` : ''}</p>
                         </div>
-                        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
-                            <div class="bg-emerald-50/60 rounded-2xl p-3">
-                                <p class="text-[11px] font-medium text-emerald-700">Entrate</p>
-                                <p class="text-sm sm:text-base font-bold text-emerald-700 mt-0.5">${formatCurrency(m.entrate)}</p>
-                            </div>
-                            <div class="bg-rose-50/60 rounded-2xl p-3">
-                                <p class="text-[11px] font-medium text-rose-700">Uscite</p>
-                                <p class="text-sm sm:text-base font-bold text-rose-700 mt-0.5">${formatCurrency(m.uscite)}</p>
-                            </div>
-                            <div class="bg-blue-50/60 rounded-2xl p-3">
-                                <p class="text-[11px] font-medium text-blue-700">Banca</p>
-                                <p class="text-sm sm:text-base font-bold text-blue-900 mt-0.5">${formatCurrency(m.banca)}</p>
-                            </div>
-                            <div class="bg-amber-50/60 rounded-2xl p-3">
-                                <p class="text-[11px] font-medium text-amber-700">Contanti</p>
-                                <p class="text-sm sm:text-base font-bold text-amber-900 mt-0.5">${formatCurrency(m.contanti)}</p>
-                            </div>
-                            <div class="bg-purple-50/60 rounded-2xl p-3 col-span-2 sm:col-span-1">
-                                <p class="text-[11px] font-medium text-purple-700">Risparmi</p>
-                                <p class="text-sm sm:text-base font-bold text-purple-900 mt-0.5">${formatCurrency(m.risparmi)}</p>
-                            </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <span class="font-bold text-sm ${color} mr-1">${sign}${formatCurrency(tx.Importo)}</span>
+                            <button type="button" onclick="openEditTransactionModal('${tx.Id}')" title="Modifica movimento" class="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
+                                <i data-lucide="pencil" class="w-4 h-4"></i>
+                            </button>
+                            <button type="button" onclick="deleteTransaction('${tx.Id}')" title="Elimina movimento" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
                         </div>
                     </div>
                 `;
             }).join('');
+            safeIcons();
         }
 
-        // ======================== GRAFICI CHART.JS ========================
-        function renderHomeChart() {
-            const ctx = document.getElementById('homeTrendChart');
-            if (!ctx || !window.Chart) return;
+        function renderHomeTrendChart() {
+            const canvas = document.getElementById('homeTrendChart');
+            if (!canvas || !window.Chart) return;
+            const sorted = [...transactions].sort((a, b) => new Date(a.Data) - new Date(b.Data));
+            let running = (Number(initialBalances.Banca) || 0) + (Number(initialBalances.Contanti) || 0) + (Number(initialBalances.Risparmi) || 0);
+            const labels = [];
+            const values = [];
 
-            const sorted = getSortedTransactions();
-            let runningTotal = (Number(initialBalances.Banca) || 0) + (Number(initialBalances.Contanti) || 0) + (Number(initialBalances.Risparmi) || 0);
-
-            const labels = ['Inizio'];
-            const values = [runningTotal];
-
-            sorted.forEach(tx => {
-                const amt = Math.abs(Number(tx.Importo) || 0);
-                if (tx.Tipo === 'Entrata') runningTotal += amt;
-                else if (tx.Tipo === 'Uscita') runningTotal -= amt;
+            for (const tx of sorted) {
+                const amt = Number(tx.Importo) || 0;
+                if (tx.Tipo === 'Entrata') running += amt;
+                if (tx.Tipo === 'Uscita') running -= amt;
                 labels.push(formatDateIT(tx.Data));
-                values.push(runningTotal);
-            });
+                values.push(Number(running.toFixed(2)));
+            }
 
             if (charts.homeTrend) charts.homeTrend.destroy();
-            charts.homeTrend = new Chart(ctx, {
+            charts.homeTrend = new Chart(canvas.getContext('2d'), {
                 type: 'line',
                 data: {
-                    labels,
+                    labels: labels.length ? labels : ['Oggi'],
                     datasets: [{
                         label: 'Patrimonio (€)',
-                        data: values,
+                        data: values.length ? values : [running],
                         borderColor: '#2563EB',
                         backgroundColor: 'rgba(37, 99, 235, 0.08)',
                         borderWidth: 2.5,
-                        pointBackgroundColor: '#FFFFFF',
-                        pointBorderColor: '#2563EB',
-                        pointBorderWidth: 2,
-                        pointRadius: 4,
                         fill: true,
-                        tension: 0.35
+                        tension: 0.35,
+                        pointRadius: 3
                     }]
                 },
                 options: {
@@ -2019,242 +1767,323 @@
                     maintainAspectRatio: false,
                     plugins: { legend: { display: false } },
                     scales: {
-                        y: { grid: { color: '#F1F5F9' }, ticks: { callback: v => '€ ' + v } },
-                        x: { grid: { display: false } }
+                        y: { ticks: { callback: v => `€ ${v}` } }
                     }
                 }
             });
         }
 
-        function renderStatsCharts() {
+        function renderStats() {
             if (!window.Chart) return;
-            const summaries = computeMonthlySummaries();
+            const months = [...new Set(transactions.map(t => toMonthKey(t.Data)))].sort();
+            const entrateArr = months.map(m => transactions.filter(t => toMonthKey(t.Data) === m && t.Tipo === 'Entrata').reduce((s, t) => s + (Number(t.Importo) || 0), 0));
+            const usciteArr = months.map(m => transactions.filter(t => toMonthKey(t.Data) === m && t.Tipo === 'Uscita').reduce((s, t) => s + (Number(t.Importo) || 0), 0));
 
-            const barCtx = document.getElementById('statsBarChart');
-            if (barCtx) {
+            const barCanvas = document.getElementById('statsBarChart');
+            if (barCanvas) {
                 if (charts.statsBar) charts.statsBar.destroy();
-                charts.statsBar = new Chart(barCtx, {
+                charts.statsBar = new Chart(barCanvas.getContext('2d'), {
                     type: 'bar',
                     data: {
-                        labels: summaries.map(m => m.label),
+                        labels: months.map(formatMonthLabel),
                         datasets: [
-                            { label: 'Entrate', data: summaries.map(m => m.entrate), backgroundColor: '#10B981', borderRadius: 8 },
-                            { label: 'Uscite', data: summaries.map(m => m.uscite), backgroundColor: '#F43F5E', borderRadius: 8 }
+                            { label: 'Entrate', data: entrateArr, backgroundColor: '#10B981', borderRadius: 6 },
+                            { label: 'Uscite', data: usciteArr, backgroundColor: '#F43F5E', borderRadius: 6 }
                         ]
                     },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        plugins: { legend: { position: 'bottom' } },
-                        scales: {
-                            y: { grid: { color: '#F1F5F9' }, ticks: { callback: v => '€ ' + v } },
-                            x: { grid: { display: false } }
-                        }
-                    }
+                    options: { responsive: true, maintainAspectRatio: false }
                 });
             }
 
             const catTotals = {};
-            transactions.filter(tx => tx.Tipo === 'Uscita').forEach(tx => {
-                const c = tx.Categoria || 'Altro';
-                catTotals[c] = (catTotals[c] || 0) + Math.abs(Number(tx.Importo) || 0);
-            });
+            for (const tx of transactions) {
+                if (tx.Tipo === 'Uscita') {
+                    const c = tx.Categoria || 'Altro';
+                    catTotals[c] = (catTotals[c] || 0) + (Number(tx.Importo) || 0);
+                }
+            }
             const catEntries = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
-            const palette = ['#F43F5E', '#3B82F6', '#F59E0B', '#8B5CF6', '#10B981', '#06B6D4', '#EC4899'];
+            const palette = ['#2563EB', '#F43F5E', '#10B981', '#F59E0B', '#8B5CF6', '#06B6D4', '#EC4899', '#64748B'];
 
-            const catCtx = document.getElementById('statsCategoryChart');
-            if (catCtx) {
+            const catCanvas = document.getElementById('statsCategoryChart');
+            if (catCanvas) {
                 if (charts.statsCategory) charts.statsCategory.destroy();
-                charts.statsCategory = new Chart(catCtx, {
+                charts.statsCategory = new Chart(catCanvas.getContext('2d'), {
                     type: 'doughnut',
                     data: {
                         labels: catEntries.length ? catEntries.map(e => e[0]) : ['Nessuna spesa'],
                         datasets: [{
                             data: catEntries.length ? catEntries.map(e => e[1]) : [1],
-                            backgroundColor: catEntries.length ? palette.slice(0, catEntries.length) : ['#E2E8F0'],
-                            borderWidth: 0
+                            backgroundColor: palette
                         }]
                     },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        cutout: '68%',
-                        plugins: { legend: { display: false } }
-                    }
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
                 });
             }
 
-            const totalExp = catEntries.reduce((s, e) => s + e[1], 0);
-            document.getElementById('category-breakdown').innerHTML = catEntries.length
-                ? catEntries.map(([name, val], i) => {
-                    const pct = totalExp ? Math.round((val / totalExp) * 100) : 0;
-                    return `
-                        <div class="flex items-center justify-between text-xs">
-                            <div class="flex items-center gap-2 min-w-0">
-                                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${palette[i % palette.length]}"></span>
-                                <span class="font-medium text-slate-700 truncate">${name}</span>
-                            </div>
-                            <div class="text-right shrink-0">
-                                <span class="font-bold text-slate-900">${formatCurrency(val)}</span>
-                                <span class="text-slate-400 ml-1">${pct}%</span>
-                            </div>
+            const totalSpese = catEntries.reduce((s, e) => s + e[1], 0) || 1;
+            const breakdownEl = document.getElementById('category-breakdown');
+            if (breakdownEl) {
+                breakdownEl.innerHTML = catEntries.length ? catEntries.map(([c, val], i) => `
+                    <div class="flex items-center justify-between text-xs">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${palette[i % palette.length]}"></span>
+                            <span class="text-slate-700 font-medium truncate">${c}</span>
                         </div>
-                    `;
-                }).join('')
-                : '<p class="text-xs text-slate-400">Nessuna uscita registrata.</p>';
+                        <span class="font-bold text-slate-900 shrink-0">${((val / totalSpese) * 100).toFixed(0)}%</span>
+                    </div>
+                `).join('') : '<p class="text-xs text-slate-400">Nessuna uscita registrata</p>';
+            }
 
-            const savCtx = document.getElementById('statsSavingsChart');
-            if (savCtx) {
+            const savCanvas = document.getElementById('statsSavingsChart');
+            if (savCanvas) {
+                const sorted = [...transactions].sort((a, b) => new Date(a.Data) - new Date(b.Data));
+                let sav = Number(initialBalances.Risparmi) || 0;
+                const labels = [];
+                const data = [];
+                for (const tx of sorted) {
+                    const amt = Number(tx.Importo) || 0;
+                    if (tx.Tipo === 'Trasferimento' && tx.ContoDest === 'Risparmi') sav += amt;
+                    if (tx.Tipo === 'Trasferimento' && tx.Conto === 'Risparmi') sav -= amt;
+                    if (tx.Tipo === 'Entrata' && tx.Conto === 'Risparmi') sav += amt;
+                    if (tx.Tipo === 'Uscita' && tx.Conto === 'Risparmi') sav -= amt;
+                    labels.push(formatDateIT(tx.Data));
+                    data.push(Number(sav.toFixed(2)));
+                }
                 if (charts.statsSavings) charts.statsSavings.destroy();
-                charts.statsSavings = new Chart(savCtx, {
+                charts.statsSavings = new Chart(savCanvas.getContext('2d'), {
                     type: 'line',
                     data: {
-                        labels: summaries.map(m => m.label),
-                        datasets: [
-                            {
-                                label: 'Saldo risparmi',
-                                data: summaries.map(m => m.risparmi),
-                                borderColor: '#8B5CF6',
-                                backgroundColor: 'rgba(139, 92, 246, 0.1)',
-                                fill: true,
-                                tension: 0.35
-                            },
-                            {
-                                label: 'Patrimonio totale',
-                                data: summaries.map(m => m.banca + m.contanti + m.risparmi),
-                                borderColor: '#0F172A',
-                                borderDash: [5, 5],
-                                fill: false,
-                                tension: 0.35
-                            }
-                        ]
+                        labels: labels.length ? labels : ['Oggi'],
+                        datasets: [{
+                            label: 'Risparmi (€)',
+                            data: data.length ? data : [sav],
+                            borderColor: '#8B5CF6',
+                            backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                            fill: true,
+                            tension: 0.35
+                        }]
                     },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        plugins: { legend: { position: 'bottom' } },
-                        scales: {
-                            y: { grid: { color: '#F1F5F9' }, ticks: { callback: v => '€ ' + v } },
-                            x: { grid: { display: false } }
-                        }
-                    }
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
                 });
             }
         }
 
-        // ======================== AZIONI & MODALE ========================
+        function setPdfMode(mode) {
+            pdfMode = mode;
+            const btnM = document.getElementById('pdf-mode-month');
+            const btnY = document.getElementById('pdf-mode-year');
+            const label = document.getElementById('pdf-period-label');
+            const select = document.getElementById('pdf-period-select');
+            if (!btnM || !btnY || !label || !select) return;
+
+            if (mode === 'month') {
+                btnM.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition-all';
+                btnY.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 transition-all';
+                label.textContent = 'Seleziona mese';
+                const months = [...new Set(transactions.map(t => toMonthKey(t.Data)))].sort().reverse();
+                const fallback = months.length ? months : [toMonthKey(new Date().toISOString())];
+                select.innerHTML = fallback.map(m => `<option value="${m}">${formatMonthLabel(m)}</option>`).join('');
+            } else {
+                btnY.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition-all';
+                btnM.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 transition-all';
+                label.textContent = 'Seleziona anno';
+                const years = [...new Set(transactions.map(t => String(toMonthKey(t.Data)).slice(0, 4)))].sort().reverse();
+                const fallback = years.length ? years : [String(new Date().getFullYear())];
+                select.innerHTML = fallback.map(y => `<option value="${y}">Anno ${y}</option>`).join('');
+            }
+        }
+
+        function downloadReportPDF() {
+            const select = document.getElementById('pdf-period-select');
+            if (!select || !select.value) return;
+            const period = select.value;
+
+            const filtered = [...transactions]
+                .filter(tx => pdfMode === 'month' ? toMonthKey(tx.Data) === period : String(toMonthKey(tx.Data)).startsWith(period))
+                .sort((a, b) => new Date(a.Data) - new Date(b.Data));
+
+            const entrate = filtered.filter(t => t.Tipo === 'Entrata').reduce((s, t) => s + (Number(t.Importo) || 0), 0);
+            const uscite = filtered.filter(t => t.Tipo === 'Uscita').reduce((s, t) => s + (Number(t.Importo) || 0), 0);
+            const bilancio = entrate - uscite;
+            const balances = computeBalances();
+
+            const jspdfLib = window.jspdf?.jsPDF;
+            if (!jspdfLib) {
+                showToast('Libreria PDF non caricata', 'error');
+                return;
+            }
+
+            const doc = new jspdfLib({ orientation: 'portrait', unit: 'pt', format: 'a4' });
+            const titlePeriod = pdfMode === 'month' ? formatMonthLabel(period) : `Anno ${period}`;
+
+            doc.setFontSize(18);
+            doc.text(`Report Finanze Personali - ${titlePeriod}`, 40, 50);
+            doc.setFontSize(10);
+            doc.setTextColor(100);
+            doc.text(`Generato il ${new Date().toLocaleDateString('it-IT')}`, 40, 68);
+
+            doc.setTextColor(15);
+            doc.setFontSize(11);
+            doc.text(`Entrate: ${formatCurrency(entrate)}   |   Uscite: ${formatCurrency(uscite)}   |   Bilancio: ${formatCurrency(bilancio)}`, 40, 96);
+            doc.text(`Saldi attuali — Banca: ${formatCurrency(balances.Banca)}   Contanti: ${formatCurrency(balances.Contanti)}   Risparmi: ${formatCurrency(balances.Risparmi)}`, 40, 114);
+
+            const rows = filtered.map(tx => [
+                formatDateIT(tx.Data),
+                tx.Tipo,
+                tx.Tipo === 'Trasferimento' ? `${tx.Conto} -> ${tx.ContoDest}` : tx.Conto,
+                tx.Categoria || '-',
+                tx.Descrizione || '-',
+                `${tx.Tipo === 'Entrata' ? '+' : (tx.Tipo === 'Uscita' ? '-' : '')}${formatCurrency(tx.Importo)}`
+            ]);
+
+            if (typeof doc.autoTable === 'function') {
+                doc.autoTable({
+                    startY: 134,
+                    head: [['Data', 'Tipo', 'Conto', 'Categoria', 'Descrizione', 'Importo']],
+                    body: rows.length ? rows : [['-', '-', '-', '-', 'Nessun movimento nel periodo', '€ 0,00']],
+                    styles: { fontSize: 8.5, cellPadding: 5 },
+                    headStyles: { fillColor: [15, 23, 42] }
+                });
+            }
+
+            const filename = pdfMode === 'month' ? `report-finanze-${period}.pdf` : `report-finanze-anno-${period}.pdf`;
+            doc.save(filename);
+            showToast(`PDF ${filename} scaricato`);
+        }
+
+        function renderRiepilogo() {
+            const months = [...new Set(transactions.map(t => toMonthKey(t.Data)))].sort().reverse();
+            const container = document.getElementById('riepilogo-cards-container');
+            if (!container) return;
+
+            if (!months.length) {
+                container.innerHTML = '<div class="bg-white rounded-3xl p-6 text-center text-sm text-slate-400">Nessun dato mensile disponibile</div>';
+                return;
+            }
+
+            container.innerHTML = months.map(m => {
+                const mTx = transactions.filter(t => toMonthKey(t.Data) === m);
+                const entrate = mTx.filter(t => t.Tipo === 'Entrata').reduce((s, t) => s + (Number(t.Importo) || 0), 0);
+                const uscite = mTx.filter(t => t.Tipo === 'Uscita').reduce((s, t) => s + (Number(t.Importo) || 0), 0);
+                const net = entrate - uscite;
+                return `
+                    <div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h4 class="font-bold text-slate-900 text-base">${formatMonthLabel(m)}</h4>
+                            <p class="text-xs text-slate-500 mt-0.5">${mTx.length} movimenti registrati</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-4 text-sm">
+                            <div><span class="text-xs text-slate-400 block">Entrate</span><span class="font-bold text-emerald-600">${formatCurrency(entrate)}</span></div>
+                            <div><span class="text-xs text-slate-400 block">Uscite</span><span class="font-bold text-rose-600">${formatCurrency(uscite)}</span></div>
+                            <div><span class="text-xs text-slate-400 block">Bilancio</span><span class="font-bold ${net >= 0 ? 'text-slate-900' : 'text-rose-600'}">${formatCurrency(net)}</span></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            setPdfMode(pdfMode);
+        }
+
         function saveInitialBalances() {
             initialBalances = {
-                Banca: parseFloat(document.getElementById('init-banca').value) || 0,
-                Contanti: parseFloat(document.getElementById('init-contanti').value) || 0,
-                Risparmi: parseFloat(document.getElementById('init-risparmi').value) || 0
+                Banca: Number(document.getElementById('init-banca').value) || 0,
+                Contanti: Number(document.getElementById('init-contanti').value) || 0,
+                Risparmi: Number(document.getElementById('init-risparmi').value) || 0
             };
             persistData();
             refreshAll();
-            showToast('Saldi iniziali aggiornati');
+            showToast('Saldi iniziali salvati');
+        }
+
+        function handleExcelUpload(event) {
+            const file = event.target.files?.[0];
+            if (!file || !window.XLSX) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                try {
+                    const wb = XLSX.read(e.target.result, { type: 'array' });
+                    const sheet = wb.Sheets[wb.SheetNames[0]];
+                    const rows = XLSX.utils.sheet_to_json(sheet);
+                    if (!rows.length) {
+                        showToast('File vuoto', 'error');
+                        return;
+                    }
+                    const imported = rows.map((r, idx) => ({
+                        Id: r.Id || (Date.now() + idx),
+                        Data: r['Ora di completamento'] || r.Data || new Date().toISOString(),
+                        Importo: Number(r.Importo) || 0,
+                        Tipo: r.Tipo || 'Uscita',
+                        Categoria: r['Categoria spesa'] || r['Categoria entrata'] || r.Categoria || 'Altro',
+                        Conto: r.Conto || 'Banca',
+                        ContoDest: r['Conto destinazione'] || '',
+                        Descrizione: r.Descrizione || ''
+                    })).filter(t => t.Importo > 0);
+                    transactions = imported;
+                    persistData();
+                    refreshAll();
+                    showToast(`Importati ${imported.length} movimenti`);
+                } catch (err) {
+                    console.error(err);
+                    showToast('Errore nella lettura del file', 'error');
+                }
+            };
+            reader.readAsArrayBuffer(file);
         }
 
         function resetDemoData() {
-            transactions = [...DEFAULT_TRANSACTIONS];
-            initialBalances = { Banca: 0, Contanti: 0, Risparmi: 0 };
-            dataSourceLabel = 'Dati di esempio (Spese 1.xlsx)';
-            document.getElementById('init-banca').value = 0;
-            document.getElementById('init-contanti').value = 0;
-            document.getElementById('init-risparmi').value = 0;
+            transactions = [...DEMO_TRANSACTIONS];
             persistData();
             refreshAll();
             showToast('Dati di esempio ripristinati');
         }
 
         function exportCurrentJSON() {
-            const blob = new Blob([JSON.stringify({ initialBalances, transactions, recurringTransactions }, null, 2)], { type: 'application/json' });
+            const blob = new Blob([JSON.stringify({ initialBalances, transactions, recurringRules }, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = 'finanze_personali_backup.json';
+            a.download = `backup-finanze-${new Date().toISOString().slice(0, 10)}.json`;
             a.click();
             URL.revokeObjectURL(url);
+            showToast('Backup JSON esportato');
         }
 
-        // ======================== PARSER EXCEL CON SHEETJS ========================
-        function excelDateToISO(val) {
-            if (!val) return new Date().toISOString();
-            if (typeof val === 'number') {
-                const utcDays = Math.floor(val - 25569);
-                const utcValue = utcDays * 86400;
-                const d = new Date(utcValue * 1000);
-                return isNaN(d.getTime()) ? new Date().toISOString() : d.toISOString();
+        function refreshAll() {
+            document.getElementById('init-banca').value = initialBalances.Banca;
+            document.getElementById('init-contanti').value = initialBalances.Contanti;
+            document.getElementById('init-risparmi').value = initialBalances.Risparmi;
+
+            populateMovimentiFilters();
+            renderHome();
+            renderMovimenti();
+            renderStats();
+            renderRiepilogo();
+            renderRecurringList();
+            syncMobileDockClearance();
+            safeIcons();
+        }
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            loadLocalData();
+            const cfg = loadSupabaseConfig();
+            if (cfg && cfg.url && cfg.key) {
+                const urlEl = document.getElementById('sb-url');
+                const keyEl = document.getElementById('sb-key');
+                if (urlEl) urlEl.value = cfg.url;
+                if (keyEl) keyEl.value = cfg.key;
+                initSupabaseClient(cfg.url, cfg.key);
+                updateSupabaseUI('connected', 'Connesso');
             }
-            const parsed = new Date(val);
-            return isNaN(parsed.getTime()) ? new Date().toISOString() : parsed.toISOString();
-        }
 
-        function parseExcelArrayBuffer(arrayBuffer, sourceLabel) {
-            const data = new Uint8Array(arrayBuffer);
-            const workbook = XLSX.read(data, { type: 'array' });
-            const firstSheetName = workbook.SheetNames[0];
-            const sheet = workbook.Sheets[firstSheetName];
-            const rows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+            await processRecurringTransactions(true);
+            refreshAll();
 
-            const imported = [];
-            rows.forEach((row, idx) => {
-                const rawImporto = row['Importo'];
-                if (rawImporto === '' || rawImporto === undefined) return;
-                const importo = typeof rawImporto === 'number'
-                    ? rawImporto
-                    : parseFloat(String(rawImporto).replace(',', '.'));
-                if (isNaN(importo)) return;
-
-                const tipo = String(row['Tipo'] || 'Uscita').trim();
-                const catSpesa = String(row['Categoria spesa'] || '').trim();
-                const catEntrata = String(row['Categoria entrata'] || '').trim();
-                const categoria = tipo.toLowerCase() === 'entrata'
-                    ? (catEntrata || catSpesa || 'Altro')
-                    : (catSpesa || catEntrata || 'Altro');
-
-                imported.push({
-                    Id: row['Id'] || (idx + 1),
-                    Data: excelDateToISO(row['Ora di completamento'] || row['Data']),
-                    Importo: Math.abs(importo),
-                    Tipo: tipo,
-                    Categoria: categoria,
-                    Conto: String(row['Conto'] || 'Banca').trim(),
-                    Descrizione: String(row['Descrizione'] || '').trim()
-                });
-            });
-
-            if (imported.length > 0) {
-                transactions = imported;
-                dataSourceLabel = sourceLabel;
-                persistData();
-                refreshAll();
+            if (supabaseClient) {
+                await syncFromSupabase(true);
             }
-            return imported.length;
-        }
+        });
 
-        function handleExcelUpload(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                try {
-                    const count = parseExcelArrayBuffer(e.target.result, `File importato: ${file.name}`);
-                    if (!count) {
-                        showToast('Nessun movimento valido trovato nel file', 'info');
-                        return;
-                    }
-                    showToast(`Importati ${count} movimenti da ${file.name}`);
-                    switchTab('home');
-                } catch (err) {
-                    console.error(err);
-                    showToast('Errore nella lettura del file Excel', 'info');
-                }
-            };
-            reader.readAsArrayBuffer(file);
-        }
-
-        window.addEventListener('DOMContentLoaded', initApp);
         window.addEventListener('resize', syncMobileDockClearance);
     </script>
 </body>
