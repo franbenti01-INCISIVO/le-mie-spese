@@ -818,6 +818,11 @@
                 showToast('Project URL non valido: deve essere https://<ref>.supabase.co', 'info');
                 return;
             }
+            if (key.startsWith('sb_publishable_') || key.startsWith('sb_secret_')) {
+                updateSbStatusUI(false, 'Chiave errata');
+                showToast('Hai incollato una chiave sb_*: serve la chiave anon legacy JWT (inizia con eyJ...)', 'info');
+                return;
+            }
             localStorage.setItem(STORAGE_KEY_SB, JSON.stringify({ url, key }));
             supabaseClient = initSupabaseClient(url, key);
             await syncFromSupabase(false);
@@ -832,6 +837,15 @@
                 const cleanUrl = (supabaseClient.supabaseUrl || '').replace(/\/+$/, '');
                 if (!cleanUrl.startsWith('https://')) {
                     throw new Error('URL Supabase non valido');
+                }
+                const { data, error, status } = await supabaseClient
+                    .from('movimenti')
+                    .select('*')
+                    .order('data', { ascending: true });
+                if (error) {
+                    const code = error.code ? `[${error.code}] ` : '';
+                    const st = status ? `(HTTP ${status}) ` : '';
+                    throw new Error(`${st}${code}${error.message || 'Errore query Supabase'}`);
                 }
                 const { data, error } = await supabaseClient
                     .from('movimenti')
