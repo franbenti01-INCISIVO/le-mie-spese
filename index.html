@@ -806,10 +806,16 @@
         }
 
         async function saveAndConnectSupabase() {
-            const url = document.getElementById('sb-url').value.trim();
-            const key = document.getElementById('sb-key').value.trim();
+            const url = document.getElementById('sb-url').value.trim().replace(/\/+$/, '');
+            const key = document.getElementById('sb-key').value.trim().replace(/\s+/g, '');
+            document.getElementById('sb-url').value = url;
+            document.getElementById('sb-key').value = key;
             if (!url || !key) {
                 showToast('Inserisci sia Project URL che Anon Public Key', 'info');
+                return;
+            }
+            if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)) {
+                showToast('Project URL non valido: deve essere https://<ref>.supabase.co', 'info');
                 return;
             }
             localStorage.setItem(STORAGE_KEY_SB, JSON.stringify({ url, key }));
@@ -831,7 +837,10 @@
                     .from('movimenti')
                     .select('*')
                     .order('data', { ascending: true });
-                if (error) throw error;
+                if (error) {
+                    const code = error.code ? `[${error.code}] ` : '';
+                    throw new Error(`${code}${error.message || 'Errore query Supabase'}`);
+                }
 
                 transactions = (data || []).map(row => ({
                     Id: row.id,
@@ -852,8 +861,11 @@
             } catch (err) {
                 console.error('Supabase sync error:', err);
                 updateSbStatusUI(false, 'Errore connessione');
-                const detail = err?.message ? ` (${err.message})` : '';
-                if (!silent) showToast(`Errore Supabase${detail}`, 'info');
+                const rawMsg = err?.message || String(err || 'Errore sconosciuto');
+                const hint = rawMsg.toLowerCase().includes('fetch')
+                    ? ' (rete bloccata, adblocker o progetto Supabase in pausa/inesistente)'
+                    : '';
+                if (!silent) showToast(`Supabase: ${rawMsg}${hint}`, 'info');
             }
         }
 
