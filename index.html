@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Finanze Personali</title>
+    <!-- Icone per iPhone / PWA -->
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
     <link rel="icon" type="image/png" href="apple-touch-icon.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -49,7 +50,6 @@
             -webkit-tap-highlight-color: transparent;
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
         }
-        /* Nasconde la scrollbar mantenendo lo scorrimento fluido */
         .no-scrollbar::-webkit-scrollbar {
             display: none;
         }
@@ -57,7 +57,6 @@
             -ms-overflow-style: none;
             scrollbar-width: none;
         }
-        /* Safe area per iPhone con notch / home indicator */
         .pb-safe {
             padding-bottom: env(safe-area-inset-bottom, 16px);
         }
@@ -129,7 +128,7 @@
                 <span>Nuovo movimento</span>
             </button>
             <div class="mt-3 flex items-center justify-between text-[11px] text-slate-400 px-1">
-                <span>Dati in locale</span>
+                <span>Stato dati</span>
                 <span id="sidebar-tx-count">4 movimenti</span>
             </div>
         </div>
@@ -279,7 +278,6 @@
                     </button>
                 </div>
 
-                <!-- Ricerca e Filtri -->
                 <div class="bg-white rounded-3xl p-4 card-shadow border border-slate-100 space-y-3">
                     <div class="relative">
                         <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
@@ -308,7 +306,6 @@
                     </div>
                 </div>
 
-                <!-- Elenco Movimenti -->
                 <div class="bg-white rounded-3xl p-4 sm:p-5 card-shadow border border-slate-100">
                     <div class="flex items-center justify-between mb-3 px-1">
                         <span id="movimenti-count" class="text-xs font-semibold text-slate-500">0 movimenti trovati</span>
@@ -326,7 +323,6 @@
                 </div>
 
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                    <!-- Grafico Entrate vs Uscite -->
                     <div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100">
                         <h3 class="font-bold text-slate-900 text-base mb-1">Entrate vs uscite</h3>
                         <p class="text-xs text-slate-500 mb-4">Confronto mensile dei flussi di cassa</p>
@@ -335,7 +331,6 @@
                         </div>
                     </div>
 
-                    <!-- Grafico Spese per Categoria -->
                     <div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100">
                         <h3 class="font-bold text-slate-900 text-base mb-1">Spese per categoria</h3>
                         <p class="text-xs text-slate-500 mb-4">Distribuzione percentuale delle uscite</p>
@@ -348,7 +343,6 @@
                     </div>
                 </div>
 
-                <!-- Grafico Andamento Risparmi -->
                 <div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100">
                     <h3 class="font-bold text-slate-900 text-base mb-1">Andamento dei risparmi</h3>
                     <p class="text-xs text-slate-500 mb-4">Evoluzione del conto Risparmi rispetto al patrimonio totale</p>
@@ -372,7 +366,7 @@
             <section id="tab-impostazioni" class="tab-content space-y-5">
                 <div class="hidden md:block">
                     <h2 class="text-2xl font-bold text-slate-900">Impostazioni</h2>
-                    <p class="text-sm text-slate-500">Gestisci saldi iniziali, importazione Excel e collegamento OneDrive</p>
+                    <p class="text-sm text-slate-500">Gestisci saldi iniziali, importazione Excel e sincronizzazione Supabase</p>
                 </div>
 
                 <!-- Saldi Iniziali -->
@@ -436,7 +430,7 @@
                     </div>
                 </div>
 
-                <!-- Collegamento Supabase (Database Cloud Gratuito) -->
+                <!-- Collegamento Supabase -->
                 <div class="bg-white rounded-3xl p-5 sm:p-6 card-shadow border border-slate-100">
                     <div class="flex items-center justify-between mb-4">
                         <div class="flex items-center gap-3">
@@ -457,7 +451,7 @@
                             <input id="sb-url" type="text" placeholder="https://xxxxxxxxxxxx.supabase.co" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-emerald-500">
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">Supabase Anon Public Key</label>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Supabase Anon Public Key (JWT eyJ...)</label>
                             <input id="sb-key" type="password" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-emerald-500">
                         </div>
                     </div>
@@ -476,7 +470,7 @@
         </main>
     </div>
 
-    <!-- Bottom Navigation Bar Mobile (iPhone style) -->
+    <!-- Bottom Navigation Bar Mobile -->
     <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white/90 backdrop-blur-lg border-t border-slate-200/80 z-30 pb-safe">
         <div class="grid grid-cols-5 h-16">
             <button onclick="switchTab('home')" data-tab="home" class="nav-btn-mobile flex flex-col items-center justify-center gap-0.5 text-slate-400 active">
@@ -523,7 +517,6 @@
             </div>
 
             <form id="new-tx-form" onsubmit="submitNewTransaction(event)" class="space-y-4">
-                <!-- Tipo Toggle -->
                 <div class="grid grid-cols-3 gap-2 p-1 bg-slate-100 rounded-xl">
                     <button type="button" onclick="setModalType('Uscita')" id="btn-type-Uscita" class="py-2 rounded-lg text-xs font-semibold bg-white text-rose-600 shadow-sm">Uscita</button>
                     <button type="button" onclick="setModalType('Entrata')" id="btn-type-Entrata" class="py-2 rounded-lg text-xs font-semibold text-slate-600">Entrata</button>
@@ -579,7 +572,6 @@
 
     <script>
         // ======================== STATO E DATI INIZIALI ========================
-        // Dati reali precaricati dal file Spese 1.xlsx dell'utente
         const DEFAULT_TRANSACTIONS = [
             { Id: 1, Data: "2026-12-30T11:46:29", Importo: 30, Tipo: "Uscita", Categoria: "Beauty", Conto: "Banca", Descrizione: "" },
             { Id: 2, Data: "2026-12-30T11:49:44", Importo: 22, Tipo: "Entrata", Categoria: "Rimborso", Conto: "Risparmi", Descrizione: "" },
@@ -592,32 +584,14 @@
         const STORAGE_KEY_SOURCE = 'fp_data_source_v1';
         const STORAGE_KEY_SB = 'fp_supabase_config_v1';
 
-        // Categorie esatte estratte da categorie.pdf
         const CATEGORIE_SPESA = [
-            "Affitto / Casa",
-            "Spesa alimentare",
-            "Università",
-            "Casa Affitto",
-            "Beauty",
-            "Telefono",
-            "Trasporti / Macchina",
-            "Eating out",
-            "Libri / Fun",
-            "Vestiti",
-            "Abbonamenti",
-            "Regali",
-            "Investimenti",
-            "Altro"
+            "Affitto / Casa", "Spesa alimentare", "Università", "Casa Affitto",
+            "Beauty", "Telefono", "Trasporti / Macchina", "Eating out",
+            "Libri / Fun", "Vestiti", "Abbonamenti", "Regali", "Investimenti", "Altro"
         ];
 
         const CATEGORIE_ENTRATA = [
-            "Stipendio",
-            "Lavoretti",
-            "Rimborso",
-            "Regalo",
-            "Vendita",
-            "Investimenti",
-            "Altro"
+            "Stipendio", "Lavoretti", "Rimborso", "Regalo", "Vendita", "Investimenti", "Altro"
         ];
 
         let transactions = [];
@@ -657,12 +631,10 @@
                 transactions = [...DEFAULT_TRANSACTIONS];
             }
 
-            // Popola input saldi iniziali
             document.getElementById('init-banca').value = initialBalances.Banca;
             document.getElementById('init-contanti').value = initialBalances.Contanti;
             document.getElementById('init-risparmi').value = initialBalances.Risparmi;
 
-            // Imposta data/ora default nel modale e popola categorie Uscita
             const now = new Date();
             now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
             document.getElementById('tx-data').value = now.toISOString().slice(0, 16);
@@ -670,10 +642,9 @@
 
             lucide.createIcons();
             refreshAll();
-
-            // Se Supabase è già configurato, carica subito i dati dal cloud
             initSupabaseAndAutoSync();
         }
+
         function populateModalCategories(type) {
             const sel = document.getElementById('tx-categoria');
             if (!sel) return;
@@ -810,6 +781,7 @@
             const key = document.getElementById('sb-key').value.trim().replace(/\s+/g, '');
             document.getElementById('sb-url').value = url;
             document.getElementById('sb-key').value = key;
+
             if (!url || !key) {
                 showToast('Inserisci sia Project URL che Anon Public Key', 'info');
                 return;
@@ -823,6 +795,7 @@
                 showToast('Hai incollato una chiave sb_*: serve la chiave anon legacy JWT (inizia con eyJ...)', 'info');
                 return;
             }
+
             localStorage.setItem(STORAGE_KEY_SB, JSON.stringify({ url, key }));
             supabaseClient = initSupabaseClient(url, key);
             await syncFromSupabase(false);
@@ -846,14 +819,6 @@
                     const code = error.code ? `[${error.code}] ` : '';
                     const st = status ? `(HTTP ${status}) ` : '';
                     throw new Error(`${st}${code}${error.message || 'Errore query Supabase'}`);
-                }
-                const { data, error } = await supabaseClient
-                    .from('movimenti')
-                    .select('*')
-                    .order('data', { ascending: true });
-                if (error) {
-                    const code = error.code ? `[${error.code}] ` : '';
-                    throw new Error(`${code}${error.message || 'Errore query Supabase'}`);
                 }
 
                 transactions = (data || []).map(row => ({
@@ -940,7 +905,7 @@
             setTimeout(() => {
                 toast.classList.add('translate-y-[-10px]', 'opacity-0');
                 setTimeout(() => toast.classList.add('hidden'), 300);
-            }, 3200);
+            }, 3500);
         }
 
         // ======================== NAVIGAZIONE TAB ========================
@@ -962,7 +927,6 @@
             };
             document.getElementById('mobile-header-title').textContent = titles[tabId] || 'Finanze';
 
-            // Aggiorna i grafici quando la tab diventa visibile per evitare problemi di ridimensionamento
             if (tabId === 'home') renderHomeChart();
             if (tabId === 'statistiche') renderStatsCharts();
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1272,7 +1236,6 @@
         function renderStatsCharts() {
             const summaries = computeMonthlySummaries();
 
-            // 1. Bar Chart Entrate vs Uscite
             const barCtx = document.getElementById('statsBarChart');
             if (barCtx) {
                 if (charts.statsBar) charts.statsBar.destroy();
@@ -1297,7 +1260,6 @@
                 });
             }
 
-            // 2. Doughnut Spese per Categoria
             const catTotals = {};
             transactions.filter(tx => tx.Tipo === 'Uscita').forEach(tx => {
                 const c = tx.Categoria || 'Altro';
@@ -1347,7 +1309,6 @@
                 }).join('')
                 : '<p class="text-xs text-slate-400">Nessuna uscita registrata.</p>';
 
-            // 3. Line Chart Risparmi vs Patrimonio
             const savCtx = document.getElementById('statsSavingsChart');
             if (savCtx) {
                 if (charts.statsSavings) charts.statsSavings.destroy();
@@ -1409,156 +1370,6 @@
             persistData();
             refreshAll();
             showToast('Saldi iniziali aggiornati');
-        }
-
-        function saveMsConfig() {
-            const clientId = document.getElementById('ms-client-id').value.trim();
-            const filePath = document.getElementById('ms-file-path').value.trim() || 'Spese 1.xlsx';
-            localStorage.setItem(STORAGE_KEY_MS, JSON.stringify({ clientId, filePath }));
-            return { clientId, filePath };
-        }
-
-        function getMsalInstance(clientId) {
-            if (!window.msal) return null;
-            if (!msalInstance || msalInstance.config?.auth?.clientId !== clientId) {
-                msalInstance = new msal.PublicClientApplication({
-                    auth: {
-                        clientId: clientId,
-                        authority: "https://login.microsoftonline.com/consumers",
-                        redirectUri: window.location.origin + window.location.pathname
-                    },
-                    cache: { cacheLocation: "localStorage", storeAuthStateInCookie: false }
-                });
-            }
-            return msalInstance;
-        }
-
-        function updateMsStatusUI(connected, msg) {
-            const badge = document.getElementById('ms-status-badge');
-            const disBtn = document.getElementById('ms-disconnect-btn');
-            if (!badge || !disBtn) return;
-            if (connected) {
-                badge.textContent = msg || 'Connesso';
-                badge.className = 'px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-semibold';
-                disBtn.classList.remove('hidden');
-            } else {
-                badge.textContent = msg || 'Non connesso';
-                badge.className = 'px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold';
-                disBtn.classList.add('hidden');
-            }
-        }
-
-        async function initMsalAndAutoSync() {
-            const savedMs = localStorage.getItem(STORAGE_KEY_MS);
-            if (!savedMs) return;
-            try {
-                const { clientId } = JSON.parse(savedMs);
-                if (!clientId) return;
-                const pca = getMsalInstance(clientId);
-                if (!pca) return;
-                await pca.handleRedirectPromise().catch(() => null);
-                const accounts = pca.getAllAccounts();
-                if (accounts.length > 0) {
-                    await syncFromOneDrive(true);
-                }
-            } catch (err) {
-                console.warn('Auto-sync OneDrive saltato:', err);
-            }
-        }
-
-        async function connectAndSyncOneDrive() {
-            const { clientId } = saveMsConfig();
-            if (!clientId) {
-                showToast('Inserisci prima il Client ID Azure gratuito', 'info');
-                return;
-            }
-            const pca = getMsalInstance(clientId);
-            if (!pca) {
-                showToast('Libreria MSAL non disponibile, riprova', 'info');
-                return;
-            }
-            try {
-                let accounts = pca.getAllAccounts();
-                if (accounts.length === 0) {
-                    const loginResp = await pca.loginPopup({ scopes: ["Files.Read", "User.Read"] });
-                    pca.setActiveAccount(loginResp.account);
-                } else {
-                    pca.setActiveAccount(accounts[0]);
-                }
-                await syncFromOneDrive(false);
-            } catch (err) {
-                console.error(err);
-                showToast('Accesso Microsoft annullato o non riuscito', 'info');
-            }
-        }
-
-        async function syncFromOneDrive(silentOnly = false) {
-            const { clientId, filePath } = saveMsConfig();
-            if (!clientId) {
-                if (!silentOnly) showToast('Configura prima il Client ID in Impostazioni', 'info');
-                return;
-            }
-            const pca = getMsalInstance(clientId);
-            if (!pca) return;
-            const accounts = pca.getAllAccounts();
-            if (accounts.length === 0) {
-                if (!silentOnly) switchTab('impostazioni');
-                if (!silentOnly) showToast('Connetti prima il tuo account OneDrive', 'info');
-                return;
-            }
-
-            try {
-                const tokenResp = await pca.acquireTokenSilent({
-                    scopes: ["Files.Read", "User.Read"],
-                    account: accounts[0]
-                }).catch(async () => {
-                    if (silentOnly) throw new Error('silent_failed');
-                    return await pca.acquireTokenPopup({ scopes: ["Files.Read", "User.Read"] });
-                });
-
-                const headers = { Authorization: `Bearer ${tokenResp.accessToken}` };
-                const cleanName = filePath.replace(/^\/+/, '');
-                const searchUrl = `https://graph.microsoft.com/v1.0/me/drive/root/search(q='${encodeURIComponent(cleanName)}')`;
-                const searchRes = await fetch(searchUrl, { headers });
-                if (!searchRes.ok) throw new Error('Errore ricerca file su OneDrive');
-                const searchJson = await searchRes.json();
-                const items = searchJson.value || [];
-                const fileItem = items.find(i => i.name.toLowerCase() === cleanName.toLowerCase()) || items[0];
-                if (!fileItem) {
-                    showToast(`File "${cleanName}" non trovato su OneDrive`, 'info');
-                    return;
-                }
-
-                const contentRes = await fetch(`https://graph.microsoft.com/v1.0/me/drive/items/${fileItem.id}/content`, { headers });
-                if (!contentRes.ok) throw new Error('Errore download contenuto Excel');
-                const arrayBuffer = await contentRes.arrayBuffer();
-                const count = parseExcelArrayBuffer(arrayBuffer, `OneDrive: ${fileItem.name}`);
-                if (count > 0) {
-                    const now = new Date();
-                    const hh = String(now.getHours()).padStart(2, '0');
-                    const mm = String(now.getMinutes()).padStart(2, '0');
-                    updateMsStatusUI(true, `Connesso - ultimo aggiornamento: ${hh}:${mm}`);
-                    showToast(`Sincronizzati ${count} movimenti da OneDrive`);
-                }
-            } catch (err) {
-                if (err.message !== 'silent_failed') {
-                    console.error(err);
-                    showToast('Errore durante la sincronizzazione con OneDrive', 'info');
-                }
-            }
-        }
-
-        async function disconnectOneDrive() {
-            const { clientId } = saveMsConfig();
-            const pca = clientId ? getMsalInstance(clientId) : null;
-            if (pca) {
-                const accounts = pca.getAllAccounts();
-                if (accounts.length > 0) {
-                    await pca.logoutPopup({ account: accounts[0] }).catch(() => null);
-                }
-            }
-            updateMsStatusUI(false, 'Non connesso');
-            showToast('Disconnesso da OneDrive');
         }
 
         function resetDemoData() {
