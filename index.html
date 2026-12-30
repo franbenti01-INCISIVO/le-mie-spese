@@ -893,6 +893,7 @@
             appPrefs.launchMode = mode === 'fast' ? 'fast' : 'standard';
             persistData();
             applyLaunchModeUI();
+            syncPrefsToSupabase();
             showToast(`Modalità impostata su "${appPrefs.launchMode === 'fast' ? 'Veloce' : 'Standard'}"`);
         }
 
@@ -901,6 +902,7 @@
             persistData();
             applySavingsLabelUI();
             refreshAll();
+            syncPrefsToSupabase();
             showToast(`Categoria rinominata in "${getSavingsLabel()}"`);
         }
 
@@ -1446,10 +1448,15 @@
             };
             if (editId) {
                 const idx = recurringRules.findIndex(r => String(r.id) === String(editId));
-                if (idx !== -1) recurringRules[idx] = { ...recurringRules[idx], ...payload };
+                if (idx !== -1) {
+                    recurringRules[idx] = { ...recurringRules[idx], ...payload };
+                    upsertRecurringToSupabase(recurringRules[idx]);
+                }
                 showToast('Ricorrente aggiornato');
             } else {
-                recurringRules.push({ id: `rec_${Date.now()}`, ...payload });
+                const newRec = { id: `rec_${Date.now()}`, ...payload };
+                recurringRules.push(newRec);
+                upsertRecurringToSupabase(newRec);
                 showToast('Ricorrente aggiunto');
             }
             persistData();
@@ -1462,6 +1469,7 @@
             if (!rec) return;
             rec.attivo = !(rec.attivo !== false);
             persistData();
+            upsertRecurringToSupabase(rec);
             renderRecurringList();
             showToast(rec.attivo ? 'Ricorrente riattivato' : 'Ricorrente in pausa');
         }
@@ -1469,6 +1477,7 @@
         function deleteRecurring(id) {
             recurringRules = recurringRules.filter(r => String(r.id) !== String(id));
             persistData();
+            deleteRecurringFromSupabase(id);
             renderRecurringList();
             showToast('Ricorrente rimosso');
         }
@@ -1481,11 +1490,85 @@
             return d.toISOString().slice(0, 10);
         }
 
+        async function upsertRecurringToSupabase(rec) {
+            if (!supabaseClient || !rec) return;
+            try {
+                const row = {
+                    id: String(rec.id),
+                    tipo: rec.tipo,
+                    importo: Number(rec.importo) || 0,
+                    frequenza: rec.frequenza || 'monthly',
+                    next_date: rec.nextDate,
+                    conto: rec.conto || 'Banca',
+                    conto_dest: rec.contoDest || '',
+                    categoria: rec.categoria || '',
+                    descrizione: rec.descrizione || '',
+                    attivo: rec.attivo !== false
+                };
+                const { error } = await supabaseClient.from('movimenti_ricorrenti').upsert([row], { onConflict: 'id' });
+                if (error) console.warn('Supabase recurring upsert warning:', error.message);
+            } catch (e) {
+                console.warn('Supabase recurring upsert error:', e);
+            }
+        }
+
+        async function deleteRecurringFromSupabase(id) {
+            if (!supabaseClient) return;
+            try {
+                const { error } = await supabaseClient.from('movimenti_ricorrenti').delete().eq('id', String(id));
+                if (error) console.warn('Supabase recurring delete warning:', error.message);
+            } catch (e) {
+                console.warn('Supabase recurring delete error:', e);
+            }
+        }
+
+        async function syncRecurringFromSupabase() {
+            if (!supabaseClient) return;
+            try {
+                const { data, error } = await supabaseClient
+                    .from('movimenti_ricorrenti')
+                    .select('*')
+                    .order('next_date', { ascending: true });
+                if (error) {
+                    console.warn('Tabella movimenti_ricorrenti non trovata su Supabase:', error.message);
+                    return;
+                }
+                if (Array.isArray(data)) {
+                    const cloudRules = data.map(r => ({
+                        id: String(r.id),
+                        tipo: r.tipo || 'Uscita',
+                        importo: Number(r.importo) || 0,
+                        frequenza: r.frequenza || 'monthly',
+                        nextDate: r.next_date || new Date().toISOString().slice(0, 10),
+                        conto: r.conto || 'Banca',
+                        contoDest: r.conto_dest || '',
+                        categoria: r.categoria || '',
+                        descrizione: r.descrizione || '',
+                        attivo: r.attivo !== false
+                    }));
+                    // Se il cloud è vuoto ma in locale ci sono ricorrenze, caricale su Supabase
+                    if (cloudRules.length === 0 && recurringRules.length > 0) {
+                        for (const localRec of recurringRules) {
+                            await upsertRecurringToSupabase(localRec);
+                        }
+                    } else {
+                        recurringRules = cloudRules;
+                    }
+                    persistData();
+                    renderRecurringList();
+                }
+            } catch (e) {
+                console.warn('Supabase recurring sync error:', e);
+            }
+        }
+
         async function processRecurringTransactions(silent = true) {
             const today = new Date().toISOString().slice(0, 10);
             let added = 0;
+            const touchedRules = [];
             for (const rec of recurringRules) {
                 if (rec.attivo === false) continue;
+                let ruleChanged = false;
                 while (rec.nextDate && rec.nextDate <= today) {
                     const newTx = {
                         Id: Date.now() + added,
@@ -1497,10 +1580,31 @@
                         ContoDest: rec.contoDest || '',
                         Descrizione: rec.descrizione ? `${rec.descrizione} (ricorrente)` : 'Movimento ricorrente'
                     };
+                    if (supabaseClient) {
+                        try {
+                            const { data } = await supabaseClient.from('movimenti').insert([{
+                                data: newTx.Data,
+                                importo: newTx.Importo,
+                                tipo: newTx.Tipo,
+                                categoria: newTx.Categoria,
+                                conto: newTx.Conto,
+                                conto_dest: newTx.ContoDest,
+                                descrizione: newTx.Descrizione
+                            }]).select();
+                            if (data && data[0]?.id) newTx.Id = data[0].id;
+                        } catch (e) {
+                            console.warn('Supabase recurring tx insert error:', e);
+                        }
+                    }
                     transactions.unshift(newTx);
                     rec.nextDate = advanceDate(rec.nextDate, rec.frequenza);
                     added++;
+                    ruleChanged = true;
                 }
+                if (ruleChanged) touchedRules.push(rec);
+            }
+            for (const r of touchedRules) {
+                await upsertRecurringToSupabase(r);
             }
             if (added > 0) {
                 persistData();
@@ -1766,9 +1870,12 @@
                     if (parsed.initialBalances) initialBalances = parsed.initialBalances;
                     if (Array.isArray(parsed.recurringRules)) recurringRules = parsed.recurringRules;
                     if (parsed.appPrefs?.savingsLabel) appPrefs.savingsLabel = parsed.appPrefs.savingsLabel;
+                    if (parsed.appPrefs?.launchMode) appPrefs.launchMode = parsed.appPrefs.launchMode;
                     persistData();
                     applySavingsLabelUI();
+                    applyLaunchModeUI();
                     refreshAll();
+                    syncPrefsToSupabase();
                     showToast('Backup JSON ripristinato');
                 } catch (err) {
                     console.error(err);
@@ -1778,52 +1885,57 @@
             };
             reader.readAsText(file);
         }
-
-        function resetDemoData() {
-            transactions = [...DEMO_TRANSACTIONS];
-            initialBalances = { Banca: 0, Contanti: 0, Risparmi: 0 };
-            persistData();
-            refreshAll();
-            showToast('Dati di esempio ripristinati');
-        }
-
-        function initSupabaseFromStorage() {
+        async function syncPrefsToSupabase() {
+            if (!supabaseClient) return;
             try {
-                const raw = localStorage.getItem(STORAGE_KEY_SB);
-                if (!raw) return;
-                const cfg = JSON.parse(raw);
-                if (cfg.url && cfg.key && window.supabase) {
-                    supabaseClient = window.supabase.createClient(cfg.url, cfg.key);
-                    document.getElementById('sb-url').value = cfg.url;
-                    document.getElementById('sb-key').value = cfg.key;
-                    document.getElementById('sb-status-pill').textContent = 'Connesso';
-                    document.getElementById('sb-status-pill').className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700';
-                    document.getElementById('data-source-badge').textContent = 'Supabase Cloud';
-                }
+                const row = {
+                    id: 'default',
+                    savings_label: getSavingsLabel(),
+                    launch_mode: appPrefs.launchMode || 'standard',
+                    initial_balances: initialBalances
+                };
+                const { error } = await supabaseClient
+                    .from('impostazioni')
+                    .upsert([row], { onConflict: 'id' });
+                if (error) console.warn('Supabase impostazioni upsert warning:', error.message);
             } catch (e) {
-                console.warn('Supabase init error:', e);
+                console.warn('Supabase impostazioni upsert error:', e);
             }
         }
 
-        function saveSupabaseConfig() {
-            const url = document.getElementById('sb-url').value.trim();
-            const key = document.getElementById('sb-key').value.trim();
-            if (!url || !key) {
-                showToast('Inserisci URL e Key di Supabase', 'error');
-                return;
+        async function syncPrefsFromSupabase() {
+            if (!supabaseClient) return;
+            try {
+                const { data, error } = await supabaseClient
+                    .from('impostazioni')
+                    .select('*')
+                    .eq('id', 'default')
+                    .maybeSingle();
+                if (error) {
+                    console.warn('Tabella impostazioni non trovata su Supabase:', error.message);
+                    return;
+                }
+                if (!data) {
+                    await syncPrefsToSupabase();
+                    return;
+                }
+                if (data.savings_label === 'Risparmi' || data.savings_label === 'Investimenti') {
+                    appPrefs.savingsLabel = data.savings_label;
+                }
+                if (data.launch_mode === 'fast' || data.launch_mode === 'standard') {
+                    appPrefs.launchMode = data.launch_mode;
+                }
+                if (data.initial_balances && typeof data.initial_balances === 'object') {
+                    initialBalances = {
+                        Banca: Number(data.initial_balances.Banca) || 0,
+                        Contanti: Number(data.initial_balances.Contanti) || 0,
+                        Risparmi: Number(data.initial_balances.Risparmi) || 0
+                    };
+                }
+                persistData();
+            } catch (e) {
+                console.warn('Supabase impostazioni sync error:', e);
             }
-            localStorage.setItem(STORAGE_KEY_SB, JSON.stringify({ url, key }));
-            initSupabaseFromStorage();
-            syncFromSupabase(false);
-        }
-
-        function disconnectSupabase() {
-            localStorage.removeItem(STORAGE_KEY_SB);
-            supabaseClient = null;
-            document.getElementById('sb-status-pill').textContent = 'Locale';
-            document.getElementById('sb-status-pill').className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600';
-            document.getElementById('data-source-badge').textContent = 'Dati locali';
-            showToast('Disconnesso da Supabase');
         }
 
         async function syncFromSupabase(silent = true) {
@@ -1847,6 +1959,8 @@
                     ContoDest: r.conto_dest || '',
                     Descrizione: r.descrizione || ''
                 }));
+                await syncPrefsFromSupabase();
+                await syncRecurringFromSupabase();
                 persistData();
                 refreshAll();
                 if (!silent) showToast(`Sincronizzati ${transactions.length} movimenti`);
@@ -1865,14 +1979,14 @@
             syncMobileDockClearance();
             safeIcons();
         }
-
-        window.addEventListener('resize', syncMobileDockClearance);
-        window.addEventListener('DOMContentLoaded', () => {
+        window.addEventListener('DOMContentLoaded', async () => {
             loadLocalData();
             initSupabaseFromStorage();
             refreshAll();
-            processRecurringTransactions(true);
-            if (supabaseClient) syncFromSupabase(true);
+            if (supabaseClient) {
+                await syncFromSupabase(true);
+            }
+            await processRecurringTransactions(true);
             if (appPrefs.launchMode === 'fast') {
                 setTimeout(() => openNewModal(), 150);
             }
