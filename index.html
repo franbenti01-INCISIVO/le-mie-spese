@@ -1848,6 +1848,86 @@
         }
 
         // ======================== OPZIONI: BACKUP & SUPABASE ========================
+        function updateSupabaseUI(connected) {
+            const pill = document.getElementById('sb-status-pill');
+            const badge = document.getElementById('data-source-badge');
+            if (pill) {
+                pill.textContent = connected ? 'Connesso' : 'Locale';
+                pill.className = `text-[11px] font-semibold px-2.5 py-1 rounded-full ${connected ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}`;
+            }
+            if (badge) {
+                badge.textContent = connected ? 'Supabase Cloud' : 'Dati locali';
+            }
+        }
+
+        function initSupabaseFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_SB);
+                const cfg = raw ? JSON.parse(raw) : null;
+                const urlInput = document.getElementById('sb-url');
+                const keyInput = document.getElementById('sb-key');
+                if (cfg?.url && urlInput) urlInput.value = cfg.url;
+                if (cfg?.key && keyInput) keyInput.value = cfg.key;
+
+                if (cfg?.url && cfg?.key && window.supabase && typeof window.supabase.createClient === 'function') {
+                    supabaseClient = window.supabase.createClient(cfg.url, cfg.key);
+                    updateSupabaseUI(true);
+                } else {
+                    supabaseClient = null;
+                    updateSupabaseUI(false);
+                }
+            } catch (e) {
+                console.warn('Supabase init error:', e);
+                supabaseClient = null;
+                updateSupabaseUI(false);
+            }
+        }
+
+        async function saveSupabaseConfig() {
+            const url = (document.getElementById('sb-url')?.value || '').trim();
+            const key = (document.getElementById('sb-key')?.value || '').trim();
+            if (!url || !key) {
+                showToast('Inserisci URL e Anon Key di Supabase', 'error');
+                return;
+            }
+            try {
+                localStorage.setItem(STORAGE_KEY_SB, JSON.stringify({ url, key }));
+                initSupabaseFromStorage();
+                if (!supabaseClient) {
+                    showToast('Impossibile inizializzare Supabase', 'error');
+                    return;
+                }
+                await syncFromSupabase(false);
+            } catch (e) {
+                console.error(e);
+                showToast('Errore salvataggio configurazione Supabase', 'error');
+            }
+        }
+
+        function disconnectSupabase() {
+            try {
+                localStorage.removeItem(STORAGE_KEY_SB);
+            } catch (e) {
+                console.warn(e);
+            }
+            supabaseClient = null;
+            const urlInput = document.getElementById('sb-url');
+            const keyInput = document.getElementById('sb-key');
+            if (urlInput) urlInput.value = '';
+            if (keyInput) keyInput.value = '';
+            updateSupabaseUI(false);
+            showToast('Disconnesso da Supabase');
+        }
+
+        function resetDemoData() {
+            transactions = [...DEMO_TRANSACTIONS];
+            initialBalances = { Banca: 0, Contanti: 0, Risparmi: 0 };
+            recurringRules = [];
+            persistData();
+            refreshAll();
+            showToast('Dati di esempio ripristinati');
+        }
+
         function exportCurrentJSON() {
             const blob = new Blob([JSON.stringify({ initialBalances, transactions, recurringRules, appPrefs }, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
