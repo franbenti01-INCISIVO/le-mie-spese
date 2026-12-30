@@ -1449,7 +1449,7 @@
             if (editId) {
                 const idx = recurringRules.findIndex(r => String(r.id) === String(editId));
                 if (idx !== -1) {
-                    recurringRules[idx] = { ...recurringRules[idx], ...payload };
+                    recurringRules[idx] = { ...recurringRules[idx], ...payload, synced: false };
                     upsertRecurringToSupabase(recurringRules[idx]);
                 }
                 showToast('Ricorrente aggiornato');
@@ -1468,6 +1468,7 @@
             const rec = recurringRules.find(r => String(r.id) === String(id));
             if (!rec) return;
             rec.attivo = !(rec.attivo !== false);
+            rec.synced = false;
             persistData();
             upsertRecurringToSupabase(rec);
             renderRecurringList();
@@ -1509,11 +1510,17 @@
                 if (error) {
                     console.warn('Supabase recurring upsert warning:', error.message);
                     showToast(`Errore ricorrenti Supabase: ${error.message}`, 'error');
+                    rec.synced = false;
+                    persistData();
                     return false;
                 }
+                rec.synced = true;
+                persistData();
                 return true;
             } catch (e) {
                 console.warn('Supabase recurring upsert error:', e);
+                rec.synced = false;
+                persistData();
                 return false;
             }
         }
@@ -1550,16 +1557,16 @@
                         contoDest: r.conto_dest || '',
                         categoria: r.categoria || '',
                         descrizione: r.descrizione || '',
-                        attivo: r.attivo !== false
+                        attivo: r.attivo !== false,
+                        synced: true
                     }));
-                    // Se il cloud è vuoto ma in locale ci sono ricorrenze, caricale su Supabase
-                    if (cloudRules.length === 0 && recurringRules.length > 0) {
-                        for (const localRec of recurringRules) {
-                            await upsertRecurringToSupabase(localRec);
-                        }
-                    } else {
-                        recurringRules = cloudRules;
+                    // Carica le regole locali non ancora salvate sul cloud, senza perderle
+                    const pending = recurringRules.filter(r => r.synced !== true);
+                    for (const rec of pending) {
+                        await upsertRecurringToSupabase(rec);
                     }
+                    const pendingIds = new Set(pending.map(r => String(r.id)));
+                    recurringRules = [...cloudRules.filter(r => !pendingIds.has(r.id)), ...pending];
                     persistData();
                     renderRecurringList();
                 }
@@ -1995,14 +2002,6 @@
             }
         }
 
-        async function pushLocalStateToSupabase() {
-            if (!supabaseClient) return;
-            await syncPrefsToSupabase();
-            for (const rec of recurringRules) {
-                await upsertRecurringToSupabase(rec);
-            }
-        }
-
         async function syncPrefsFromSupabase() {
             if (!supabaseClient) return;
             try {
@@ -2061,74 +2060,9 @@
                 }));
                 await syncPrefsFromSupabase();
                 await syncRecurringFromSupabase();
-                await pushLocalStateToSupabase();
                 persistData();
                 refreshAll();
                 if (!silent) showToast(`Sincronizzati ${transactions.length} movimenti, ${recurringRules.length} ricorrenti`);
-            }
-        }
-
-        async function syncPrefsFromSupabase() {
-            if (!supabaseClient) return;
-            try {
-                const { data, error } = await supabaseClient
-                    .from('impostazioni')
-                    .select('*')
-                    .eq('id', 'default')
-                    .maybeSingle();
-                if (error) {
-                    console.warn('Tabella impostazioni non trovata su Supabase:', error.message);
-                    return;
-                }
-                if (!data) {
-                    await syncPrefsToSupabase();
-                    return;
-                }
-                if (data.savings_label === 'Risparmi' || data.savings_label === 'Investimenti') {
-                    appPrefs.savingsLabel = data.savings_label;
-                }
-                if (data.launch_mode === 'fast' || data.launch_mode === 'standard') {
-                    appPrefs.launchMode = data.launch_mode;
-                }
-                if (data.initial_balances && typeof data.initial_balances === 'object') {
-                    initialBalances = {
-                        Banca: Number(data.initial_balances.Banca) || 0,
-                        Contanti: Number(data.initial_balances.Contanti) || 0,
-                        Risparmi: Number(data.initial_balances.Risparmi) || 0
-                    };
-                }
-                persistData();
-            } catch (e) {
-                console.warn('Supabase impostazioni sync error:', e);
-            }
-        }
-
-        async function syncFromSupabase(silent = true) {
-            if (!supabaseClient) {
-                if (!silent) showToast('Supabase non configurato', 'error');
-                return;
-            }
-            const { data, error } = await supabaseClient.from('movimenti').select('*').order('data', { ascending: false });
-            if (error) {
-                if (!silent) showToast('Errore sincronizzazione Supabase', 'error');
-                return;
-            }
-            if (Array.isArray(data)) {
-                transactions = data.map(r => ({
-                    Id: r.id,
-                    Data: r.data,
-                    Importo: Number(r.importo) || 0,
-                    Tipo: r.tipo,
-                    Categoria: r.categoria || '',
-                    Conto: r.conto,
-                    ContoDest: r.conto_dest || '',
-                    Descrizione: r.descrizione || ''
-                }));
-                await syncPrefsFromSupabase();
-                await syncRecurringFromSupabase();
-                persistData();
-                refreshAll();
-                if (!silent) showToast(`Sincronizzati ${transactions.length} movimenti`);
             }
         }
 
