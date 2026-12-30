@@ -146,7 +146,7 @@
                 <span id="mobile-header-title" class="font-bold text-slate-900 text-base">Home</span>
             </div>
             <div class="flex items-center gap-2">
-                <button onclick="syncFromOneDrive(false)" title="Aggiorna da OneDrive" class="p-1.5 bg-slate-100 text-slate-700 rounded-full active:scale-95 transition-transform">
+                <button onclick="syncFromSupabase(false)" title="Aggiorna da Supabase" class="p-1.5 bg-slate-100 text-slate-700 rounded-full active:scale-95 transition-transform">
                     <i data-lucide="refresh-cw" class="w-4 h-4"></i>
                 </button>
                 <button onclick="openNewModal()" class="px-3 py-1.5 bg-slate-900 text-white rounded-full text-xs font-semibold flex items-center gap-1 shadow-sm active:scale-95 transition-transform">
@@ -818,8 +818,15 @@
         }
 
         async function syncFromSupabase(silent = false) {
-            if (!supabaseClient) return;
+            if (!supabaseClient) {
+                if (!silent) showToast('Configura prima URL e Key di Supabase in Impostazioni', 'info');
+                return;
+            }
             try {
+                const cleanUrl = (supabaseClient.supabaseUrl || '').replace(/\/+$/, '');
+                if (!cleanUrl.startsWith('https://')) {
+                    throw new Error('URL Supabase non valido');
+                }
                 const { data, error } = await supabaseClient
                     .from('movimenti')
                     .select('*')
@@ -843,9 +850,10 @@
                 updateSbStatusUI(true, `Sincronizzato ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`);
                 if (!silent) showToast(`Sincronizzati ${transactions.length} movimenti da Supabase`);
             } catch (err) {
-                console.error(err);
+                console.error('Supabase sync error:', err);
                 updateSbStatusUI(false, 'Errore connessione');
-                if (!silent) showToast('Errore di connessione a Supabase: controlla URL, Key e tabella', 'info');
+                const detail = err?.message ? ` (${err.message})` : '';
+                if (!silent) showToast(`Errore Supabase${detail}`, 'info');
             }
         }
 
