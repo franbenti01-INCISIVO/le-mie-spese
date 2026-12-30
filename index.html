@@ -745,6 +745,26 @@
                     </div>
                 </div>
 
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div id="rec-dest-wrap" class="hidden min-w-0">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Verso conto</label>
+                        <select id="rec-conto-dest" class="w-full min-w-0 max-w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500">
+                            <option value="Risparmi">Risparmi</option>
+                            <option value="Banca">Banca</option>
+                            <option value="Contanti">Contanti</option>
+                        </select>
+                    </div>
+                    <div id="rec-cat-wrap" class="min-w-0 sm:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Categoria</label>
+                        <select id="rec-categoria" class="w-full min-w-0 max-w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500"></select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Descrizione (opzionale)</label>
+                    <input id="rec-descrizione" type="text" placeholder="Es. Affitto, Spotify, Stipendio..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500">
+                </div>
+
                 <label class="flex items-center gap-2.5 text-xs font-semibold text-slate-700 cursor-pointer pt-1">
                     <input id="rec-attivo" type="checkbox" checked class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
                     <span>Ricorrenza attiva (applica automaticamente le occorrenze maturate)</span>
