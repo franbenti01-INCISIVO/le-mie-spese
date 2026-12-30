@@ -19,8 +19,8 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <!-- SheetJS per leggere file Excel .xlsx / .csv direttamente nel browser -->
     <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-    <!-- MSAL Browser per autenticazione Microsoft personale gratuita -->
-    <script src="https://alcdn.msauth.net/browser/2.38.0/js/msal-browser.min.js"></script>
+    <!-- Supabase JS Client per database cloud gratuito -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <script>
@@ -196,52 +196,46 @@
                                     <span>Entrate</span>
                                 </div>
                                 <p id="home-month-entrate" class="text-sm sm:text-base font-bold text-white">€ 0,00</p>
-                    <div class="flex items-center gap-2">
-                        <button onclick="syncFromOneDrive(false)" class="px-3 py-2 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 shadow-sm flex items-center gap-1.5 transition-colors">
-                            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-                            <span>Aggiorna</span>
-                        </button>
-                        <div class="flex items-center gap-2 bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-600 shadow-sm">
-                            <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                            <span id="data-source-badge">Dati di esempio (Spese 1.xlsx)</span>
+                            </div>
+                            <div class="bg-white/10 backdrop-blur-md border border-white/10 rounded-2xl px-3.5 py-2.5 flex-1 sm:flex-initial">
+                                <div class="flex items-center gap-1.5 text-rose-300 text-xs font-medium mb-0.5">
+                                    <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                                    <span>Uscite</span>
+                                </div>
+                                <p id="home-month-uscite" class="text-sm sm:text-base font-bold text-white">€ 0,00</p>
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- 3 Conti Cards -->
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-                    <div class="bg-white rounded-2xl p-4 sm:p-5 card-shadow border border-slate-100 flex items-center justify-between">
-                        <div class="flex items-center gap-3.5">
-                            <div class="w-11 h-11 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                <!-- Card Saldi Conti -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+                    <div class="bg-white rounded-3xl p-4 sm:p-5 card-shadow border border-slate-100 flex items-center justify-between sm:block">
+                        <div class="flex items-center gap-3 sm:mb-3">
+                            <div class="w-10 h-10 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
                                 <i data-lucide="landmark" class="w-5 h-5"></i>
                             </div>
-                            <div>
-                                <p class="text-xs font-medium text-slate-500">Banca</p>
-                                <p id="home-saldo-banca" class="text-lg font-bold text-slate-900">€ 0,00</p>
-                            </div>
+                            <span class="text-sm font-semibold text-slate-600">Banca</span>
                         </div>
+                        <p id="home-saldo-banca" class="text-lg sm:text-2xl font-bold text-slate-900">€ 0,00</p>
                     </div>
-                    <div class="bg-white rounded-2xl p-4 sm:p-5 card-shadow border border-slate-100 flex items-center justify-between">
-                        <div class="flex items-center gap-3.5">
-                            <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                    <div class="bg-white rounded-3xl p-4 sm:p-5 card-shadow border border-slate-100 flex items-center justify-between sm:block">
+                        <div class="flex items-center gap-3 sm:mb-3">
+                            <div class="w-10 h-10 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
                                 <i data-lucide="banknote" class="w-5 h-5"></i>
                             </div>
-                            <div>
-                                <p class="text-xs font-medium text-slate-500">Contanti</p>
-                                <p id="home-saldo-contanti" class="text-lg font-bold text-slate-900">€ 0,00</p>
-                            </div>
+                            <span class="text-sm font-semibold text-slate-600">Contanti</span>
                         </div>
+                        <p id="home-saldo-contanti" class="text-lg sm:text-2xl font-bold text-slate-900">€ 0,00</p>
                     </div>
-                    <div class="bg-white rounded-2xl p-4 sm:p-5 card-shadow border border-slate-100 flex items-center justify-between">
-                        <div class="flex items-center gap-3.5">
-                            <div class="w-11 h-11 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
+                    <div class="bg-white rounded-3xl p-4 sm:p-5 card-shadow border border-slate-100 flex items-center justify-between sm:block">
+                        <div class="flex items-center gap-3 sm:mb-3">
+                            <div class="w-10 h-10 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
                                 <i data-lucide="piggy-bank" class="w-5 h-5"></i>
                             </div>
-                            <div>
-                                <p class="text-xs font-medium text-slate-500">Risparmi</p>
-                                <p id="home-saldo-risparmi" class="text-lg font-bold text-slate-900">€ 0,00</p>
-                            </div>
+                            <span class="text-sm font-semibold text-slate-600">Risparmi</span>
                         </div>
+                        <p id="home-saldo-risparmi" class="text-lg sm:text-2xl font-bold text-slate-900">€ 0,00</p>
                     </div>
                 </div>
 
@@ -442,38 +436,38 @@
                     </div>
                 </div>
 
-                <!-- Collegamento Microsoft Graph / OneDrive -->
+                <!-- Collegamento Supabase (Database Cloud Gratuito) -->
                 <div class="bg-white rounded-3xl p-5 sm:p-6 card-shadow border border-slate-100">
                     <div class="flex items-center justify-between mb-4">
                         <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center">
-                                <i data-lucide="cloud" class="w-5 h-5"></i>
+                            <div class="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                                <i data-lucide="database" class="w-5 h-5"></i>
                             </div>
                             <div>
-                                <h3 class="font-bold text-slate-900">Sincronizzazione OneDrive</h3>
-                                <p class="text-xs text-slate-500">Account Microsoft personale gratuito (Microsoft Graph)</p>
+                                <h3 class="font-bold text-slate-900">Sincronizzazione Supabase</h3>
+                                <p class="text-xs text-slate-500">Database cloud gratuito (senza Excel e senza Forms)</p>
                             </div>
                         </div>
-                        <span id="ms-status-badge" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold">Non connesso</span>
+                        <span id="sb-status-badge" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold">Non configurato</span>
                     </div>
 
                     <div class="space-y-3 mb-4">
                         <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">Client ID Azure (Gratuito)</label>
-                            <input id="ms-client-id" type="text" placeholder="es. 00000000-0000-0000-0000-000000000000" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-blue-500">
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Supabase Project URL</label>
+                            <input id="sb-url" type="text" placeholder="https://xxxxxxxxxxxx.supabase.co" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-emerald-500">
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">Nome file su OneDrive</label>
-                            <input id="ms-file-path" type="text" value="Spese 1.xlsx" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-blue-500">
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Supabase Anon Public Key</label>
+                            <input id="sb-key" type="password" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-emerald-500">
                         </div>
                     </div>
 
                     <div class="flex flex-wrap items-center gap-3">
-                        <button onclick="connectAndSyncOneDrive()" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-semibold flex items-center gap-2 transition-colors">
+                        <button onclick="saveAndConnectSupabase()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-semibold flex items-center gap-2 transition-colors">
                             <i data-lucide="refresh-cw" class="w-4 h-4"></i>
-                            <span>Connetti e sincronizza con OneDrive</span>
+                            <span>Salva e sincronizza</span>
                         </button>
-                        <button id="ms-disconnect-btn" onclick="disconnectOneDrive()" class="hidden px-4 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl text-sm font-semibold transition-colors">
+                        <button id="sb-disconnect-btn" onclick="disconnectSupabase()" class="hidden px-4 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl text-sm font-semibold transition-colors">
                             Disconnetti
                         </button>
                     </div>
@@ -567,7 +561,7 @@
                     </div>
                     <div id="tx-cat-wrap">
                         <label class="block text-xs font-semibold text-slate-600 mb-1">Categoria</label>
-                        <input id="tx-categoria" type="text" placeholder="es. Spesa, Stipendio" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-blue-500">
+                        <select id="tx-categoria" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-blue-500"></select>
                     </div>
                 </div>
 
@@ -596,15 +590,52 @@
         const STORAGE_KEY_TX = 'fp_transactions_v1';
         const STORAGE_KEY_INIT = 'fp_initial_balances_v1';
         const STORAGE_KEY_SOURCE = 'fp_data_source_v1';
-        const STORAGE_KEY_MS = 'fp_ms_config_v1';
+        const STORAGE_KEY_SB = 'fp_supabase_config_v1';
+
+        // Categorie esatte estratte da categorie.pdf
+        const CATEGORIE_SPESA = [
+            "Affitto / Casa",
+            "Spesa alimentare",
+            "Università",
+            "Casa Affitto",
+            "Beauty",
+            "Telefono",
+            "Trasporti / Macchina",
+            "Eating out",
+            "Libri / Fun",
+            "Vestiti",
+            "Abbonamenti",
+            "Regali",
+            "Investimenti",
+            "Altro"
+        ];
+
+        const CATEGORIE_ENTRATA = [
+            "Stipendio",
+            "Lavoretti",
+            "Rimborso",
+            "Regalo",
+            "Vendita",
+            "Investimenti",
+            "Altro"
+        ];
 
         let transactions = [];
         let initialBalances = { Banca: 0, Contanti: 0, Risparmi: 0 };
         let dataSourceLabel = 'Dati di esempio (Spese 1.xlsx)';
         let charts = { homeTrend: null, statsBar: null, statsCategory: null, statsSavings: null };
-        let msalInstance = null;
+        let supabaseClient = null;
 
-        // ======================== INIZIALIZZAZIONE ========================
+        function persistData() {
+            try {
+                localStorage.setItem(STORAGE_KEY_TX, JSON.stringify(transactions));
+                localStorage.setItem(STORAGE_KEY_INIT, JSON.stringify(initialBalances));
+                localStorage.setItem(STORAGE_KEY_SOURCE, dataSourceLabel);
+            } catch (e) {
+                console.warn('Errore salvataggio locale:', e);
+            }
+        }
+
         function initApp() {
             try {
                 const savedTx = localStorage.getItem(STORAGE_KEY_TX);
@@ -616,11 +647,11 @@
                 const savedSource = localStorage.getItem(STORAGE_KEY_SOURCE);
                 if (savedSource) dataSourceLabel = savedSource;
 
-                const savedMs = localStorage.getItem(STORAGE_KEY_MS);
-                if (savedMs) {
-                    const ms = JSON.parse(savedMs);
-                    document.getElementById('ms-client-id').value = ms.clientId || '';
-                    document.getElementById('ms-file-path').value = ms.filePath || 'Spese 1.xlsx';
+                const savedSb = localStorage.getItem(STORAGE_KEY_SB);
+                if (savedSb) {
+                    const sb = JSON.parse(savedSb);
+                    document.getElementById('sb-url').value = sb.url || '';
+                    document.getElementById('sb-key').value = sb.key || '';
                 }
             } catch (e) {
                 transactions = [...DEFAULT_TRANSACTIONS];
@@ -631,22 +662,200 @@
             document.getElementById('init-contanti').value = initialBalances.Contanti;
             document.getElementById('init-risparmi').value = initialBalances.Risparmi;
 
-            // Imposta data/ora default nel modale
+            // Imposta data/ora default nel modale e popola categorie Uscita
             const now = new Date();
             now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
             document.getElementById('tx-data').value = now.toISOString().slice(0, 16);
+            populateModalCategories('Uscita');
 
             lucide.createIcons();
             refreshAll();
 
-            // Se c'è un Client ID salvato e un account MSAL in cache, aggiorna in automatico
-            initMsalAndAutoSync();
+            // Se Supabase è già configurato, carica subito i dati dal cloud
+            initSupabaseAndAutoSync();
+        }
+        function populateModalCategories(type) {
+            const sel = document.getElementById('tx-categoria');
+            if (!sel) return;
+            const list = type === 'Entrata' ? CATEGORIE_ENTRATA : CATEGORIE_SPESA;
+            sel.innerHTML = list.map(c => `<option value="${c}">${c}</option>`).join('');
         }
 
-        function persistData() {
-            localStorage.setItem(STORAGE_KEY_TX, JSON.stringify(transactions));
-            localStorage.setItem(STORAGE_KEY_INIT, JSON.stringify(initialBalances));
-            localStorage.setItem(STORAGE_KEY_SOURCE, dataSourceLabel);
+        function setModalType(type) {
+            document.getElementById('tx-tipo').value = type;
+            ['Uscita', 'Entrata', 'Trasferimento'].forEach(t => {
+                const btn = document.getElementById(`btn-type-${t}`);
+                if (t === type) {
+                    const color = t === 'Entrata' ? 'text-emerald-600' : (t === 'Uscita' ? 'text-rose-600' : 'text-blue-600');
+                    btn.className = `py-2 rounded-lg text-xs font-semibold bg-white ${color} shadow-sm`;
+                } else {
+                    btn.className = 'py-2 rounded-lg text-xs font-semibold text-slate-600';
+                }
+            });
+            const isTr = type === 'Trasferimento';
+            document.getElementById('tx-dest-wrap').classList.toggle('hidden', !isTr);
+            document.getElementById('tx-cat-wrap').classList.toggle('hidden', isTr);
+            if (!isTr) populateModalCategories(type);
+        }
+
+        async function submitNewTransaction(e) {
+            e.preventDefault();
+            const tipo = document.getElementById('tx-tipo').value;
+            const importo = parseFloat(document.getElementById('tx-importo').value);
+            const data = document.getElementById('tx-data').value;
+            const conto = document.getElementById('tx-conto').value;
+            const contoDest = document.getElementById('tx-conto-dest').value;
+            const categoria = tipo === 'Trasferimento' ? 'Trasferimento' : (document.getElementById('tx-categoria').value || 'Altro');
+            const descrizione = document.getElementById('tx-descrizione').value.trim();
+
+            if (!importo || importo <= 0) return;
+
+            const newTx = {
+                Data: data,
+                Importo: importo,
+                Tipo: tipo,
+                Categoria: categoria,
+                Conto: conto,
+                ContoDest: tipo === 'Trasferimento' ? contoDest : null,
+                Descrizione: descrizione
+            };
+
+            if (supabaseClient) {
+                try {
+                    const { data: inserted, error } = await supabaseClient
+                        .from('movimenti')
+                        .insert([{
+                            data: newTx.Data,
+                            importo: newTx.Importo,
+                            tipo: newTx.Tipo,
+                            categoria: newTx.Categoria,
+                            conto: newTx.Conto,
+                            conto_dest: newTx.ContoDest,
+                            descrizione: newTx.Descrizione
+                        }])
+                        .select()
+                        .single();
+                    if (error) throw error;
+                    newTx.Id = inserted.id;
+                } catch (err) {
+                    console.error(err);
+                    showToast('Errore salvataggio su Supabase, salvato in locale', 'info');
+                    newTx.Id = transactions.length ? Math.max(...transactions.map(t => Number(t.Id) || 0)) + 1 : 1;
+                }
+            } else {
+                newTx.Id = transactions.length ? Math.max(...transactions.map(t => Number(t.Id) || 0)) + 1 : 1;
+            }
+
+            transactions.push(newTx);
+            persistData();
+            closeNewModal();
+            document.getElementById('new-tx-form').reset();
+            setModalType('Uscita');
+            refreshAll();
+            showToast(supabaseClient ? 'Movimento salvato su Supabase!' : 'Movimento aggiunto in locale');
+        }
+
+        async function deleteTransaction(id) {
+            if (supabaseClient) {
+                try {
+                    const { error } = await supabaseClient.from('movimenti').delete().eq('id', id);
+                    if (error) throw error;
+                } catch (err) {
+                    console.error(err);
+                    showToast('Errore eliminazione su Supabase', 'info');
+                }
+            }
+            transactions = transactions.filter(t => t.Id !== id);
+            persistData();
+            refreshAll();
+            showToast('Movimento eliminato');
+        }
+
+        // ======================== SUPABASE CLOUD ========================
+        function updateSbStatusUI(connected, msg) {
+            const badge = document.getElementById('sb-status-badge');
+            const disBtn = document.getElementById('sb-disconnect-btn');
+            if (!badge || !disBtn) return;
+            if (connected) {
+                badge.textContent = msg || 'Connesso';
+                badge.className = 'px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-semibold';
+                disBtn.classList.remove('hidden');
+            } else {
+                badge.textContent = msg || 'Non configurato';
+                badge.className = 'px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold';
+                disBtn.classList.add('hidden');
+            }
+        }
+
+        function initSupabaseClient(url, key) {
+            if (!window.supabase || !url || !key) return null;
+            return window.supabase.createClient(url, key);
+        }
+
+        async function initSupabaseAndAutoSync() {
+            const saved = localStorage.getItem(STORAGE_KEY_SB);
+            if (!saved) return;
+            try {
+                const { url, key } = JSON.parse(saved);
+                if (!url || !key) return;
+                supabaseClient = initSupabaseClient(url, key);
+                await syncFromSupabase(true);
+            } catch (e) {
+                console.warn('Auto-sync Supabase non riuscito:', e);
+            }
+        }
+
+        async function saveAndConnectSupabase() {
+            const url = document.getElementById('sb-url').value.trim();
+            const key = document.getElementById('sb-key').value.trim();
+            if (!url || !key) {
+                showToast('Inserisci sia Project URL che Anon Public Key', 'info');
+                return;
+            }
+            localStorage.setItem(STORAGE_KEY_SB, JSON.stringify({ url, key }));
+            supabaseClient = initSupabaseClient(url, key);
+            await syncFromSupabase(false);
+        }
+
+        async function syncFromSupabase(silent = false) {
+            if (!supabaseClient) return;
+            try {
+                const { data, error } = await supabaseClient
+                    .from('movimenti')
+                    .select('*')
+                    .order('data', { ascending: true });
+                if (error) throw error;
+
+                transactions = (data || []).map(row => ({
+                    Id: row.id,
+                    Data: row.data,
+                    Importo: Number(row.importo) || 0,
+                    Tipo: row.tipo,
+                    Categoria: row.categoria,
+                    Conto: row.conto,
+                    ContoDest: row.conto_dest || undefined,
+                    Descrizione: row.descrizione || ''
+                }));
+                dataSourceLabel = 'Supabase Cloud (live)';
+                persistData();
+                refreshAll();
+                const now = new Date();
+                updateSbStatusUI(true, `Sincronizzato ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`);
+                if (!silent) showToast(`Sincronizzati ${transactions.length} movimenti da Supabase`);
+            } catch (err) {
+                console.error(err);
+                updateSbStatusUI(false, 'Errore connessione');
+                if (!silent) showToast('Errore di connessione a Supabase: controlla URL, Key e tabella', 'info');
+            }
+        }
+
+        function disconnectSupabase() {
+            localStorage.removeItem(STORAGE_KEY_SB);
+            supabaseClient = null;
+            document.getElementById('sb-url').value = '';
+            document.getElementById('sb-key').value = '';
+            updateSbStatusUI(false, 'Non configurato');
+            showToast('Disconnesso da Supabase');
         }
 
         // ======================== FORMATTAZIONE & HELPER ========================
@@ -1155,61 +1364,6 @@
             const modal = document.getElementById('new-tx-modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
-        }
-
-        function setModalType(type) {
-            document.getElementById('tx-tipo').value = type;
-            ['Uscita', 'Entrata', 'Trasferimento'].forEach(t => {
-                const btn = document.getElementById(`btn-type-${t}`);
-                if (t === type) {
-                    const color = t === 'Entrata' ? 'text-emerald-600' : (t === 'Uscita' ? 'text-rose-600' : 'text-blue-600');
-                    btn.className = `py-2 rounded-lg text-xs font-semibold bg-white ${color} shadow-sm`;
-                } else {
-                    btn.className = 'py-2 rounded-lg text-xs font-semibold text-slate-600';
-                }
-            });
-            const isTr = type === 'Trasferimento';
-            document.getElementById('tx-dest-wrap').classList.toggle('hidden', !isTr);
-            document.getElementById('tx-cat-wrap').classList.toggle('hidden', isTr);
-        }
-
-        function submitNewTransaction(e) {
-            e.preventDefault();
-            const tipo = document.getElementById('tx-tipo').value;
-            const importo = parseFloat(document.getElementById('tx-importo').value);
-            const data = document.getElementById('tx-data').value;
-            const conto = document.getElementById('tx-conto').value;
-            const contoDest = document.getElementById('tx-conto-dest').value;
-            const categoria = tipo === 'Trasferimento' ? 'Trasferimento' : (document.getElementById('tx-categoria').value.trim() || 'Altro');
-            const descrizione = document.getElementById('tx-descrizione').value.trim();
-
-            if (!importo || importo <= 0) return;
-
-            const nextId = transactions.length ? Math.max(...transactions.map(t => Number(t.Id) || 0)) + 1 : 1;
-            transactions.push({
-                Id: nextId,
-                Data: data,
-                Importo: importo,
-                Tipo: tipo,
-                Categoria: categoria,
-                Conto: conto,
-                ContoDest: tipo === 'Trasferimento' ? contoDest : undefined,
-                Descrizione: descrizione
-            });
-
-            persistData();
-            closeNewModal();
-            document.getElementById('new-tx-form').reset();
-            setModalType('Uscita');
-            refreshAll();
-            showToast('Movimento aggiunto con successo');
-        }
-
-        function deleteTransaction(id) {
-            transactions = transactions.filter(t => t.Id !== id);
-            persistData();
-            refreshAll();
-            showToast('Movimento eliminato');
         }
 
         function saveInitialBalances() {
