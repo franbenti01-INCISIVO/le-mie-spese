@@ -312,7 +312,7 @@
                     <div class="flex items-center justify-between mb-4">
                         <div>
                             <h3 class="font-bold text-slate-900 text-base">Andamento finanziario</h3>
-                            <p class="text-xs text-slate-500">Evoluzione del patrimonio nel tempo</p>
+                            <p class="text-xs text-slate-500">Patrimonio negli ultimi 30 giorni: verde sale, rosso scende</p>
                         </div>
                         <span class="text-xs font-medium text-blue-600 bg-blue-50 px-2.5 py-1 rounded-full">Live</span>
                     </div>
@@ -417,40 +417,24 @@
 
             <!-- ==================== TAB 3: STATISTICHE ==================== -->
             <section id="tab-statistiche" class="tab-content space-y-5">
-                <div class="hidden md:block">
-                    <h2 class="text-2xl font-bold text-slate-900">Statistiche e analisi</h2>
-                    <p class="text-sm text-slate-500">Confronto entrate vs uscite, spese per categoria e andamento dei risparmi</p>
-                </div>
-
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                    <div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100">
-                        <h3 class="font-bold text-slate-900 text-base mb-1">Entrate vs uscite</h3>
-                        <p class="text-xs text-slate-500 mb-4">Confronto mensile dei flussi di cassa</p>
-                        <div class="relative w-full h-64">
-                            <canvas id="statsBarChart"></canvas>
-                        </div>
-                    </div>
-
-                    <div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100">
-                        <h3 class="font-bold text-slate-900 text-base mb-1">Spese per categoria</h3>
-                        <p class="text-xs text-slate-500 mb-4">Distribuzione percentuale delle uscite</p>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
-                            <div class="relative w-full h-52 flex items-center justify-center">
-                                <canvas id="statsCategoryChart"></canvas>
-                            </div>
-                            <div id="category-breakdown" class="space-y-2.5 max-h-52 overflow-y-auto pr-1"></div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100">
-                    <h3 id="stats-savings-title" class="font-bold text-slate-900 text-base mb-1">Andamento dei risparmi</h3>
-                    <p id="stats-savings-subtitle" class="text-xs text-slate-500 mb-4">Evoluzione del conto Risparmi rispetto al patrimonio totale</p>
-                    <div class="relative w-full h-64">
-                        <canvas id="statsSavingsChart"></canvas>
-                    </div>
-                </div>
-            </section>
+<div class="flex flex-wrap items-end justify-between gap-3"><div><h2 class="text-2xl font-bold text-slate-900">Statistiche e analisi</h2><p class="text-sm text-slate-500">Trasferimenti esclusi da entrate e uscite</p></div><div class="flex gap-1 bg-white border border-slate-200 rounded-xl p-1"><button type="button" data-range="3" onclick="setStatsRange(3)">3 mesi</button><button type="button" data-range="6" onclick="setStatsRange(6)">6 mesi</button><button type="button" data-range="12" onclick="setStatsRange(12)">12 mesi</button><button type="button" data-range="0" onclick="setStatsRange(0)">Tutto</button></div></div>
+<div id="stats-kpi" class="grid grid-cols-2 lg:grid-cols-4 gap-px bg-slate-200 border border-slate-200 rounded-2xl overflow-hidden"></div>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+<div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100 min-w-0"><h3 class="font-bold text-slate-900 text-base">Flussi mensili</h3><p class="text-xs text-slate-500 mb-3">Entrate, uscite e saldo netto</p><div class="relative w-full h-64"><canvas id="statsBarChart"></canvas></div></div>
+<div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100 min-w-0"><h3 class="font-bold text-slate-900 text-base">Ritmo di spesa</h3><p class="text-xs text-slate-500 mb-3">Uscite cumulate per giorno del mese</p><div class="relative w-full h-64"><canvas id="statsPaceChart"></canvas></div></div>
+<div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100 min-w-0"><h3 class="font-bold text-slate-900 text-base">Pareto delle categorie</h3><p class="text-xs text-slate-500 mb-3">Uscite ordinate e percentuale cumulata</p><div class="relative w-full h-64"><canvas id="statsCategoryChart"></canvas></div></div>
+<div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100 min-w-0"><h3 class="font-bold text-slate-900 text-base">Giorno della settimana</h3><p class="text-xs text-slate-500 mb-3">Spesa media per giorno, nel periodo</p><div class="relative w-full h-64"><canvas id="statsWeekChart"></canvas></div></div>
+</div>
+<div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100 min-w-0"><h3 class="font-bold text-slate-900 text-base">Composizione del patrimonio</h3><p class="text-xs text-slate-500 mb-3">Saldo giornaliero per conto</p><div class="relative w-full h-64"><canvas id="statsSavingsChart"></canvas></div></div>
+<div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100"><h3 class="font-bold text-slate-900 text-base mb-3">Categorie per mese</h3><div id="category-breakdown" class="overflow-x-auto"></div></div>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+<div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100 min-w-0"><h3 class="font-bold text-slate-900 text-base">Tasso di risparmio</h3><p class="text-xs text-slate-500 mb-3">Quota delle entrate non spesa, per mese</p><div class="relative w-full h-64"><canvas id="statsRateChart"></canvas></div></div>
+<div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100 min-w-0"><h3 class="font-bold text-slate-900 text-base">Categorie nel tempo</h3><p class="text-xs text-slate-500 mb-3">Prime 5 categorie e resto, per mese</p><div class="relative w-full h-64"><canvas id="statsStackChart"></canvas></div></div>
+<div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100 min-w-0"><h3 class="font-bold text-slate-900 text-base">Distribuzione degli importi</h3><p class="text-xs text-slate-500 mb-3">Numero di uscite per fascia in euro</p><div class="relative w-full h-64"><canvas id="statsHistChart"></canvas></div></div>
+<div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100 min-w-0"><h3 class="font-bold text-slate-900 text-base">Fonti di entrata</h3><p class="text-xs text-slate-500 mb-3">Entrate per categoria</p><div class="relative w-full h-64"><canvas id="statsIncomeChart"></canvas></div></div>
+</div>
+<div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100"><h3 class="font-bold text-slate-900 text-base mb-3">Le 10 uscite più grandi</h3><div class="overflow-x-auto"><table class="w-full text-xs tabular-nums"><tbody id="stats-top"></tbody></table></div></div>
+</section>
 
             <!-- ==================== TAB 4: RIEPILOGO MENSILE & PDF ==================== -->
             <section id="tab-riepilogo" class="tab-content space-y-5">
@@ -519,6 +503,25 @@
                     </div>
                 </div>
 
+                <!-- Modalità di avvio (Standard / Veloce) -->
+                <div class="bg-white rounded-3xl p-5 sm:p-6 card-shadow border border-slate-100">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                                <i data-lucide="zap" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-slate-900">Modalità di avvio</h3>
+                                <p class="text-xs text-slate-500">In modalità <strong class="text-slate-700">Veloce</strong> all'apertura si apre subito il nuovo movimento</p>
+                            </div>
+                        </div>
+                        <div class="inline-flex p-1 bg-slate-100 rounded-xl self-start sm:self-auto shrink-0">
+                            <button type="button" id="opt-mode-standard" onclick="setLaunchMode('standard')" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition-all">Standard</button>
+                            <button type="button" id="opt-mode-fast" onclick="setLaunchMode('fast')" class="px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-600 transition-all">Veloce</button>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Backup e gestione dati -->
                 <div class="bg-white rounded-3xl p-5 sm:p-6 card-shadow border border-slate-100">
                     <div class="flex items-center gap-3 mb-4">
@@ -569,25 +572,6 @@
                         <button type="button" onclick="saveSupabaseConfig()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold transition-colors">Salva e connetti</button>
                         <button type="button" onclick="syncFromSupabase(false)" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition-colors">Sincronizza ora</button>
                         <button type="button" onclick="disconnectSupabase()" class="px-4 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-xl text-xs font-semibold transition-colors">Disconnetti</button>
-                    </div>
-                </div>
-
-                <!-- Modalità di avvio (Standard / Veloce) -->
-                <div class="bg-white rounded-3xl p-5 sm:p-6 card-shadow border border-slate-100">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-                                <i data-lucide="zap" class="w-5 h-5"></i>
-                            </div>
-                            <div>
-                                <h3 class="font-bold text-slate-900">Modalità di avvio</h3>
-                                <p class="text-xs text-slate-500">In modalità <strong class="text-slate-700">Veloce</strong> all'apertura si apre subito il nuovo movimento</p>
-                            </div>
-                        </div>
-                        <div class="inline-flex p-1 bg-slate-100 rounded-xl self-start sm:self-auto shrink-0">
-                            <button type="button" id="opt-mode-standard" onclick="setLaunchMode('standard')" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition-all">Standard</button>
-                            <button type="button" id="opt-mode-fast" onclick="setLaunchMode('fast')" class="px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-600 transition-all">Veloce</button>
-                        </div>
                     </div>
                 </div>
 
@@ -1041,6 +1025,7 @@
 
             if (tabId === 'statistiche') renderStats();
             if (tabId === 'home') renderHomeTrendChart();
+            if (tabId === 'statistiche') renderStats();
             window.scrollTo({ top: 0, behavior: 'smooth' });
             syncMobileDockClearance();
             safeIcons();
@@ -1097,46 +1082,6 @@
             if (sideCount) sideCount.textContent = `${transactions.length} movimenti`;
 
             renderHomeTrendChart();
-        }
-
-        function renderHomeTrendChart() {
-            const canvas = document.getElementById('homeTrendChart');
-            if (!canvas || !window.Chart) return;
-            const sorted = [...transactions].sort((a, b) => new Date(a.Data) - new Date(b.Data));
-            let running = (Number(initialBalances.Banca) || 0) + (Number(initialBalances.Contanti) || 0) + (Number(initialBalances.Risparmi) || 0);
-            const labels = [];
-            const data = [];
-            for (const tx of sorted) {
-                const amt = Number(tx.Importo) || 0;
-                if (tx.Tipo === 'Entrata') running += amt;
-                if (tx.Tipo === 'Uscita') running -= amt;
-                labels.push(new Date(tx.Data).toLocaleDateString('it-IT', { day: '2-digit', month: 'short' }));
-                data.push(Number(running.toFixed(2)));
-            }
-            if (charts.homeTrend) charts.homeTrend.destroy();
-            charts.homeTrend = new Chart(canvas.getContext('2d'), {
-                type: 'line',
-                data: {
-                    labels: labels.length ? labels : ['Oggi'],
-                    datasets: [{
-                        label: 'Patrimonio',
-                        data: data.length ? data : [running],
-                        borderColor: '#2563EB',
-                        backgroundColor: 'rgba(37, 99, 235, 0.08)',
-                        fill: true,
-                        tension: 0.35,
-                        pointRadius: 3
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
-                    scales: {
-                        y: { ticks: { callback: v => `€ ${v}` } }
-                    }
-                }
-            });
         }
 
         // ======================== RENDERING MOVIMENTI ========================
@@ -1673,99 +1618,222 @@
         }
 
         // ======================== STATISTICHE ========================
+        // ======================== GRAFICI ========================
+        const dayKey = d => { const x = new Date(d); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
+        const shortDay = k => new Date(`${k}T12:00:00`).toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit' });
+        const sum = a => a.reduce((s, v) => s + v, 0);
+        const eur0 = v => new Intl.NumberFormat('it-IT', { maximumFractionDigits: 0 }).format(v) + ' €';
+
+        function lastDays(n) {
+            const t = new Date(); t.setHours(12, 0, 0, 0);
+            return Array.from({ length: n }, (_, i) => { const d = new Date(t); d.setDate(t.getDate() - n + 1 + i); return dayKey(d); });
+        }
+
+        // Saldo per conto a fine giornata
+        function balancesAt(days) {
+            const bal = {};
+            for (const a of ['Banca', 'Contanti', 'Risparmi']) bal[a] = Number(initialBalances[a]) || 0;
+            const tx = [...transactions].sort((a, b) => new Date(a.Data) - new Date(b.Data));
+            let i = 0;
+            return days.map(day => {
+                for (; i < tx.length && dayKey(tx[i].Data) <= day; i++) {
+                    const t = tx[i], v = Number(t.Importo) || 0;
+                    if (t.Tipo === 'Entrata') bal[t.Conto] += v;
+                    else bal[t.Conto] -= v;
+                    if (t.Tipo === 'Trasferimento') bal[t.ContoDest] += v;
+                }
+                return { ...bal };
+            });
+        }
+
+        function drawChart(key, id, config) {
+            const canvas = document.getElementById(id);
+            if (!canvas || !window.Chart) return;
+            if (charts[key]) charts[key].destroy();
+            const o = config.options = config.options || {};
+            Object.assign(o, { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false } });
+            o.plugins = { legend: { labels: { boxWidth: 10, font: { size: 11 } } }, ...o.plugins };
+            charts[key] = new Chart(canvas.getContext('2d'), config);
+        }
+
+        const line = (label, data, color, extra = {}) => ({ type: 'line', label, data, borderColor: color, backgroundColor: color + '22', borderWidth: 2, pointRadius: 0, tension: 0, ...extra });
+        const bar = (label, data, color, extra = {}) => ({ type: 'bar', label, data, backgroundColor: color, borderRadius: 3, ...extra });
+        const eurAxis = (extra = {}) => ({ ticks: { callback: v => eur0(v) }, grid: { color: '#E2E8F0' }, ...extra });
+
+        function renderHomeTrendChart() {
+            const days = lastDays(30);
+            const totals = balancesAt(days).map(b => b.Banca + b.Contanti + b.Risparmi);
+            const flow = (type, d) => sum(transactions.filter(t => t.Tipo === type && dayKey(t.Data) === d).map(t => Number(t.Importo) || 0));
+            const color = (a, b) => b > a ? '#10B981' : b < a ? '#F43F5E' : '#94A3B8';
+            const dot = totals.map((v, i) => color(i ? totals[i - 1] : v, v));
+            drawChart('homeTrend', 'homeTrendChart', {
+                type: 'line',
+                data: { labels: days.map(shortDay), datasets: [line('Patrimonio', totals, '#94A3B8', {
+                    borderWidth: 3, pointRadius: 3.5, pointHoverRadius: 6, pointBackgroundColor: dot, pointBorderColor: dot,
+                    segment: { borderColor: c => color(c.p0.parsed.y, c.p1.parsed.y) }
+                })] },
+                options: {
+                    plugins: { legend: { display: false }, tooltip: { callbacks: {
+                        label: c => `Patrimonio: ${formatCurrency(c.parsed.y)}`,
+                        afterLabel: c => [`Entrate: ${formatCurrency(flow('Entrata', days[c.dataIndex]))}`, `Uscite: ${formatCurrency(flow('Uscita', days[c.dataIndex]))}`]
+                    } } },
+                    scales: { x: { grid: { display: false }, ticks: { maxRotation: 0, maxTicksLimit: 8 } }, y: eurAxis({ grace: '10%' }) }
+                }
+            });
+        }
+
+        let statsMonths = 6;
+        function setStatsRange(n) { statsMonths = n; renderStats(); }
+
         function renderStats() {
-            if (!window.Chart) return;
-            const monthly = {};
-            const catTotals = {};
-            for (const tx of transactions) {
-                const mk = toMonthKey(tx.Data);
-                if (!monthly[mk]) monthly[mk] = { e: 0, u: 0 };
-                if (tx.Tipo === 'Entrata') monthly[mk].e += Number(tx.Importo) || 0;
-                if (tx.Tipo === 'Uscita') {
-                    monthly[mk].u += Number(tx.Importo) || 0;
-                    const c = tx.Categoria || 'Altro';
-                    catTotals[c] = (catTotals[c] || 0) + (Number(tx.Importo) || 0);
-                }
-            }
-            const mKeys = Object.keys(monthly).sort();
-            const barCanvas = document.getElementById('statsBarChart');
-            if (barCanvas) {
-                if (charts.statsBar) charts.statsBar.destroy();
-                charts.statsBar = new Chart(barCanvas.getContext('2d'), {
-                    type: 'bar',
-                    data: {
-                        labels: mKeys.map(formatMonthLabel),
-                        datasets: [
-                            { label: 'Entrate', data: mKeys.map(k => monthly[k].e), backgroundColor: '#10B981', borderRadius: 6 },
-                            { label: 'Uscite', data: mKeys.map(k => monthly[k].u), backgroundColor: '#F43F5E', borderRadius: 6 }
-                        ]
-                    },
-                    options: { responsive: true, maintainAspectRatio: false }
-                });
-            }
+            const now = new Date(), today = dayKey(now);
+            const past = transactions.filter(t => dayKey(t.Data) <= today);
+            const first = past.map(t => dayKey(t.Data)).sort()[0] || today;
+            const start = statsMonths ? dayKey(new Date(now.getFullYear(), now.getMonth() - statsMonths + 1, 1)) : first;
+            const from = start > first ? start : first;
+            const tx = past.filter(t => dayKey(t.Data) >= from);
+            const out = tx.filter(t => t.Tipo === 'Uscita');
+            const total = list => sum(list.map(t => Number(t.Importo) || 0));
+            const inc = total(tx.filter(t => t.Tipo === 'Entrata')), exp = total(out);
+            const nDays = Math.round((new Date(`${today}T12:00`) - new Date(`${from}T12:00`)) / 864e5) + 1;
+            const values = out.map(t => Number(t.Importo) || 0).sort((a, b) => a - b);
+            const median = values.length ? (values[Math.floor((values.length - 1) / 2)] + values[Math.ceil((values.length - 1) / 2)]) / 2 : 0;
+            const days = lastDays(nDays), bals = balancesAt(days), last = bals[bals.length - 1];
+            const wealth = last.Banca + last.Contanti + last.Risparmi;
 
-            const catCanvas = document.getElementById('statsCategoryChart');
-            const catBreak = document.getElementById('category-breakdown');
-            const catEntries = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
-            const palette = ['#3B82F6', '#F43F5E', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899', '#14B8A6', '#6366F1', '#64748B'];
-            if (catCanvas) {
-                if (charts.statsCategory) charts.statsCategory.destroy();
-                charts.statsCategory = new Chart(catCanvas.getContext('2d'), {
-                    type: 'doughnut',
-                    data: {
-                        labels: catEntries.map(e => e[0]),
-                        datasets: [{ data: catEntries.map(e => e[1]), backgroundColor: palette }]
-                    },
-                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
-                });
-            }
-            if (catBreak) {
-                const totU = catEntries.reduce((s, e) => s + e[1], 0) || 1;
-                catBreak.innerHTML = catEntries.map(([name, val], i) => `
-                    <div class="flex items-center justify-between text-xs">
-                        <div class="flex items-center gap-2 min-w-0">
-                            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${palette[i % palette.length]}"></span>
-                            <span class="text-slate-700 truncate">${name}</span>
-                        </div>
-                        <span class="font-semibold text-slate-900 ml-2">${Math.round((val / totU) * 100)}%</span>
-                    </div>
-                `).join('') || '<p class="text-xs text-slate-400">Nessuna uscita registrata.</p>';
-            }
+            document.querySelectorAll('[data-range]').forEach(b => {
+                const on = Number(b.dataset.range) === statsMonths;
+                b.className = `px-3 py-1.5 rounded-lg text-xs font-semibold ${on ? 'bg-slate-900 text-white' : 'text-slate-600'}`;
+            });
+            document.getElementById('stats-kpi').innerHTML = [
+                ['Entrate', formatCurrency(inc)], ['Uscite', formatCurrency(exp)], ['Saldo netto', formatCurrency(inc - exp)],
+                ['Tasso di risparmio', inc ? `${((inc - exp) / inc * 100).toFixed(1)}%` : 'n.d.'],
+                ['Spesa media al giorno', formatCurrency(exp / nDays)], ['Spesa mediana', formatCurrency(median)],
+                ['Numero di uscite', out.length], ['Autonomia', exp ? `${(wealth / (exp / nDays * 30.44)).toFixed(1)} mesi` : 'n.d.']
+            ].map(([k, v]) => `<div class="bg-white p-3"><p class="text-[11px] text-slate-500">${k}</p><p class="text-base font-bold text-slate-900 tabular-nums">${v}</p></div>`).join('');
 
-            const savCanvas = document.getElementById('statsSavingsChart');
-            if (savCanvas) {
-                const sorted = [...transactions].sort((a, b) => new Date(a.Data) - new Date(b.Data));
-                let sav = Number(initialBalances.Risparmi) || 0;
-                const labels = [];
-                const data = [];
-                for (const tx of sorted) {
-                    const amt = Number(tx.Importo) || 0;
-                    if (tx.Tipo === 'Entrata' && tx.Conto === 'Risparmi') sav += amt;
-                    if (tx.Tipo === 'Uscita' && tx.Conto === 'Risparmi') sav -= amt;
-                    if (tx.Tipo === 'Trasferimento') {
-                        if (tx.Conto === 'Risparmi') sav -= amt;
-                        if (tx.ContoDest === 'Risparmi') sav += amt;
-                    }
-                    labels.push(new Date(tx.Data).toLocaleDateString('it-IT', { day: '2-digit', month: 'short' }));
-                    data.push(Number(sav.toFixed(2)));
-                }
-                if (charts.statsSavings) charts.statsSavings.destroy();
-                charts.statsSavings = new Chart(savCanvas.getContext('2d'), {
-                    type: 'line',
-                    data: {
-                        labels: labels.length ? labels : ['Oggi'],
-                        datasets: [{
-                            label: `${getSavingsLabel()} (€)`,
-                            data: data.length ? data : [sav],
-                            borderColor: '#8B5CF6',
-                            backgroundColor: 'rgba(139, 92, 246, 0.1)',
-                            fill: true,
-                            tension: 0.35
-                        }]
-                    },
-                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+            // Flussi mensili (inclusi i mesi senza movimenti)
+            const months = [...new Set(days.map(d => d.slice(0, 7)))];
+            const monthSum = (type, m) => total(tx.filter(t => t.Tipo === type && dayKey(t.Data).startsWith(m)));
+            const mi = months.map(m => monthSum('Entrata', m)), mu = months.map(m => monthSum('Uscita', m));
+            const mLabel = m => `${m.slice(5)}/${m.slice(2, 4)}`;
+            drawChart('statsBar', 'statsBarChart', {
+                data: { labels: months.map(mLabel), datasets: [
+                    line('Netto', mi.map((v, i) => v - mu[i]), '#0F172A', { pointRadius: 3 }),
+                    bar('Entrate', mi, '#10B981'), bar('Uscite', mu, '#F43F5E')
+                ] },
+                options: { scales: { y: eurAxis() } }
+            });
+
+            // Spesa cumulata: mese corrente, precedente e media dei 3 precedenti
+            const cumulative = offset => {
+                const m = dayKey(new Date(now.getFullYear(), now.getMonth() - offset, 1)).slice(0, 7);
+                let run = 0;
+                return Array.from({ length: 31 }, (_, i) => {
+                    const key = `${m}-${String(i + 1).padStart(2, '0')}`;
+                    run += total(past.filter(t => t.Tipo === 'Uscita' && dayKey(t.Data) === key));
+                    return offset === 0 && key > today ? null : run;
                 });
-            }
+            };
+            const prev = [1, 2, 3].filter(o => dayKey(new Date(now.getFullYear(), now.getMonth() - o + 1, 0)) >= first).map(cumulative);
+            const paceSets = [line('Mese corrente', cumulative(0), '#2563EB', { borderWidth: 3 })];
+            if (prev.length) paceSets.push(line('Mese precedente', prev[0], '#94A3B8'),
+                line(`Media ultimi ${prev.length} mesi`, prev[0].map((_, i) => sum(prev.map(p => p[i])) / prev.length), '#F59E0B', { borderDash: [5, 4] }));
+            drawChart('statsPace', 'statsPaceChart', { type: 'line', data: { labels: Array.from({ length: 31 }, (_, i) => i + 1), datasets: paceSets }, options: { scales: { y: eurAxis() } } });
+
+            // Pareto delle categorie
+            const cats = {};
+            out.forEach(t => (cats[t.Categoria || 'Altro'] ||= []).push(t));
+            const rows = Object.entries(cats).map(([name, l]) => ({ name, l, tot: total(l) })).sort((a, b) => b.tot - a.tot);
+            let acc = 0;
+            drawChart('statsCategory', 'statsCategoryChart', {
+                data: { labels: rows.map(r => r.name), datasets: [
+                    line('Cumulata %', rows.map(r => +((acc += r.tot) / exp * 100).toFixed(1)), '#F59E0B', { yAxisID: 'p', pointRadius: 3 }),
+                    bar('Uscite', rows.map(r => r.tot), '#2563EB')
+                ] },
+                options: { scales: { y: eurAxis(), p: { position: 'right', min: 0, max: 100, grid: { display: false }, ticks: { callback: v => v + '%' } } } }
+            });
+
+            // Matrice categoria x mese, intensità proporzionale alla spesa
+            const cell = (r, m) => total(r.l.filter(t => dayKey(t.Data).startsWith(m)));
+            const max = Math.max(1, ...rows.flatMap(r => months.map(m => cell(r, m))));
+            const td = 'px-2 py-1.5 text-right whitespace-nowrap';
+            document.getElementById('category-breakdown').innerHTML = rows.length ? `<table class="w-full text-xs tabular-nums">
+                <thead><tr class="text-slate-500 border-b border-slate-200"><th class="text-left py-1.5">Categoria</th>${months.map(m => `<th class="${td}">${mLabel(m)}</th>`).join('')}<th class="${td}">Totale</th><th class="${td}">Quota</th><th class="${td}">N.</th><th class="${td}">Media</th></tr></thead>
+                <tbody>${rows.map(r => `<tr class="border-b border-slate-100"><td class="py-1.5 pr-2 whitespace-nowrap">${r.name}</td>${months.map(m => { const v = cell(r, m); return `<td class="${td}" style="background:rgba(244,63,94,${(v / max * .45).toFixed(2)})">${v ? eur0(v) : '·'}</td>`; }).join('')}<td class="${td} font-bold">${eur0(r.tot)}</td><td class="${td}">${(r.tot / exp * 100).toFixed(1)}%</td><td class="${td}">${r.l.length}</td><td class="${td}">${eur0(r.tot / r.l.length)}</td></tr>`).join('')}</tbody></table>`
+                : '<p class="text-xs text-slate-400">Nessuna uscita nel periodo.</p>';
+
+            // Composizione del patrimonio
+            const area = (a, c) => line(displayAccountName(a), bals.map(b => b[a]), c, { fill: true, stepped: true });
+            drawChart('statsSavings', 'statsSavingsChart', {
+                type: 'line',
+                data: { labels: days.map(shortDay), datasets: [area('Banca', '#2563EB'), area('Contanti', '#10B981'), area('Risparmi', '#8B5CF6')] },
+                options: { scales: { x: { ticks: { maxTicksLimit: 10, maxRotation: 0 } }, y: eurAxis({ stacked: true }) } }
+            });
+
+            // Spesa media per giorno della settimana
+            const wd = [0, 0, 0, 0, 0, 0, 0], count = [0, 0, 0, 0, 0, 0, 0];
+            days.forEach(d => count[(new Date(`${d}T12:00`).getDay() + 6) % 7]++);
+            out.forEach(t => wd[(new Date(t.Data).getDay() + 6) % 7] += Number(t.Importo) || 0);
+            drawChart('statsWeek', 'statsWeekChart', {
+                type: 'bar',
+                data: { labels: ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'], datasets: [bar('Spesa media', wd.map((v, i) => count[i] ? v / count[i] : 0), '#6366F1')] },
+                options: { plugins: { legend: { display: false } }, scales: { y: eurAxis() } }
+            });
+
+            // Indicatori avanzati
+            const amount = t => Number(t.Importo) || 0;
+            const mean = values.length ? exp / values.length : 0;
+            const std = values.length > 1 ? Math.sqrt(sum(values.map(v => (v - mean) ** 2)) / (values.length - 1)) : 0;
+            const p90 = values.length ? values[Math.ceil(values.length * .9) - 1] : 0;
+            const shift = (key, n) => { const d = new Date(`${key}T12:00`); d.setDate(d.getDate() - n); return dayKey(d); };
+            const prevFrom = shift(from, nDays);
+            const prevExp = total(past.filter(t => t.Tipo === 'Uscita' && dayKey(t.Data) >= prevFrom && dayKey(t.Data) < from));
+            const fixed = sum(recurringRules.filter(r => r.attivo !== false && r.tipo === 'Uscita').map(r => amount({ Importo: r.importo }) * (r.frequenza === 'weekly' ? 52 / 12 : r.frequenza === 'yearly' ? 1 / 12 : 1)));
+            const monthStart = today.slice(0, 7) + '-01';
+            const spentMonth = total(past.filter(t => t.Tipo === 'Uscita' && dayKey(t.Data) >= monthStart));
+            const recentFrom = shift(today, 89) > first ? shift(today, 89) : first;
+            const recentDays = Math.round((new Date(`${today}T12:00`) - new Date(`${recentFrom}T12:00`)) / 864e5) + 1;
+            const daily = total(past.filter(t => t.Tipo === 'Uscita' && dayKey(t.Data) >= recentFrom)) / recentDays;
+            const left = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate() - now.getDate();
+            const spentDays = new Set(out.map(t => dayKey(t.Data))).size;
+            document.getElementById('stats-kpi').insertAdjacentHTML('beforeend', [
+                ['Uscite vs periodo precedente', prevExp && prevFrom >= first ? `${exp >= prevExp ? '+' : ''}${((exp / prevExp - 1) * 100).toFixed(1)}%` : 'n.d.'],
+                ['Proiezione spese fine mese', formatCurrency(spentMonth + daily * left)],
+                ['Spese fisse al mese (ricorrenti)', formatCurrency(fixed)],
+                ['Giorni senza spese', `${nDays - spentDays} su ${nDays}`],
+                ['Spesa media per uscita', formatCurrency(mean)], ['Deviazione standard (σ)', formatCurrency(std)],
+                ['90° percentile', formatCurrency(p90)], ['Patrimonio attuale', formatCurrency(wealth)]
+            ].map(([k, v]) => `<div class="bg-white p-3"><p class="text-[11px] text-slate-500">${k}</p><p class="text-base font-bold text-slate-900 tabular-nums">${v}</p></div>`).join(''));
+
+            drawChart('statsRate', 'statsRateChart', {
+                type: 'line',
+                data: { labels: months.map(mLabel), datasets: [line('Tasso di risparmio %', mi.map((v, i) => v ? +((v - mu[i]) / v * 100).toFixed(1) : null), '#10B981', { pointRadius: 4 })] },
+                options: { scales: { y: { ticks: { callback: v => v + '%' } } } }
+            });
+            const palette = ['#2563EB', '#F43F5E', '#10B981', '#F59E0B', '#8B5CF6', '#64748B'];
+            const top = rows.slice(0, 5).map(r => [r.name, r.l]);
+            if (rows.length > 5) top.push(['Resto', rows.slice(5).flatMap(r => r.l)]);
+            drawChart('statsStack', 'statsStackChart', {
+                type: 'bar',
+                data: { labels: months.map(mLabel), datasets: top.map(([name, l], i) => bar(name, months.map(m => total(l.filter(t => dayKey(t.Data).startsWith(m)))), palette[i])) },
+                options: { scales: { x: { stacked: true }, y: eurAxis({ stacked: true }) } }
+            });
+            const limits = [0, 10, 25, 50, 100, 250, 500, Infinity];
+            drawChart('statsHist', 'statsHistChart', {
+                type: 'bar',
+                data: { labels: ['≤10', '10–25', '25–50', '50–100', '100–250', '250–500', '>500'], datasets: [bar('Numero di uscite', limits.slice(1).map((hi, i) => values.filter(v => v > limits[i] && v <= hi).length), '#6366F1')] },
+                options: { plugins: { legend: { display: false } }, scales: { y: { ticks: { precision: 0 } } } }
+            });
+            const sources = {};
+            tx.filter(t => t.Tipo === 'Entrata').forEach(t => sources[t.Categoria || 'Altro'] = (sources[t.Categoria || 'Altro'] || 0) + amount(t));
+            drawChart('statsIncome', 'statsIncomeChart', {
+                type: 'doughnut',
+                data: { labels: Object.keys(sources), datasets: [{ data: Object.values(sources), backgroundColor: palette }] }
+            });
+            document.getElementById('stats-top').innerHTML = [...out].sort((a, b) => amount(b) - amount(a)).slice(0, 10).map((t, i) =>
+                `<tr class="border-b border-slate-100"><td class="py-1.5 text-slate-400">${i + 1}</td><td>${shortDay(dayKey(t.Data))}</td><td class="px-2">${t.Descrizione || t.Categoria || 'Altro'}</td><td class="text-right font-semibold">${formatCurrency(amount(t))}</td><td class="text-right text-slate-500">${(amount(t) / exp * 100).toFixed(1)}%</td></tr>`
+            ).join('') || '<tr><td class="text-slate-400">Nessuna uscita nel periodo.</td></tr>';
         }
 
         // ======================== RIEPILOGO & PDF ========================
