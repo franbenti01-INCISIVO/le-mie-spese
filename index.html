@@ -371,9 +371,8 @@
                     <div class="flex items-center justify-between mb-4">
                         <div>
                             <h3 class="font-bold text-slate-900 text-base">Andamento finanziario</h3>
-                            <p class="text-xs text-slate-500">Patrimonio negli ultimi 30 giorni: verde sale, rosso scende</p>
+                            <p class="text-xs text-slate-500">Patrimonio negli ultimi 30 giorni</p>
                         </div>
-                        <span class="text-xs font-medium text-blue-600 bg-blue-50 px-2.5 py-1 rounded-full">Live</span>
                     </div>
                     <div class="relative w-full h-56 sm:h-64">
                         <canvas id="homeTrendChart"></canvas>
@@ -477,22 +476,22 @@
             <!-- ==================== TAB 3: STATISTICHE ==================== -->
             <section id="tab-statistiche" class="tab-content space-y-5">
 <div class="flex flex-wrap items-end justify-between gap-3"><div><h2 class="text-2xl font-bold text-slate-900">Statistiche e analisi</h2><p class="text-sm text-slate-500">Trasferimenti esclusi da entrate e uscite</p></div><div class="flex gap-1 bg-white border border-slate-200 rounded-xl p-1"><button type="button" data-range="3" onclick="setStatsRange(3)">3 mesi</button><button type="button" data-range="6" onclick="setStatsRange(6)">6 mesi</button><button type="button" data-range="12" onclick="setStatsRange(12)">12 mesi</button><button type="button" data-range="0" onclick="setStatsRange(0)">Tutto</button></div></div>
-<div id="stats-kpi" class="grid grid-cols-2 lg:grid-cols-4 gap-px bg-slate-200 border border-slate-200 rounded-2xl overflow-hidden"></div>
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-<div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100 min-w-0"><h3 class="font-bold text-slate-900 text-base">Flussi mensili</h3><p class="text-xs text-slate-500 mb-3">Entrate, uscite e saldo netto</p><div class="relative w-full h-64"><canvas id="statsBarChart"></canvas></div></div>
-<div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100 min-w-0"><h3 class="font-bold text-slate-900 text-base">Ritmo di spesa</h3><p class="text-xs text-slate-500 mb-3">Uscite cumulate per giorno del mese</p><div class="relative w-full h-64"><canvas id="statsPaceChart"></canvas></div></div>
-<div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100 min-w-0"><h3 class="font-bold text-slate-900 text-base">Pareto delle categorie</h3><p class="text-xs text-slate-500 mb-3">Uscite ordinate e percentuale cumulata</p><div class="relative w-full h-64"><canvas id="statsCategoryChart"></canvas></div></div>
-<div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100 min-w-0"><h3 class="font-bold text-slate-900 text-base">Giorno della settimana</h3><p class="text-xs text-slate-500 mb-3">Spesa media per giorno, nel periodo</p><div class="relative w-full h-64"><canvas id="statsWeekChart"></canvas></div></div>
+<div id="stats-kpi" data-stat="kpi" class="grid grid-cols-2 lg:grid-cols-4 gap-px bg-slate-200 border border-slate-200 rounded-2xl overflow-hidden"></div>
+<div data-stat-grid class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+<div data-stat="flows" class="bg-white rounded-3xl p-5 card-shadow border border-slate-100 min-w-0"><h3 class="font-bold text-slate-900 text-base">Flussi mensili</h3><p class="text-xs text-slate-500 mb-3">Entrate, uscite e saldo netto</p><div class="relative w-full h-64"><canvas id="statsBarChart"></canvas></div></div>
+<div data-stat="pace" class="bg-white rounded-3xl p-5 card-shadow border border-slate-100 min-w-0"><h3 class="font-bold text-slate-900 text-base">Ritmo di spesa</h3><p class="text-xs text-slate-500 mb-3">Uscite cumulate per giorno del mese</p><div class="relative w-full h-64"><canvas id="statsPaceChart"></canvas></div></div>
+<div data-stat="pareto" class="bg-white rounded-3xl p-5 card-shadow border border-slate-100 min-w-0"><h3 class="font-bold text-slate-900 text-base">Pareto delle categorie</h3><p class="text-xs text-slate-500 mb-3">Uscite ordinate e percentuale cumulata</p><div class="relative w-full h-64"><canvas id="statsCategoryChart"></canvas></div></div>
+<div data-stat="week" class="bg-white rounded-3xl p-5 card-shadow border border-slate-100 min-w-0"><h3 class="font-bold text-slate-900 text-base">Giorno della settimana</h3><p class="text-xs text-slate-500 mb-3">Spesa media per giorno, nel periodo</p><div class="relative w-full h-64"><canvas id="statsWeekChart"></canvas></div></div>
 </div>
-<div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100 min-w-0"><h3 class="font-bold text-slate-900 text-base">Composizione del patrimonio</h3><p class="text-xs text-slate-500 mb-3">Saldo giornaliero per conto</p><div class="relative w-full h-64"><canvas id="statsSavingsChart"></canvas></div></div>
-<div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100"><h3 class="font-bold text-slate-900 text-base mb-3">Categorie per mese</h3><div id="category-breakdown" class="overflow-x-auto"></div></div>
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-<div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100 min-w-0"><h3 class="font-bold text-slate-900 text-base">Tasso di risparmio</h3><p class="text-xs text-slate-500 mb-3">Quota delle entrate non spesa, per mese</p><div class="relative w-full h-64"><canvas id="statsRateChart"></canvas></div></div>
-<div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100 min-w-0"><h3 class="font-bold text-slate-900 text-base">Categorie nel tempo</h3><p class="text-xs text-slate-500 mb-3">Prime 5 categorie e resto, per mese</p><div class="relative w-full h-64"><canvas id="statsStackChart"></canvas></div></div>
-<div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100 min-w-0"><h3 class="font-bold text-slate-900 text-base">Distribuzione degli importi</h3><p class="text-xs text-slate-500 mb-3">Numero di uscite per fascia in euro</p><div class="relative w-full h-64"><canvas id="statsHistChart"></canvas></div></div>
-<div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100 min-w-0"><h3 class="font-bold text-slate-900 text-base">Fonti di entrata</h3><p class="text-xs text-slate-500 mb-3">Entrate per categoria</p><div class="relative w-full h-64"><canvas id="statsIncomeChart"></canvas></div></div>
+<div data-stat="wealth" class="bg-white rounded-3xl p-5 card-shadow border border-slate-100 min-w-0"><h3 class="font-bold text-slate-900 text-base">Composizione del patrimonio</h3><p class="text-xs text-slate-500 mb-3">Saldo giornaliero per conto</p><div class="relative w-full h-64"><canvas id="statsSavingsChart"></canvas></div></div>
+<div data-stat="catmonth" class="bg-white rounded-3xl p-5 card-shadow border border-slate-100"><h3 class="font-bold text-slate-900 text-base mb-3">Categorie per mese</h3><div id="category-breakdown" class="overflow-x-auto"></div></div>
+<div data-stat-grid class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+<div data-stat="rate" class="bg-white rounded-3xl p-5 card-shadow border border-slate-100 min-w-0"><h3 class="font-bold text-slate-900 text-base">Tasso di risparmio</h3><p class="text-xs text-slate-500 mb-3">Quota delle entrate non spesa, per mese</p><div class="relative w-full h-64"><canvas id="statsRateChart"></canvas></div></div>
+<div data-stat="stack" class="bg-white rounded-3xl p-5 card-shadow border border-slate-100 min-w-0"><h3 class="font-bold text-slate-900 text-base">Categorie nel tempo</h3><p class="text-xs text-slate-500 mb-3">Prime 5 categorie e resto, per mese</p><div class="relative w-full h-64"><canvas id="statsStackChart"></canvas></div></div>
+<div data-stat="hist" class="bg-white rounded-3xl p-5 card-shadow border border-slate-100 min-w-0"><h3 class="font-bold text-slate-900 text-base">Distribuzione degli importi</h3><p class="text-xs text-slate-500 mb-3">Numero di uscite per fascia in euro</p><div class="relative w-full h-64"><canvas id="statsHistChart"></canvas></div></div>
+<div data-stat="income" class="bg-white rounded-3xl p-5 card-shadow border border-slate-100 min-w-0"><h3 class="font-bold text-slate-900 text-base">Fonti di entrata</h3><p class="text-xs text-slate-500 mb-3">Entrate per categoria</p><div class="relative w-full h-64"><canvas id="statsIncomeChart"></canvas></div></div>
 </div>
-<div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100"><h3 class="font-bold text-slate-900 text-base mb-3">Le 10 uscite più grandi</h3><div class="overflow-x-auto"><table class="w-full text-xs tabular-nums"><tbody id="stats-top"></tbody></table></div></div>
+<div data-stat="top" class="bg-white rounded-3xl p-5 card-shadow border border-slate-100"><h3 class="font-bold text-slate-900 text-base mb-3">Le 10 uscite più grandi</h3><div class="overflow-x-auto"><table class="w-full text-xs tabular-nums"><tbody id="stats-top"></tbody></table></div></div>
 </section>
 
             <!-- ==================== TAB 4: RIEPILOGO MENSILE & PDF ==================== -->
@@ -578,6 +577,18 @@
                         </div>
                     </div>
 
+                    <!-- Voce Sottomenu Personalizza statistiche -->
+                    <button type="button" onclick="openSettingsSubmenu('stats')" class="w-full text-left bg-white hover:bg-slate-50 rounded-3xl p-5 sm:p-6 card-shadow border border-slate-100 flex items-center justify-between gap-4 transition-colors">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0"><i data-lucide="sliders-horizontal" class="w-5 h-5"></i></div>
+                            <div class="min-w-0">
+                                <h3 class="font-bold text-slate-900">Personalizza statistiche</h3>
+                                <p class="text-xs text-slate-500">Scegli grafici e riquadri da visualizzare</p>
+                            </div>
+                        </div>
+                        <i data-lucide="chevron-right" class="w-5 h-5 text-slate-400 shrink-0"></i>
+                    </button>
+
                     <!-- Modalità di avvio (Standard / Veloce) -->
                     <div class="bg-white rounded-3xl p-5 sm:p-6 card-shadow border border-slate-100">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -594,6 +605,27 @@
                                 <button type="button" id="opt-mode-standard" onclick="setLaunchMode('standard')" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition-all">Standard</button>
                                 <button type="button" id="opt-mode-fast" onclick="setLaunchMode('fast')" class="px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-600 transition-all">Veloce</button>
                             </div>
+                        </div>
+                        <div class="mt-5 pt-5 border-t border-slate-100 space-y-3">
+                            <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                                <i data-lucide="key-round" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-slate-900">Accesso all'apertura</h3>
+                                <p class="text-xs text-slate-500">Scegli se ricordare l'accesso o richiedere il PIN ad ogni apertura</p>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <button type="button" id="opt-pin-mode-direct" onclick="setRequirePinOnOpen(false)" class="p-3 rounded-2xl border text-left transition-all">
+                                <p class="text-xs font-bold text-slate-900">Entra subito senza PIN</p>
+                                <p class="text-[11px] text-slate-500 mt-0.5">Ricorda l'utente e apre direttamente l'app</p>
+                            </button>
+                            <button type="button" id="opt-pin-mode-ask" onclick="setRequirePinOnOpen(true)" class="p-3 rounded-2xl border text-left transition-all">
+                                <p class="text-xs font-bold text-slate-900">Richiedi il PIN ad ogni apertura</p>
+                                <p class="text-[11px] text-slate-500 mt-0.5">Chiede il PIN se è impostato sul profilo</p>
+                            </button>
+                        </div>
                         </div>
                     </div>
 
@@ -631,6 +663,18 @@
                     </div>
                 </div>
 
+                <!-- Sottomenu Personalizza statistiche -->
+                <div id="settings-view-stats" class="hidden space-y-5">
+                    <div class="flex items-center gap-3">
+                        <button type="button" onclick="closeSettingsSubmenu()" aria-label="Indietro" class="p-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl transition-colors"><i data-lucide="arrow-left" class="w-5 h-5"></i></button>
+                        <div>
+                            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Personalizza statistiche</h2>
+                            <p class="text-xs sm:text-sm text-slate-500">I dati restano salvati anche se nascondi un elemento</p>
+                        </div>
+                    </div>
+                    <div id="stats-toggle-list" class="bg-white rounded-3xl px-5 sm:px-6 card-shadow border border-slate-100 divide-y divide-slate-100"></div>
+                </div>
+
                 <!-- Sottomenu Account e Backup -->
                 <div id="settings-view-account" class="hidden space-y-5">
                     <div class="flex items-center gap-3">
@@ -639,7 +683,7 @@
                         </button>
                         <div>
                             <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Account e Backup</h2>
-                            <p class="text-xs sm:text-sm text-slate-500">Gestisci profilo, accesso con PIN e salvataggi</p>
+                            <p class="text-xs sm:text-sm text-slate-500">Gestisci profilo, PIN e salvataggi</p>
                         </div>
                     </div>
 
@@ -658,29 +702,6 @@
                             <button type="button" onclick="openProfileSwitcher()" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-colors shrink-0">
                                 <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
                                 <span>Cambia profilo</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Accesso all'apertura (A/B) -->
-                    <div class="bg-white rounded-3xl p-5 sm:p-6 card-shadow border border-slate-100 space-y-3">
-                        <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-                                <i data-lucide="key-round" class="w-5 h-5"></i>
-                            </div>
-                            <div>
-                                <h3 class="font-bold text-slate-900">Accesso all'apertura</h3>
-                                <p class="text-xs text-slate-500">Scegli se ricordare l'accesso o richiedere il PIN ad ogni apertura</p>
-                            </div>
-                        </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                            <button type="button" id="opt-pin-mode-direct" onclick="setRequirePinOnOpen(false)" class="p-3 rounded-2xl border text-left transition-all">
-                                <p class="text-xs font-bold text-slate-900">A) Entra subito senza PIN</p>
-                                <p class="text-[11px] text-slate-500 mt-0.5">Ricorda l'utente e apre direttamente l'app</p>
-                            </button>
-                            <button type="button" id="opt-pin-mode-ask" onclick="setRequirePinOnOpen(true)" class="p-3 rounded-2xl border text-left transition-all">
-                                <p class="text-xs font-bold text-slate-900">B) Richiedi il PIN ad ogni apertura</p>
-                                <p class="text-[11px] text-slate-500 mt-0.5">Chiede il PIN se è impostato sul profilo</p>
                             </button>
                         </div>
                     </div>
@@ -1018,6 +1039,7 @@
         let profiles = [{ id: 'default', nome: 'Principale', pin_hash: '' }];
         let activeProfileId = 'default';
         let pendingLoginProfile = null;
+        let pendingStartupLaunch = false;
 
         let transactions = [];
         let initialBalances = { Banca: 0, Contanti: 0, Risparmi: 0 };
@@ -1074,17 +1096,64 @@
             if (renameInput) renameInput.value = p.nome;
         }
 
+        const STATS_WIDGETS = [
+            ['kpi', 'Indicatori principali'], ['flows', 'Flussi mensili'], ['pace', 'Ritmo di spesa'],
+            ['pareto', 'Pareto delle categorie'], ['week', 'Giorno della settimana'], ['wealth', 'Composizione del patrimonio'],
+            ['catmonth', 'Categorie per mese'], ['rate', 'Tasso di risparmio'], ['stack', 'Categorie nel tempo'],
+            ['hist', 'Distribuzione degli importi'], ['income', 'Fonti di entrata'], ['top', 'Le 10 uscite più grandi']
+        ];
+        const isStatVisible = key => !(appPrefs.hiddenStats || []).includes(key);
+
+        function renderStatsToggles() {
+            const list = document.getElementById('stats-toggle-list');
+            if (!list) return;
+            list.innerHTML = STATS_WIDGETS.map(([key, label]) => `
+                <label class="flex items-center justify-between gap-4 py-4 cursor-pointer">
+                    <span class="text-sm font-semibold text-slate-900">${label}</span>
+                    <span class="relative inline-flex shrink-0">
+                        <input type="checkbox" role="switch" class="sr-only peer" ${isStatVisible(key) ? 'checked' : ''} onchange="setStatVisible('${key}', this.checked)">
+                        <span class="w-11 h-6 rounded-full bg-slate-200 peer-checked:bg-blue-600 peer-focus-visible:ring-2 peer-focus-visible:ring-blue-300 transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-5 after:h-5 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-5"></span>
+                    </span>
+                </label>`).join('');
+        }
+
+        function setStatVisible(key, visible) {
+            const hidden = new Set(appPrefs.hiddenStats || []);
+            if (visible) hidden.delete(key); else hidden.add(key);
+            appPrefs.hiddenStats = [...hidden];
+            persistData();
+            applyStatsVisibility();
+        }
+
+        function applyStatsVisibility() {
+            document.querySelectorAll('#tab-statistiche [data-stat]').forEach(el => el.classList.toggle('hidden', !isStatVisible(el.dataset.stat)));
+            // Nessuno spazio vuoto: griglie vuote nascoste, l'eventuale riquadro spaiato occupa tutta la riga
+            document.querySelectorAll('#tab-statistiche [data-stat-grid]').forEach(grid => {
+                const cards = [...grid.children];
+                const shown = cards.filter(c => !c.classList.contains('hidden'));
+                grid.classList.toggle('hidden', !shown.length);
+                cards.forEach(c => c.classList.remove('lg:col-span-2'));
+                if (shown.length % 2) shown[shown.length - 1].classList.add('lg:col-span-2');
+            });
+        }
+
         function openSettingsSubmenu(sub) {
             document.getElementById('settings-view-main')?.classList.add('hidden');
             if (sub === 'account') {
                 document.getElementById('settings-view-account')?.classList.remove('hidden');
                 applyPinModeUI();
             }
+            if (sub === 'stats') {
+                renderStatsToggles();
+                document.getElementById('settings-view-stats')?.classList.remove('hidden');
+            }
+            window.scrollTo(0, 0);
             safeIcons();
         }
 
         function closeSettingsSubmenu() {
             document.getElementById('settings-view-account')?.classList.add('hidden');
+            document.getElementById('settings-view-stats')?.classList.add('hidden');
             document.getElementById('settings-view-main')?.classList.remove('hidden');
             safeIcons();
         }
@@ -1335,6 +1404,10 @@
             applyProfileUI();
             closeProfileSwitcher();
             refreshAll();
+            if (pendingStartupLaunch) {
+                pendingStartupLaunch = false;
+                if (appPrefs.launchMode === 'fast') openNewModal();
+            }
 
             if (supabaseClient) {
                 await syncFromSupabase(true);
@@ -1492,6 +1565,9 @@
                     }
                     if (typeof parsedPrefs.requirePinOnOpen === 'boolean') {
                         appPrefs.requirePinOnOpen = parsedPrefs.requirePinOnOpen;
+                    }
+                    if (Array.isArray(parsedPrefs.hiddenStats)) {
+                        appPrefs.hiddenStats = parsedPrefs.hiddenStats;
                     }
                 }
             } catch (e) {
@@ -2193,7 +2269,7 @@
             drawChart('homeTrend', 'homeTrendChart', {
                 type: 'line',
                 data: { labels: days.map(shortDay), datasets: [line('Patrimonio', totals, '#94A3B8', {
-                    borderWidth: 3, pointRadius: 3.5, pointHoverRadius: 6, pointBackgroundColor: dot, pointBorderColor: dot,
+                    borderWidth: 2.5, pointRadius: 2.5, pointHoverRadius: 5, pointBackgroundColor: dot, pointBorderColor: dot,
                     segment: { borderColor: c => color(c.p0.parsed.y, c.p1.parsed.y) }
                 })] },
                 options: {
@@ -2201,7 +2277,7 @@
                         label: c => `Patrimonio: ${formatCurrency(c.parsed.y)}`,
                         afterLabel: c => [`Entrate: ${formatCurrency(flow('Entrata', days[c.dataIndex]))}`, `Uscite: ${formatCurrency(flow('Uscita', days[c.dataIndex]))}`]
                     } } },
-                    scales: { x: { grid: { display: false }, ticks: { maxRotation: 0, maxTicksLimit: 8 } }, y: eurAxis({ grace: '10%' }) }
+                    scales: { x: { grid: { display: false }, ticks: { maxRotation: 0, maxTicksLimit: 8 } }, y: eurAxis({ grace: '10%', grid: { color: '#F1F5F9' }, border: { display: false } }) }
                 }
             });
         }
@@ -2210,6 +2286,7 @@
         function setStatsRange(n) { statsMonths = n; renderStats(); }
 
         function renderStats() {
+            applyStatsVisibility();
             const now = new Date(), today = dayKey(now);
             const past = transactions.filter(t => dayKey(t.Data) <= today);
             const first = past.map(t => dayKey(t.Data)).sort()[0] || today;
@@ -2506,6 +2583,7 @@
                     if (Array.isArray(parsed.recurringRules)) recurringRules = parsed.recurringRules;
                     if (parsed.appPrefs?.savingsLabel) appPrefs.savingsLabel = parsed.appPrefs.savingsLabel;
                     if (parsed.appPrefs?.launchMode) appPrefs.launchMode = parsed.appPrefs.launchMode;
+                    if (Array.isArray(parsed.appPrefs?.hiddenStats)) appPrefs.hiddenStats = parsed.appPrefs.hiddenStats;
                     persistData();
                     applySavingsLabelUI();
                     applyLaunchModeUI();
@@ -2662,6 +2740,7 @@
 
             const currentProfile = getActiveProfile();
             if (appPrefs.requirePinOnOpen && currentProfile.pin_hash) {
+                pendingStartupLaunch = true;
                 openProfileSwitcher();
             } else if (appPrefs.launchMode === 'fast') {
                 setTimeout(() => openNewModal(), 120);
