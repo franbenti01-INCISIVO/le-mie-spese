@@ -4,26 +4,19 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Finanze Personali</title>
-    <!-- Icone per iPhone / PWA -->
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
     <link rel="icon" type="image/jpeg" href="apple-touch-icon.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Finanze">
-    <!-- Font Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Chart.js per i grafici -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <!-- Supabase JS Client per database cloud gratuito -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <!-- jsPDF + AutoTable per generare PDF mensili e annuali -->
     <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
-    <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <script>
         tailwind.config = {
@@ -31,14 +24,6 @@
                 extend: {
                     fontFamily: {
                         sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
-                    },
-                    colors: {
-                        appbg: '#F5F7FA',
-                        banca: '#3B82F6',
-                        contanti: '#F59E0B',
-                        risparmi: '#8B5CF6',
-                        entrata: '#10B981',
-                        uscita: '#F43F5E',
                     }
                 }
             }
@@ -56,124 +41,105 @@
         .mobile-header-safe {
             padding-top: calc(env(safe-area-inset-top, 0px) + 10px);
             background-color: #ffffff;
-            backdrop-filter: none;
-            -webkit-backdrop-filter: none;
             box-shadow: 0 1px 0 rgba(226, 232, 240, 0.8);
         }
-        .tab-content > * {
-            scroll-margin-top: var(--mobile-header-clearance, calc(env(safe-area-inset-top, 0px) + 72px));
-        }
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-        .mobile-dock-wrap {
-            bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
-        }
-        .pb-mobile-dock {
-            padding-bottom: var(--mobile-dock-clearance, calc(env(safe-area-inset-bottom, 0px) + 170px));
-        }
-        .card-shadow {
-            box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.03);
-        }
-        .tab-content {
-            display: none;
-            animation: fadeIn 0.25s ease-out;
-        }
-        .tab-content.active {
-            display: block;
-        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .mobile-dock-wrap { bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); }
+        .pb-mobile-dock { padding-bottom: var(--mobile-dock-clearance, calc(env(safe-area-inset-bottom, 0px) + 170px)); }
+        .card-shadow { box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.03); }
+        .tab-content { display: none; animation: fadeIn 0.25s ease-out; }
+        .tab-content.active { display: block; }
         @media (max-width: 767px) {
-            .tab-content.active {
-                padding-bottom: var(--mobile-dock-clearance, calc(env(safe-area-inset-bottom, 0px) + 170px));
-            }
+            .tab-content.active { padding-bottom: var(--mobile-dock-clearance, calc(env(safe-area-inset-bottom, 0px) + 170px)); }
         }
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(6px); }
             to { opacity: 1; transform: translateY(0); }
         }
-        .nav-btn.active {
-            color: #0F172A;
-            background-color: #F1F5F9;
-            font-weight: 600;
-        }
-        .nav-btn-mobile.active {
-            color: #2563EB;
-        }
-        .nav-btn-mobile.active .icon-wrap {
-            background-color: #EFF6FF;
-        }
-        /* Allinea la larghezza e l'altezza di input date / datetime-local su iOS Safari */
-        input[type="date"],
-        input[type="datetime-local"] {
-            -webkit-appearance: none;
-            appearance: none;
-            display: block;
-            width: 100%;
-            min-width: 0;
-            max-width: 100%;
-            box-sizing: border-box;
-            min-height: 42px;
-        }
-        input[type="date"]::-webkit-date-and-time-value,
-        input[type="datetime-local"]::-webkit-date-and-time-value {
-            text-align: left;
-            margin: 0;
+        .nav-btn.active { color: #0F172A; background-color: #F1F5F9; font-weight: 600; }
+        .nav-btn-mobile.active { color: #2563EB; }
+        .nav-btn-mobile.active .icon-wrap { background-color: #EFF6FF; }
+        input[type="date"], input[type="datetime-local"] {
+            -webkit-appearance: none; appearance: none; display: block; width: 100%;
+            min-width: 0; max-width: 100%; box-sizing: border-box; min-height: 42px;
         }
     </style>
 </head>
 <body class="antialiased min-h-screen flex flex-col md:flex-row">
 
+    <!-- Schermata Autenticazione -->
+    <div id="auth-gate" class="fixed inset-0 z-50 bg-[#f5f5f7] flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-3xl p-6 sm:p-8 card-shadow border border-slate-100 space-y-5">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md">
+                    <i data-lucide="wallet" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-slate-900 text-lg leading-tight">Finanze Personali</h1>
+                    <p class="text-xs text-slate-500">Accesso multiutente sicuro</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 p-1 bg-slate-100 rounded-xl gap-1">
+                <button type="button" id="auth-tab-login" onclick="setAuthMode('login')" class="py-2 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm">Accedi</button>
+                <button type="button" id="auth-tab-signup" onclick="setAuthMode('signup')" class="py-2 rounded-lg text-xs font-semibold text-slate-600">Registrati</button>
+            </div>
+
+            <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Email</label>
+                    <input id="auth-email" type="email" required autocomplete="email" placeholder="nome@esempio.it" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-blue-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
+                    <input id="auth-password" type="password" required minlength="6" autocomplete="current-password" placeholder="Almeno 6 caratteri" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-blue-500">
+                </div>
+                <p id="auth-error" class="text-xs text-rose-600 font-medium hidden"></p>
+                <button type="submit" id="auth-submit-btn" class="w-full py-3 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-sm font-semibold transition-colors">Accedi</button>
+            </form>
+        </div>
+    </div>
+
     <!-- Sidebar Desktop -->
-    <aside class="hidden md:flex md:flex-col md:w-64 md:fixed md:inset-y-0 md:left-0 bg-white border-r border-slate-200/80 z-30 shrink-0">
+    <aside id="app-sidebar" class="hidden md:flex md:flex-col md:w-64 md:fixed md:inset-y-0 md:left-0 bg-white border-r border-slate-200/80 z-30 shrink-0">
         <div class="p-6 flex items-center gap-3 border-b border-slate-100">
             <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-blue-500/20">
                 <i data-lucide="wallet" class="w-5 h-5"></i>
             </div>
-            <div>
+            <div class="min-w-0">
                 <h1 class="font-bold text-slate-900 leading-tight">Finanze</h1>
-                <p class="text-xs text-slate-500">Gestionale personale</p>
+                <p id="sidebar-user-email" class="text-xs text-slate-500 truncate">Account attivo</p>
             </div>
         </div>
 
         <nav class="flex-1 p-4 space-y-1.5">
             <button type="button" onclick="switchTab('home')" data-tab="home" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors active">
-                <i data-lucide="home" class="w-5 h-5"></i>
-                <span>Home</span>
+                <i data-lucide="home" class="w-5 h-5"></i><span>Home</span>
             </button>
             <button type="button" onclick="switchTab('movimenti')" data-tab="movimenti" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">
-                <i data-lucide="list" class="w-5 h-5"></i>
-                <span>Movimenti</span>
+                <i data-lucide="list" class="w-5 h-5"></i><span>Movimenti</span>
             </button>
             <button type="button" onclick="switchTab('ricorrenti')" data-tab="ricorrenti" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">
-                <i data-lucide="repeat" class="w-5 h-5"></i>
-                <span>Ricorrenti</span>
+                <i data-lucide="repeat" class="w-5 h-5"></i><span>Ricorrenti</span>
             </button>
             <button type="button" onclick="switchTab('statistiche')" data-tab="statistiche" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">
-                <i data-lucide="pie-chart" class="w-5 h-5"></i>
-                <span>Statistiche</span>
+                <i data-lucide="pie-chart" class="w-5 h-5"></i><span>Statistiche</span>
             </button>
             <button type="button" onclick="switchTab('riepilogo')" data-tab="riepilogo" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">
-                <i data-lucide="calendar" class="w-5 h-5"></i>
-                <span>Riepilogo mensile</span>
+                <i data-lucide="calendar" class="w-5 h-5"></i><span>Riepilogo mensile</span>
             </button>
             <button type="button" onclick="switchTab('impostazioni')" data-tab="impostazioni" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">
-                <i data-lucide="settings" class="w-5 h-5"></i>
-                <span>Opzioni</span>
+                <i data-lucide="settings" class="w-5 h-5"></i><span>Opzioni</span>
             </button>
         </nav>
 
         <div class="p-4 border-t border-slate-100 space-y-2">
             <button type="button" onclick="openNewModal()" class="w-full py-3 px-4 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all shadow-sm">
-                <i data-lucide="plus" class="w-4 h-4"></i>
-                <span>Nuovo movimento</span>
+                <i data-lucide="plus" class="w-4 h-4"></i><span>Nuovo movimento</span>
             </button>
             <button type="button" onclick="openRecurringModal()" class="w-full py-2.5 px-4 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition-all">
-                <i data-lucide="repeat" class="w-4 h-4"></i>
-                <span>Nuovo ricorrente</span>
+                <i data-lucide="repeat" class="w-4 h-4"></i><span>Nuovo ricorrente</span>
             </button>
             <div class="pt-1 flex items-center justify-between text-[11px] text-slate-400 px-1">
                 <span>Stato dati</span>
@@ -183,34 +149,28 @@
     </aside>
 
     <!-- Main Container -->
-    <div class="flex-1 w-full md:pl-64 flex flex-col min-h-screen min-w-0">
-        <!-- Mobile Top Header -->
+    <div id="app-shell" class="flex-1 w-full md:pl-64 flex flex-col min-h-screen min-w-0 hidden">
         <header id="mobile-header" class="sticky top-0 z-20 bg-white border-b border-slate-200/80 px-4 pb-3 mobile-header-safe flex items-center justify-between md:hidden">
-            <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-sm">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-sm shrink-0">
                     <i data-lucide="wallet" class="w-4 h-4"></i>
                 </div>
-                <span id="mobile-header-title" class="font-bold text-slate-900 text-base">Home</span>
+                <span id="mobile-header-title" class="font-bold text-slate-900 text-base truncate">Home</span>
             </div>
-            <div class="flex items-center gap-1.5">
-                <button type="button" onclick="syncFromSupabase(false)" title="Aggiorna da Supabase" class="p-2 bg-slate-100 text-slate-700 rounded-full active:scale-95 transition-transform">
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="syncFromSupabase(false)" title="Aggiorna" class="p-2 bg-slate-100 text-slate-700 rounded-full active:scale-95 transition-transform">
                     <i data-lucide="refresh-cw" class="w-4 h-4"></i>
                 </button>
                 <button type="button" onclick="switchTab('impostazioni')" title="Opzioni" class="px-3.5 py-2 bg-slate-100 text-slate-700 rounded-full text-xs font-semibold flex items-center gap-1.5 active:scale-95 transition-transform">
-                    <i data-lucide="settings" class="w-4 h-4"></i>
-                    <span>Opzioni</span>
+                    <i data-lucide="settings" class="w-4 h-4"></i><span>Opzioni</span>
                 </button>
                 <button type="button" onclick="openNewModal()" class="px-4 py-2 bg-slate-900 text-white rounded-full text-xs font-semibold flex items-center gap-1.5 shadow-sm active:scale-95 transition-transform">
-                    <i data-lucide="plus" class="w-4 h-4"></i>
-                    <span>Nuovo</span>
+                    <i data-lucide="plus" class="w-4 h-4"></i><span>Nuovo</span>
                 </button>
             </div>
         </header>
 
-        <!-- Content Area -->
         <main class="flex-1 w-full max-w-5xl mx-auto p-4 sm:p-6 pb-mobile-dock md:pb-10 min-w-0">
-
-            <!-- Toast Notification -->
             <div id="toast" class="fixed right-4 z-50 hidden pointer-events-none transform transition-all duration-300 translate-y-[-10px] opacity-0" style="top: calc(env(safe-area-inset-top, 0px) + 64px);">
                 <div class="pointer-events-auto bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-sm font-medium max-w-sm">
                     <i id="toast-icon" data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
@@ -218,7 +178,7 @@
                 </div>
             </div>
 
-            <!-- ==================== TAB 1: HOME ==================== -->
+            <!-- HOME -->
             <section id="tab-home" class="tab-content active space-y-5">
                 <div class="hidden md:flex items-center justify-between">
                     <div>
@@ -227,24 +187,19 @@
                     </div>
                     <div class="flex items-center gap-2.5">
                         <button type="button" onclick="openRecurringModal()" class="inline-flex items-center gap-1.5 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/70 rounded-xl px-3 py-2 text-xs font-semibold text-indigo-700 shadow-sm transition-colors">
-                            <i data-lucide="repeat" class="w-3.5 h-3.5"></i>
-                            <span>Ricorrente</span>
+                            <i data-lucide="repeat" class="w-3.5 h-3.5"></i><span>Ricorrente</span>
                         </button>
                         <button type="button" onclick="syncFromSupabase(false)" class="inline-flex items-center gap-1.5 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm transition-colors">
-                            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-                            <span>Sincronizza</span>
+                            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i><span>Sincronizza</span>
                         </button>
                         <div class="flex items-center gap-2 bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-600 shadow-sm">
                             <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                            <span id="data-source-badge">Dati locali</span>
+                            <span id="data-source-badge">Supabase Cloud</span>
                         </div>
                     </div>
                 </div>
 
-                <!-- Hero Card Saldo Totale -->
                 <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 text-white p-6 sm:p-8 shadow-xl shadow-slate-900/10">
-                    <div class="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-blue-500/20 blur-2xl"></div>
-                    <div class="absolute -left-12 -bottom-12 w-40 h-40 rounded-full bg-emerald-500/15 blur-2xl"></div>
                     <div class="relative z-10 flex flex-col sm:flex-row sm:items-end justify-between gap-5">
                         <div>
                             <p class="text-slate-300 text-xs sm:text-sm font-medium uppercase tracking-wider mb-1">Patrimonio totale</p>
@@ -259,15 +214,13 @@
                             <div class="flex gap-2.5 sm:gap-3">
                                 <div class="bg-white/10 backdrop-blur-md border border-white/10 rounded-2xl px-3.5 py-2.5 flex-1 sm:flex-initial">
                                     <div class="flex items-center gap-1.5 text-emerald-300 text-xs font-medium mb-0.5">
-                                        <i data-lucide="arrow-down-left" class="w-3.5 h-3.5"></i>
-                                        <span>Entrate</span>
+                                        <i data-lucide="arrow-down-left" class="w-3.5 h-3.5"></i><span>Entrate</span>
                                     </div>
                                     <p id="home-month-entrate" class="text-sm sm:text-base font-bold text-white">€ 0,00</p>
                                 </div>
                                 <div class="bg-white/10 backdrop-blur-md border border-white/10 rounded-2xl px-3.5 py-2.5 flex-1 sm:flex-initial">
                                     <div class="flex items-center gap-1.5 text-rose-300 text-xs font-medium mb-0.5">
-                                        <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
-                                        <span>Uscite</span>
+                                        <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i><span>Uscite</span>
                                     </div>
                                     <p id="home-month-uscite" class="text-sm sm:text-base font-bold text-white">€ 0,00</p>
                                 </div>
@@ -276,38 +229,30 @@
                     </div>
                 </div>
 
-                <!-- Card Saldi Conti -->
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
                     <div class="bg-white rounded-3xl p-4 sm:p-5 card-shadow border border-slate-100 flex items-center justify-between sm:block">
                         <div class="flex items-center gap-3 sm:mb-3">
-                            <div class="w-10 h-10 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-                                <i data-lucide="landmark" class="w-5 h-5"></i>
-                            </div>
+                            <div class="w-10 h-10 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0"><i data-lucide="landmark" class="w-5 h-5"></i></div>
                             <span class="text-sm font-semibold text-slate-600">Banca</span>
                         </div>
                         <p id="home-saldo-banca" class="text-lg sm:text-2xl font-bold text-slate-900">€ 0,00</p>
                     </div>
                     <div class="bg-white rounded-3xl p-4 sm:p-5 card-shadow border border-slate-100 flex items-center justify-between sm:block">
                         <div class="flex items-center gap-3 sm:mb-3">
-                            <div class="w-10 h-10 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-                                <i data-lucide="banknote" class="w-5 h-5"></i>
-                            </div>
+                            <div class="w-10 h-10 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0"><i data-lucide="banknote" class="w-5 h-5"></i></div>
                             <span class="text-sm font-semibold text-slate-600">Contanti</span>
                         </div>
                         <p id="home-saldo-contanti" class="text-lg sm:text-2xl font-bold text-slate-900">€ 0,00</p>
                     </div>
                     <div class="bg-white rounded-3xl p-4 sm:p-5 card-shadow border border-slate-100 flex items-center justify-between sm:block">
                         <div class="flex items-center gap-3 sm:mb-3">
-                            <div class="w-10 h-10 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
-                                <i id="home-risparmi-icon" data-lucide="piggy-bank" class="w-5 h-5"></i>
-                            </div>
+                            <div class="w-10 h-10 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0"><i id="home-risparmi-icon" data-lucide="piggy-bank" class="w-5 h-5"></i></div>
                             <span id="home-risparmi-label" class="text-sm font-semibold text-slate-600">Risparmi</span>
                         </div>
                         <p id="home-saldo-risparmi" class="text-lg sm:text-2xl font-bold text-slate-900">€ 0,00</p>
                     </div>
                 </div>
 
-                <!-- Grafico Andamento Finanziario -->
                 <div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100">
                     <div class="flex items-center justify-between mb-4">
                         <div>
@@ -316,13 +261,11 @@
                         </div>
                         <span class="text-xs font-medium text-blue-600 bg-blue-50 px-2.5 py-1 rounded-full">Live</span>
                     </div>
-                    <div class="relative w-full h-56 sm:h-64">
-                        <canvas id="homeTrendChart"></canvas>
-                    </div>
+                    <div class="relative w-full h-56 sm:h-64"><canvas id="homeTrendChart"></canvas></div>
                 </div>
             </section>
 
-            <!-- ==================== TAB 2: MOVIMENTI ==================== -->
+            <!-- MOVIMENTI -->
             <section id="tab-movimenti" class="tab-content space-y-5">
                 <div class="hidden md:flex items-center justify-between">
                     <div>
@@ -331,44 +274,29 @@
                     </div>
                     <div class="flex items-center gap-2">
                         <button type="button" onclick="openRecurringModal()" class="px-3.5 py-2.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-xl text-sm font-semibold flex items-center gap-2 transition-colors">
-                            <i data-lucide="repeat" class="w-4 h-4"></i>
-                            <span>Ricorrente</span>
+                            <i data-lucide="repeat" class="w-4 h-4"></i><span>Ricorrente</span>
                         </button>
                         <button type="button" onclick="openNewModal()" class="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-sm font-semibold flex items-center gap-2 transition-colors">
-                            <i data-lucide="plus" class="w-4 h-4"></i>
-                            <span>Aggiungi</span>
+                            <i data-lucide="plus" class="w-4 h-4"></i><span>Aggiungi</span>
                         </button>
                     </div>
                 </div>
-
                 <div class="bg-white rounded-3xl p-4 card-shadow border border-slate-100 space-y-3">
                     <div class="relative">
                         <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                        <input id="filter-search" type="text" placeholder="Cerca per categoria, descrizione, conto o importo..." oninput="renderMovimenti()"
-                            class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all">
+                        <input id="filter-search" type="text" placeholder="Cerca per categoria, descrizione, conto o importo..." oninput="renderMovimenti()" class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-blue-500">
                     </div>
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                        <select id="filter-month" onchange="renderMovimenti()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-700 focus:outline-none focus:border-blue-500">
-                            <option value="all">Tutti i mesi</option>
+                        <select id="filter-month" onchange="renderMovimenti()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-700"><option value="all">Tutti i mesi</option></select>
+                        <select id="filter-type" onchange="renderMovimenti()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-700">
+                            <option value="all">Tutti i tipi</option><option value="Entrata">Entrata</option><option value="Uscita">Uscita</option><option value="Trasferimento">Trasferimento</option>
                         </select>
-                        <select id="filter-type" onchange="renderMovimenti()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-700 focus:outline-none focus:border-blue-500">
-                            <option value="all">Tutti i tipi</option>
-                            <option value="Entrata">Entrata</option>
-                            <option value="Uscita">Uscita</option>
-                            <option value="Trasferimento">Trasferimento</option>
+                        <select id="filter-account" onchange="renderMovimenti()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-700">
+                            <option value="all">Tutti i conti</option><option value="Banca">Banca</option><option value="Contanti">Contanti</option><option value="Risparmi">Risparmi</option>
                         </select>
-                        <select id="filter-account" onchange="renderMovimenti()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-700 focus:outline-none focus:border-blue-500">
-                            <option value="all">Tutti i conti</option>
-                            <option value="Banca">Banca</option>
-                            <option value="Contanti">Contanti</option>
-                            <option value="Risparmi">Risparmi</option>
-                        </select>
-                        <select id="filter-category" onchange="renderMovimenti()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-700 focus:outline-none focus:border-blue-500">
-                            <option value="all">Tutte le categorie</option>
-                        </select>
+                        <select id="filter-category" onchange="renderMovimenti()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-700"><option value="all">Tutte le categorie</option></select>
                     </div>
                 </div>
-
                 <div class="bg-white rounded-3xl p-4 sm:p-5 card-shadow border border-slate-100">
                     <div class="flex items-center justify-between mb-3 px-1">
                         <span id="movimenti-count" class="text-xs font-semibold text-slate-500">0 movimenti trovati</span>
@@ -378,7 +306,7 @@
                 </div>
             </section>
 
-            <!-- ==================== TAB 2B: MOVIMENTI RICORRENTI ==================== -->
+            <!-- RICORRENTI -->
             <section id="tab-ricorrenti" class="tab-content space-y-5">
                 <div class="hidden md:flex items-center justify-between">
                     <div>
@@ -386,256 +314,139 @@
                         <p class="text-sm text-slate-500">Automatizza affitto, abbonamenti, bollette e stipendio</p>
                     </div>
                     <div class="flex items-center gap-2">
-                        <button type="button" onclick="processRecurringTransactions(false)" class="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-semibold flex items-center gap-2 transition-colors">
-                            <i data-lucide="play" class="w-4 h-4"></i>
-                            <span>Applica ora</span>
-                        </button>
-                        <button type="button" onclick="openRecurringModal()" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-semibold flex items-center gap-2 transition-colors">
-                            <i data-lucide="plus" class="w-4 h-4"></i>
-                            <span>Nuovo ricorrente</span>
-                        </button>
+                        <button type="button" onclick="processRecurringTransactions(false)" class="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-semibold flex items-center gap-2"><i data-lucide="play" class="w-4 h-4"></i><span>Applica ora</span></button>
+                        <button type="button" onclick="openRecurringModal()" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-semibold flex items-center gap-2"><i data-lucide="plus" class="w-4 h-4"></i><span>Nuovo ricorrente</span></button>
                     </div>
                 </div>
-
                 <div class="bg-white rounded-3xl p-4 sm:p-5 card-shadow border border-slate-100">
-                    <div class="flex items-center justify-between gap-2 mb-3 md:hidden">
-                        <span class="text-sm font-bold text-slate-900">Elenco ricorrenze</span>
-                        <div class="flex items-center gap-1.5">
-                            <button type="button" onclick="processRecurringTransactions(false)" class="px-3 py-1.5 bg-slate-100 text-slate-700 rounded-xl text-xs font-semibold flex items-center gap-1">
-                                <i data-lucide="play" class="w-3.5 h-3.5"></i>
-                                <span>Applica</span>
-                            </button>
-                            <button type="button" onclick="openRecurringModal()" class="px-3 py-1.5 bg-indigo-600 text-white rounded-xl text-xs font-semibold flex items-center gap-1">
-                                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                                <span>Nuovo</span>
-                            </button>
-                        </div>
-                    </div>
                     <div id="recurring-list" class="divide-y divide-slate-100"></div>
                 </div>
             </section>
 
-            <!-- ==================== TAB 3: STATISTICHE ==================== -->
+            <!-- STATISTICHE -->
             <section id="tab-statistiche" class="tab-content space-y-5">
-<div class="flex flex-wrap items-end justify-between gap-3"><div><h2 class="text-2xl font-bold text-slate-900">Statistiche e analisi</h2><p class="text-sm text-slate-500">Trasferimenti esclusi da entrate e uscite</p></div><div class="flex gap-1 bg-white border border-slate-200 rounded-xl p-1"><button type="button" data-range="3" onclick="setStatsRange(3)">3 mesi</button><button type="button" data-range="6" onclick="setStatsRange(6)">6 mesi</button><button type="button" data-range="12" onclick="setStatsRange(12)">12 mesi</button><button type="button" data-range="0" onclick="setStatsRange(0)">Tutto</button></div></div>
-<div id="stats-kpi" class="grid grid-cols-2 lg:grid-cols-4 gap-px bg-slate-200 border border-slate-200 rounded-2xl overflow-hidden"></div>
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-<div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100 min-w-0"><h3 class="font-bold text-slate-900 text-base">Flussi mensili</h3><p class="text-xs text-slate-500 mb-3">Entrate, uscite e saldo netto</p><div class="relative w-full h-64"><canvas id="statsBarChart"></canvas></div></div>
-<div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100 min-w-0"><h3 class="font-bold text-slate-900 text-base">Ritmo di spesa</h3><p class="text-xs text-slate-500 mb-3">Uscite cumulate per giorno del mese</p><div class="relative w-full h-64"><canvas id="statsPaceChart"></canvas></div></div>
-<div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100 min-w-0"><h3 class="font-bold text-slate-900 text-base">Pareto delle categorie</h3><p class="text-xs text-slate-500 mb-3">Uscite ordinate e percentuale cumulata</p><div class="relative w-full h-64"><canvas id="statsCategoryChart"></canvas></div></div>
-<div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100 min-w-0"><h3 class="font-bold text-slate-900 text-base">Giorno della settimana</h3><p class="text-xs text-slate-500 mb-3">Spesa media per giorno, nel periodo</p><div class="relative w-full h-64"><canvas id="statsWeekChart"></canvas></div></div>
-</div>
-<div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100 min-w-0"><h3 class="font-bold text-slate-900 text-base">Composizione del patrimonio</h3><p class="text-xs text-slate-500 mb-3">Saldo giornaliero per conto</p><div class="relative w-full h-64"><canvas id="statsSavingsChart"></canvas></div></div>
-<div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100"><h3 class="font-bold text-slate-900 text-base mb-3">Categorie per mese</h3><div id="category-breakdown" class="overflow-x-auto"></div></div>
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-<div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100 min-w-0"><h3 class="font-bold text-slate-900 text-base">Tasso di risparmio</h3><p class="text-xs text-slate-500 mb-3">Quota delle entrate non spesa, per mese</p><div class="relative w-full h-64"><canvas id="statsRateChart"></canvas></div></div>
-<div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100 min-w-0"><h3 class="font-bold text-slate-900 text-base">Categorie nel tempo</h3><p class="text-xs text-slate-500 mb-3">Prime 5 categorie e resto, per mese</p><div class="relative w-full h-64"><canvas id="statsStackChart"></canvas></div></div>
-<div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100 min-w-0"><h3 class="font-bold text-slate-900 text-base">Distribuzione degli importi</h3><p class="text-xs text-slate-500 mb-3">Numero di uscite per fascia in euro</p><div class="relative w-full h-64"><canvas id="statsHistChart"></canvas></div></div>
-<div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100 min-w-0"><h3 class="font-bold text-slate-900 text-base">Fonti di entrata</h3><p class="text-xs text-slate-500 mb-3">Entrate per categoria</p><div class="relative w-full h-64"><canvas id="statsIncomeChart"></canvas></div></div>
-</div>
-<div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100"><h3 class="font-bold text-slate-900 text-base mb-3">Le 10 uscite più grandi</h3><div class="overflow-x-auto"><table class="w-full text-xs tabular-nums"><tbody id="stats-top"></tbody></table></div></div>
-</section>
-
-            <!-- ==================== TAB 4: RIEPILOGO MENSILE & PDF ==================== -->
-            <section id="tab-riepilogo" class="tab-content space-y-5">
-                <div class="hidden md:block">
-                    <h2 class="text-2xl font-bold text-slate-900">Riepilogo mensile</h2>
-                    <p class="text-sm text-slate-500">Per ogni mese: entrate, uscite, bilancio netto e saldi finali per conto</p>
+                <div class="flex flex-wrap items-end justify-between gap-3">
+                    <div><h2 class="text-2xl font-bold text-slate-900">Statistiche e analisi</h2><p class="text-sm text-slate-500">Trasferimenti esclusi da entrate e uscite</p></div>
+                    <div class="flex gap-1 bg-white border border-slate-200 rounded-xl p-1">
+                        <button type="button" data-range="3" onclick="setStatsRange(3)">3 mesi</button>
+                        <button type="button" data-range="6" onclick="setStatsRange(6)">6 mesi</button>
+                        <button type="button" data-range="12" onclick="setStatsRange(12)">12 mesi</button>
+                        <button type="button" data-range="0" onclick="setStatsRange(0)">Tutto</button>
+                    </div>
                 </div>
+                <div id="stats-kpi" class="grid grid-cols-2 lg:grid-cols-4 gap-px bg-slate-200 border border-slate-200 rounded-2xl overflow-hidden"></div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                    <div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100 min-w-0"><h3 class="font-bold text-slate-900 text-base">Flussi mensili</h3><div class="relative w-full h-64 mt-2"><canvas id="statsBarChart"></canvas></div></div>
+                    <div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100 min-w-0"><h3 class="font-bold text-slate-900 text-base">Ritmo di spesa</h3><div class="relative w-full h-64 mt-2"><canvas id="statsPaceChart"></canvas></div></div>
+                    <div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100 min-w-0"><h3 class="font-bold text-slate-900 text-base">Pareto delle categorie</h3><div class="relative w-full h-64 mt-2"><canvas id="statsCategoryChart"></canvas></div></div>
+                    <div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100 min-w-0"><h3 class="font-bold text-slate-900 text-base">Giorno della settimana</h3><div class="relative w-full h-64 mt-2"><canvas id="statsWeekChart"></canvas></div></div>
+                </div>
+                <div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100 min-w-0"><h3 class="font-bold text-slate-900 text-base">Composizione del patrimonio</h3><div class="relative w-full h-64 mt-2"><canvas id="statsSavingsChart"></canvas></div></div>
+                <div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100"><h3 class="font-bold text-slate-900 text-base mb-3">Categorie per mese</h3><div id="category-breakdown" class="overflow-x-auto"></div></div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                    <div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100 min-w-0"><h3 class="font-bold text-slate-900 text-base">Tasso di risparmio</h3><div class="relative w-full h-64 mt-2"><canvas id="statsRateChart"></canvas></div></div>
+                    <div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100 min-w-0"><h3 class="font-bold text-slate-900 text-base">Categorie nel tempo</h3><div class="relative w-full h-64 mt-2"><canvas id="statsStackChart"></canvas></div></div>
+                    <div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100 min-w-0"><h3 class="font-bold text-slate-900 text-base">Distribuzione degli importi</h3><div class="relative w-full h-64 mt-2"><canvas id="statsHistChart"></canvas></div></div>
+                    <div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100 min-w-0"><h3 class="font-bold text-slate-900 text-base">Fonti di entrata</h3><div class="relative w-full h-64 mt-2"><canvas id="statsIncomeChart"></canvas></div></div>
+                </div>
+                <div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100"><h3 class="font-bold text-slate-900 text-base mb-3">Le 10 uscite più grandi</h3><div class="overflow-x-auto"><table class="w-full text-xs tabular-nums"><tbody id="stats-top"></tbody></table></div></div>
+            </section>
 
+            <!-- RIEPILOGO -->
+            <section id="tab-riepilogo" class="tab-content space-y-5">
+                <div class="hidden md:block"><h2 class="text-2xl font-bold text-slate-900">Riepilogo mensile</h2><p class="text-sm text-slate-500">Entrate, uscite e bilancio netto per mese</p></div>
                 <div class="bg-white rounded-3xl p-5 sm:p-6 card-shadow border border-slate-100">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
                         <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
-                                <i data-lucide="file-down" class="w-5 h-5"></i>
-                            </div>
-                            <div>
-                                <h3 class="font-bold text-slate-900 text-base">Esporta report PDF</h3>
-                                <p class="text-xs text-slate-500">Scarica un PDF completo per un singolo mese o per un intero anno</p>
-                            </div>
+                            <div class="w-10 h-10 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0"><i data-lucide="file-down" class="w-5 h-5"></i></div>
+                            <div><h3 class="font-bold text-slate-900 text-base">Esporta report PDF</h3><p class="text-xs text-slate-500">Scarica un PDF mensile o annuale</p></div>
                         </div>
                         <div class="inline-flex p-1 bg-slate-100 rounded-xl self-start sm:self-auto">
-                            <button type="button" id="pdf-mode-month" onclick="setPdfMode('month')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition-all">Mese</button>
-                            <button type="button" id="pdf-mode-year" onclick="setPdfMode('year')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 transition-all">Anno intero</button>
+                            <button type="button" id="pdf-mode-month" onclick="setPdfMode('month')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm">Mese</button>
+                            <button type="button" id="pdf-mode-year" onclick="setPdfMode('year')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600">Anno intero</button>
                         </div>
                     </div>
-
                     <div class="flex flex-col sm:flex-row gap-3">
                         <div class="flex-1">
                             <label id="pdf-period-label" for="pdf-period-select" class="block text-xs font-semibold text-slate-600 mb-1">Seleziona mese</label>
-                            <select id="pdf-period-select" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 focus:outline-none focus:border-blue-500"></select>
+                            <select id="pdf-period-select" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800"></select>
                         </div>
-                        <div class="sm:self-end">
-                            <button type="button" onclick="downloadReportPDF()" class="w-full sm:w-auto px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-sm font-semibold flex items-center justify-center gap-2 shadow-sm transition-colors">
-                                <i data-lucide="download" class="w-4 h-4"></i>
-                                <span>Scarica PDF</span>
-                            </button>
-                        </div>
+                        <button type="button" onclick="downloadReportPDF()" class="sm:self-end w-full sm:w-auto px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-sm font-semibold flex items-center justify-center gap-2"><i data-lucide="download" class="w-4 h-4"></i><span>Scarica PDF</span></button>
                     </div>
                 </div>
-
                 <div id="riepilogo-cards-container" class="space-y-4"></div>
             </section>
 
-            <!-- ==================== TAB 5: OPZIONI ==================== -->
+            <!-- OPZIONI -->
             <section id="tab-impostazioni" class="tab-content space-y-5">
-                <div class="hidden md:block">
-                    <h2 class="text-2xl font-bold text-slate-900">Opzioni</h2>
-                    <p class="text-sm text-slate-500">Personalizza l'app, gestisci i backup e la sincronizzazione Supabase</p>
-                </div>
+                <div class="hidden md:block"><h2 class="text-2xl font-bold text-slate-900">Opzioni</h2><p class="text-sm text-slate-500">Account, preferenze e backup</p></div>
 
-                <!-- Rinomina Risparmi / Investimenti -->
-                <div class="bg-white rounded-3xl p-5 sm:p-6 card-shadow border border-slate-100">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
-                                <i id="opt-savings-icon" data-lucide="piggy-bank" class="w-5 h-5"></i>
-                            </div>
-                            <div>
-                                <h3 class="font-bold text-slate-900">Nome categoria accantonamento</h3>
-                                <p class="text-xs text-slate-500">Attualmente visualizzata come <strong id="opt-savings-current-label" class="text-slate-700">Risparmi</strong> (su Supabase resta invariato)</p>
-                            </div>
-                        </div>
-                        <button type="button" id="opt-toggle-savings-btn" onclick="toggleSavingsLabel()" class="px-4 py-2.5 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-colors shrink-0">
-                            <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
-                            <span id="opt-toggle-savings-text">Cambia in "Investimenti"</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Modalità di avvio (Standard / Veloce) -->
-                <div class="bg-white rounded-3xl p-5 sm:p-6 card-shadow border border-slate-100">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-                                <i data-lucide="zap" class="w-5 h-5"></i>
-                            </div>
-                            <div>
-                                <h3 class="font-bold text-slate-900">Modalità di avvio</h3>
-                                <p class="text-xs text-slate-500">In modalità <strong class="text-slate-700">Veloce</strong> all'apertura si apre subito il nuovo movimento</p>
-                            </div>
-                        </div>
-                        <div class="inline-flex p-1 bg-slate-100 rounded-xl self-start sm:self-auto shrink-0">
-                            <button type="button" id="opt-mode-standard" onclick="setLaunchMode('standard')" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition-all">Standard</button>
-                            <button type="button" id="opt-mode-fast" onclick="setLaunchMode('fast')" class="px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-600 transition-all">Veloce</button>
+                <div class="bg-white rounded-3xl p-5 sm:p-6 card-shadow border border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0"><i data-lucide="user-check" class="w-5 h-5"></i></div>
+                        <div class="min-w-0">
+                            <h3 class="font-bold text-slate-900">Account connesso</h3>
+                            <p id="opt-user-email" class="text-xs text-slate-500 truncate">-</p>
                         </div>
                     </div>
+                    <button type="button" onclick="signOutUser()" class="px-4 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 shrink-0">
+                        <i data-lucide="log-out" class="w-4 h-4"></i><span>Esci</span>
+                    </button>
                 </div>
 
-                <!-- Backup e gestione dati -->
-                <div class="bg-white rounded-3xl p-5 sm:p-6 card-shadow border border-slate-100">
-                    <div class="flex items-center gap-3 mb-4">
-                        <div class="w-10 h-10 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-                            <i data-lucide="shield-check" class="w-5 h-5"></i>
-                        </div>
+                <div class="bg-white rounded-3xl p-5 sm:p-6 card-shadow border border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0"><i id="opt-savings-icon" data-lucide="piggy-bank" class="w-5 h-5"></i></div>
                         <div>
-                            <h3 class="font-bold text-slate-900">Backup e gestione dati</h3>
-                            <p class="text-xs text-slate-500">Esporta o ripristina una copia locale di movimenti e ricorrenze</p>
+                            <h3 class="font-bold text-slate-900">Nome categoria accantonamento</h3>
+                            <p class="text-xs text-slate-500">Attualmente: <strong id="opt-savings-current-label" class="text-slate-700">Risparmi</strong></p>
                         </div>
                     </div>
+                    <button type="button" id="opt-toggle-savings-btn" onclick="toggleSavingsLabel()" class="px-4 py-2.5 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-sm font-semibold shrink-0">Cambia in "Investimenti"</button>
+                </div>
+
+                <div class="bg-white rounded-3xl p-5 sm:p-6 card-shadow border border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0"><i data-lucide="zap" class="w-5 h-5"></i></div>
+                        <div><h3 class="font-bold text-slate-900">Modalità di avvio</h3><p class="text-xs text-slate-500">In modalità Veloce si apre subito il nuovo movimento</p></div>
+                    </div>
+                    <div class="inline-flex p-1 bg-slate-100 rounded-xl shrink-0">
+                        <button type="button" id="opt-mode-standard" onclick="setLaunchMode('standard')" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm">Standard</button>
+                        <button type="button" id="opt-mode-fast" onclick="setLaunchMode('fast')" class="px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-600">Veloce</button>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-3xl p-5 sm:p-6 card-shadow border border-slate-100">
+                    <h3 class="font-bold text-slate-900 mb-3">Backup locale (cache utente)</h3>
                     <div class="flex flex-wrap gap-2.5">
-                        <button type="button" onclick="exportCurrentJSON()" class="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors">
-                            <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                            <span>Esporta backup JSON</span>
-                        </button>
-                        <label for="json-import-upload" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer">
-                            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
-                            <span>Ripristina backup JSON</span>
+                        <button type="button" onclick="exportCurrentJSON()" class="px-4 py-2.5 bg-slate-900 text-white rounded-xl text-xs font-semibold">Esporta backup JSON</button>
+                        <label for="json-import-upload" class="px-4 py-2.5 bg-slate-100 text-slate-700 rounded-xl text-xs font-semibold cursor-pointer">
+                            Ripristina backup JSON
                             <input id="json-import-upload" type="file" accept=".json" class="hidden" onchange="importBackupJSON(event)">
                         </label>
-                        <button type="button" onclick="resetDemoData()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors">
-                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-                            <span>Ripristina dati di esempio</span>
-                        </button>
                     </div>
-                </div>
-
-                <!-- Collegamento Supabase -->
-                <div class="bg-white rounded-3xl p-5 sm:p-6 card-shadow border border-slate-100">
-                    <div class="flex items-center justify-between gap-3 mb-4">
-                        <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-                                <i data-lucide="database" class="w-5 h-5"></i>
-                            </div>
-                            <div>
-                                <h3 class="font-bold text-slate-900">Sincronizzazione Supabase</h3>
-                                <p class="text-xs text-slate-500">Salva i movimenti nel tuo database cloud</p>
-                            </div>
-                        </div>
-                        <span id="sb-status-pill" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Locale</span>
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
-                        <input id="sb-url" type="url" placeholder="Project URL (https://xxx.supabase.co)" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-emerald-500">
-                        <input id="sb-key" type="password" placeholder="Anon Public Key" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-emerald-500">
-                    </div>
-                    <div class="flex flex-wrap gap-2">
-                        <button type="button" onclick="saveSupabaseConfig()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold transition-colors">Salva e connetti</button>
-                        <button type="button" onclick="syncFromSupabase(false)" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition-colors">Sincronizza ora</button>
-                        <button type="button" onclick="disconnectSupabase()" class="px-4 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-xl text-xs font-semibold transition-colors">Disconnetti</button>
-                    </div>
-                </div>
-
-                <!-- Versione App -->
-                <div class="bg-white rounded-3xl p-5 sm:p-6 card-shadow border border-slate-100 flex items-center justify-between">
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-2xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
-                            <i data-lucide="info" class="w-5 h-5"></i>
-                        </div>
-                        <div>
-                            <h3 class="font-bold text-slate-900 text-sm">Informazioni sull'app</h3>
-                            <p class="text-xs text-slate-500">Finanze Personali</p>
-                        </div>
-                    </div>
-                    <span class="text-xs font-bold px-3 py-1.5 rounded-full bg-slate-100 text-slate-700">Versione 1.0</span>
                 </div>
             </section>
         </main>
     </div>
 
-    <!-- Bottom Navigation Bar Mobile (sollevata per bordi stondati iPhone) -->
-    <nav id="mobile-dock" class="md:hidden fixed inset-x-3 mobile-dock-wrap bg-white/95 backdrop-blur-xl border border-slate-200/90 rounded-3xl shadow-xl shadow-slate-900/10 z-30">
+    <!-- Bottom Dock Mobile -->
+    <nav id="mobile-dock" class="hidden md:hidden fixed inset-x-3 mobile-dock-wrap bg-white/95 backdrop-blur-xl border border-slate-200/90 rounded-3xl shadow-xl shadow-slate-900/10 z-30">
         <div class="grid grid-cols-5 h-16 px-1">
-            <button type="button" onclick="switchTab('home')" data-tab="home" class="nav-btn-mobile flex flex-col items-center justify-center gap-0.5 text-slate-400 active">
-                <div class="icon-wrap px-3 py-1 rounded-full transition-colors">
-                    <i data-lucide="home" class="w-5 h-5"></i>
-                </div>
-                <span class="text-[10px] font-semibold">Home</span>
-            </button>
-            <button type="button" onclick="switchTab('movimenti')" data-tab="movimenti" class="nav-btn-mobile flex flex-col items-center justify-center gap-0.5 text-slate-400">
-                <div class="icon-wrap px-3 py-1 rounded-full transition-colors">
-                    <i data-lucide="list" class="w-5 h-5"></i>
-                </div>
-                <span class="text-[10px] font-semibold">Movimenti</span>
-            </button>
-            <button type="button" onclick="switchTab('ricorrenti')" data-tab="ricorrenti" class="nav-btn-mobile flex flex-col items-center justify-center gap-0.5 text-slate-400">
-                <div class="icon-wrap px-3 py-1 rounded-full transition-colors">
-                    <i data-lucide="repeat" class="w-5 h-5"></i>
-                </div>
-                <span class="text-[10px] font-semibold">Ricorrenti</span>
-            </button>
-            <button type="button" onclick="switchTab('statistiche')" data-tab="statistiche" class="nav-btn-mobile flex flex-col items-center justify-center gap-0.5 text-slate-400">
-                <div class="icon-wrap px-3 py-1 rounded-full transition-colors">
-                    <i data-lucide="pie-chart" class="w-5 h-5"></i>
-                </div>
-                <span class="text-[10px] font-semibold">Statistiche</span>
-            </button>
-            <button type="button" onclick="switchTab('riepilogo')" data-tab="riepilogo" class="nav-btn-mobile flex flex-col items-center justify-center gap-0.5 text-slate-400">
-                <div class="icon-wrap px-3 py-1 rounded-full transition-colors">
-                    <i data-lucide="calendar" class="w-5 h-5"></i>
-                </div>
-                <span class="text-[10px] font-semibold">Riepilogo</span>
-            </button>
+            <button type="button" onclick="switchTab('home')" data-tab="home" class="nav-btn-mobile flex flex-col items-center justify-center gap-0.5 text-slate-400 active"><div class="icon-wrap px-3 py-1 rounded-full"><i data-lucide="home" class="w-5 h-5"></i></div><span class="text-[10px] font-semibold">Home</span></button>
+            <button type="button" onclick="switchTab('movimenti')" data-tab="movimenti" class="nav-btn-mobile flex flex-col items-center justify-center gap-0.5 text-slate-400"><div class="icon-wrap px-3 py-1 rounded-full"><i data-lucide="list" class="w-5 h-5"></i></div><span class="text-[10px] font-semibold">Movimenti</span></button>
+            <button type="button" onclick="switchTab('ricorrenti')" data-tab="ricorrenti" class="nav-btn-mobile flex flex-col items-center justify-center gap-0.5 text-slate-400"><div class="icon-wrap px-3 py-1 rounded-full"><i data-lucide="repeat" class="w-5 h-5"></i></div><span class="text-[10px] font-semibold">Ricorrenti</span></button>
+            <button type="button" onclick="switchTab('statistiche')" data-tab="statistiche" class="nav-btn-mobile flex flex-col items-center justify-center gap-0.5 text-slate-400"><div class="icon-wrap px-3 py-1 rounded-full"><i data-lucide="pie-chart" class="w-5 h-5"></i></div><span class="text-[10px] font-semibold">Statistiche</span></button>
+            <button type="button" onclick="switchTab('riepilogo')" data-tab="riepilogo" class="nav-btn-mobile flex flex-col items-center justify-center gap-0.5 text-slate-400"><div class="icon-wrap px-3 py-1 rounded-full"><i data-lucide="calendar" class="w-5 h-5"></i></div><span class="text-[10px] font-semibold">Riepilogo</span></button>
         </div>
     </nav>
 
-    <!-- Modale Nuovo / Modifica Movimento -->
+    <!-- Modali Movimento / Ricorrente / Elimina -->
     <div id="tx-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-sm p-0 sm:p-4">
         <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between">
                 <h3 id="tx-modal-title" class="text-lg font-bold text-slate-900">Nuovo movimento</h3>
-                <button type="button" onclick="closeTxModal()" class="p-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-full">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
+                <button type="button" onclick="closeTxModal()" class="p-2 bg-slate-100 text-slate-600 rounded-full"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
             <form id="tx-form" onsubmit="submitTransactionForm(event)" class="space-y-3.5">
                 <input type="hidden" id="tx-edit-id" value="">
@@ -645,59 +456,26 @@
                     <button type="button" data-tx-type="Trasferimento" onclick="setTxType('Trasferimento')" class="tx-type-btn py-2 rounded-lg text-xs font-semibold text-slate-600">Trasferimento</button>
                 </div>
                 <input type="hidden" id="tx-tipo" value="Uscita">
-
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div class="min-w-0">
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Importo (€)</label>
-                        <input id="tx-importo" type="number" step="0.01" min="0.01" required placeholder="0.00" class="w-full min-w-0 px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-blue-500">
-                    </div>
-                    <div class="min-w-0">
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Data</label>
-                        <input id="tx-data" type="datetime-local" required class="w-full min-w-0 max-w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-blue-500">
-                    </div>
+                    <div><label class="block text-xs font-semibold text-slate-600 mb-1">Importo (€)</label><input id="tx-importo" type="number" step="0.01" min="0.01" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm"></div>
+                    <div><label class="block text-xs font-semibold text-slate-600 mb-1">Data</label><input id="tx-data" type="datetime-local" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm"></div>
                 </div>
-
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div class="min-w-0">
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Conto</label>
-                        <select id="tx-conto" class="w-full min-w-0 px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-blue-500">
-                            <option value="Banca">Banca</option>
-                            <option value="Contanti">Contanti</option>
-                            <option value="Risparmi">Risparmi</option>
-                        </select>
-                    </div>
-                    <div id="tx-dest-wrap" class="hidden min-w-0">
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Verso conto</label>
-                        <select id="tx-conto-dest" class="w-full min-w-0 px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-blue-500">
-                            <option value="Risparmi">Risparmi</option>
-                            <option value="Banca">Banca</option>
-                            <option value="Contanti">Contanti</option>
-                        </select>
-                    </div>
-                    <div id="tx-cat-wrap" class="min-w-0">
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Categoria</label>
-                        <select id="tx-categoria" class="w-full min-w-0 px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-blue-500"></select>
-                    </div>
+                    <div><label class="block text-xs font-semibold text-slate-600 mb-1">Conto</label><select id="tx-conto" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm"><option value="Banca">Banca</option><option value="Contanti">Contanti</option><option value="Risparmi">Risparmi</option></select></div>
+                    <div id="tx-dest-wrap" class="hidden"><label class="block text-xs font-semibold text-slate-600 mb-1">Verso conto</label><select id="tx-conto-dest" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm"><option value="Risparmi">Risparmi</option><option value="Banca">Banca</option><option value="Contanti">Contanti</option></select></div>
+                    <div id="tx-cat-wrap"><label class="block text-xs font-semibold text-slate-600 mb-1">Categoria</label><select id="tx-categoria" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm"></select></div>
                 </div>
-
-                <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Descrizione</label>
-                    <input id="tx-descrizione" type="text" placeholder="Es. Spesa settimanale..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-blue-500">
-                </div>
-
-                <button type="submit" id="tx-submit-btn" class="w-full py-3 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-sm font-semibold transition-colors">Salva movimento</button>
+                <div><label class="block text-xs font-semibold text-slate-600 mb-1">Descrizione</label><input id="tx-descrizione" type="text" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm"></div>
+                <button type="submit" id="tx-submit-btn" class="w-full py-3 bg-slate-900 text-white rounded-xl text-sm font-semibold">Salva movimento</button>
             </form>
         </div>
     </div>
 
-    <!-- Modale Nuovo / Modifica Ricorrente -->
     <div id="recurring-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-sm p-0 sm:p-4">
         <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between">
                 <h3 id="rec-modal-title" class="text-lg font-bold text-slate-900">Nuovo movimento ricorrente</h3>
-                <button type="button" onclick="closeRecurringModal()" class="p-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-full">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
+                <button type="button" onclick="closeRecurringModal()" class="p-2 bg-slate-100 text-slate-600 rounded-full"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
             <form id="rec-form" onsubmit="submitRecurringForm(event)" class="space-y-3.5">
                 <input type="hidden" id="rec-edit-id" value="">
@@ -707,204 +485,70 @@
                     <button type="button" data-rec-type="Trasferimento" onclick="setRecType('Trasferimento')" class="rec-type-btn py-2 rounded-lg text-xs font-semibold text-slate-600">Trasferimento</button>
                 </div>
                 <input type="hidden" id="rec-tipo" value="Uscita">
-
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div class="min-w-0">
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Importo (€)</label>
-                        <input id="rec-importo" type="number" step="0.01" min="0.01" required placeholder="0.00" class="w-full min-w-0 px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500">
-                    </div>
-                    <div class="min-w-0">
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Frequenza</label>
-                        <select id="rec-frequenza" class="w-full min-w-0 px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500">
-                            <option value="weekly">Settimanale</option>
-                            <option value="monthly" selected>Mensile</option>
-                            <option value="yearly">Annuale</option>
-                        </select>
-                    </div>
+                    <div><label class="block text-xs font-semibold text-slate-600 mb-1">Importo (€)</label><input id="rec-importo" type="number" step="0.01" min="0.01" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm"></div>
+                    <div><label class="block text-xs font-semibold text-slate-600 mb-1">Frequenza</label><select id="rec-frequenza" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm"><option value="weekly">Settimanale</option><option value="monthly" selected>Mensile</option><option value="yearly">Annuale</option></select></div>
                 </div>
-
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div class="min-w-0">
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Prossima data</label>
-                        <input id="rec-next-date" type="date" required class="w-full min-w-0 max-w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500">
-                    </div>
-                    <div class="min-w-0">
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Conto</label>
-                        <select id="rec-conto" class="w-full min-w-0 px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500">
-                            <option value="Banca">Banca</option>
-                            <option value="Contanti">Contanti</option>
-                            <option value="Risparmi">Risparmi</option>
-                        </select>
-                    </div>
+                    <div><label class="block text-xs font-semibold text-slate-600 mb-1">Prossima data</label><input id="rec-next-date" type="date" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm"></div>
+                    <div><label class="block text-xs font-semibold text-slate-600 mb-1">Conto</label><select id="rec-conto" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm"><option value="Banca">Banca</option><option value="Contanti">Contanti</option><option value="Risparmi">Risparmi</option></select></div>
                 </div>
-
-                <div id="rec-dest-wrap" class="hidden min-w-0">
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Verso conto</label>
-                    <select id="rec-conto-dest" class="w-full min-w-0 px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500">
-                        <option value="Risparmi">Risparmi</option>
-                        <option value="Banca">Banca</option>
-                        <option value="Contanti">Contanti</option>
-                    </select>
-                </div>
-
-                <div id="rec-cat-wrap" class="min-w-0">
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Categoria</label>
-                    <select id="rec-categoria" class="w-full min-w-0 px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500"></select>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Descrizione</label>
-                    <input id="rec-descrizione" type="text" placeholder="Es. Affitto, Spotify, Stipendio..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500">
-                </div>
-
-                <label class="flex items-start gap-2.5 text-xs text-slate-600 cursor-pointer">
-                    <input id="rec-attivo" type="checkbox" checked class="mt-0.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
-                    <span>Ricorrenza attiva (applica automaticamente le occorrenze maturate)</span>
-                </label>
-
-                <button type="submit" id="rec-submit-btn" class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-semibold transition-colors">Salva ricorrente</button>
+                <div id="rec-dest-wrap" class="hidden"><label class="block text-xs font-semibold text-slate-600 mb-1">Verso conto</label><select id="rec-conto-dest" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm"><option value="Risparmi">Risparmi</option><option value="Banca">Banca</option><option value="Contanti">Contanti</option></select></div>
+                <div id="rec-cat-wrap"><label class="block text-xs font-semibold text-slate-600 mb-1">Categoria</label><select id="rec-categoria" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm"></select></div>
+                <div><label class="block text-xs font-semibold text-slate-600 mb-1">Descrizione</label><input id="rec-descrizione" type="text" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm"></div>
+                <label class="flex items-start gap-2.5 text-xs text-slate-600"><input id="rec-attivo" type="checkbox" checked class="mt-0.5"><span>Ricorrenza attiva</span></label>
+                <button type="submit" id="rec-submit-btn" class="w-full py-3 bg-indigo-600 text-white rounded-xl text-sm font-semibold">Salva ricorrente</button>
             </form>
         </div>
     </div>
 
-    <!-- Modale Conferma Eliminazione Movimento -->
     <div id="delete-confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
         <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl space-y-4">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
-                    <i data-lucide="trash-2" class="w-5 h-5"></i>
-                </div>
-                <div>
-                    <h3 class="text-base font-bold text-slate-900">Elimina movimento</h3>
-                    <p id="delete-confirm-text" class="text-xs text-slate-500">Sei sicuro di voler eliminare questo movimento?</p>
-                </div>
-            </div>
-            <div class="grid grid-cols-2 gap-2.5 pt-1">
-                <button type="button" onclick="closeDeleteModal()" class="py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-semibold transition-colors">Annulla</button>
-                <button type="button" onclick="confirmDeleteTransaction()" class="py-2.5 px-4 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-semibold transition-colors">Elimina</button>
+            <h3 class="text-base font-bold text-slate-900">Elimina movimento</h3>
+            <p id="delete-confirm-text" class="text-xs text-slate-500">Sei sicuro?</p>
+            <div class="grid grid-cols-2 gap-2.5">
+                <button type="button" onclick="closeDeleteModal()" class="py-2.5 px-4 bg-slate-100 text-slate-700 rounded-xl text-sm font-semibold">Annulla</button>
+                <button type="button" onclick="confirmDeleteTransaction()" class="py-2.5 px-4 bg-rose-600 text-white rounded-xl text-sm font-semibold">Elimina</button>
             </div>
         </div>
     </div>
 
     <script>
-        // ======================== STATO & PERSISTENZA ========================
-        const STORAGE_KEY_TX = 'finanze_app_transactions_v1';
-        const STORAGE_KEY_INIT = 'finanze_app_init_balances_v1';
-        const STORAGE_KEY_SB = 'finanze_app_supabase_config_v1';
-        const STORAGE_KEY_REC = 'finanze_app_recurring_v1';
-        const STORAGE_KEY_PREFS = 'finanze_app_prefs_v1';
+        const SUPABASE_URL = 'https://alvggiucsmpvwdsdcteu.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFsdmdnaXVjc21wdndkc2RjdGV1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg2MzIwODUsImV4cCI6MjExNDIwODA4NX0.PitweENO7HSFBbZ1YsrSfBI4ZvpZsHPwDjn3-hGAwQA';
 
-        const CATEGORIES_SPESA = [
-            'Eating out', 'Spesa alimentare', 'Trasporti', 'Casa / Bollette',
-            'Abbonamenti', 'Salute', 'Investimenti', 'Hobbies', 'Beauty',
-            'Regali', 'Università', 'Shopping', 'Viaggi', 'Altro'
-        ];
-        const CATEGORIES_ENTRATA = [
-            'Stipendio', 'Rimborsi', 'Lavoretti', 'Regali', 'Interessi', 'Altro'
-        ];
+        const CATEGORIES_SPESA = ['Eating out', 'Spesa alimentare', 'Trasporti', 'Casa / Bollette', 'Abbonamenti', 'Salute', 'Investimenti', 'Hobbies', 'Beauty', 'Regali', 'Università', 'Shopping', 'Viaggi', 'Altro'];
+        const CATEGORIES_ENTRATA = ['Stipendio', 'Rimborsi', 'Lavoretti', 'Regali', 'Interessi', 'Altro'];
 
-        const DEMO_TRANSACTIONS = [
-            { Id: 1, Data: '2026-12-28T19:30:00', Importo: 18.50, Tipo: 'Uscita', Categoria: 'Eating out', Conto: 'Banca', ContoDest: '', Descrizione: 'Pizza con amici' },
-            { Id: 2, Data: '2026-12-27T10:15:00', Importo: 64.20, Tipo: 'Uscita', Categoria: 'Spesa alimentare', Conto: 'Banca', ContoDest: '', Descrizione: 'Supermercato' },
-            { Id: 3, Data: '2026-12-26T09:00:00', Importo: 500.00, Tipo: 'Trasferimento', Categoria: '', Conto: 'Banca', ContoDest: 'Risparmi', Descrizione: 'Accantonamento mensile' },
-            { Id: 4, Data: '2026-12-25T08:00:00', Importo: 1200.00, Tipo: 'Entrata', Categoria: 'Stipendio', Conto: 'Banca', ContoDest: '', Descrizione: 'Acconto stipendio' }
-        ];
+        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+        let currentUser = null;
+        let authMode = 'login';
         let transactions = [];
         let initialBalances = { Banca: 0, Contanti: 0, Risparmi: 0 };
         let recurringRules = [];
         let appPrefs = { savingsLabel: 'Risparmi', launchMode: 'standard' };
-        let charts = { homeTrend: null, statsBar: null, statsCategory: null, statsSavings: null };
-        let supabaseClient = null;
+        let charts = {};
         let pdfMode = 'month';
         let pendingDeleteTxId = null;
+        let statsMonths = 6;
+        let hasOpenedFastModal = false;
+
+        const userStorageKey = (base) => `finanze_${currentUser?.id || 'guest'}_${base}`;
 
         function safeIcons() {
-            if (window.lucide && typeof lucide.createIcons === 'function') {
-                lucide.createIcons();
-            }
-        }
-
-        function getSavingsLabel() {
-            return appPrefs.savingsLabel === 'Investimenti' ? 'Investimenti' : 'Risparmi';
-        }
-
-        function getSavingsIcon() {
-            return getSavingsLabel() === 'Investimenti' ? 'trending-up' : 'piggy-bank';
-        }
-
-        function displayAccountName(acc) {
-            return acc === 'Risparmi' ? getSavingsLabel() : acc;
-        }
-
-        function applySavingsLabelUI() {
-            const label = getSavingsLabel();
-            const icon = getSavingsIcon();
-
-            const homeLabel = document.getElementById('home-risparmi-label');
-            const homeIcon = document.getElementById('home-risparmi-icon');
-            const homeLiqLabel = document.getElementById('home-liquid-label');
-            const optIcon = document.getElementById('opt-savings-icon');
-            const optCur = document.getElementById('opt-savings-current-label');
-            const optBtnText = document.getElementById('opt-toggle-savings-text');
-            const statsTitle = document.getElementById('stats-savings-title');
-            const statsSub = document.getElementById('stats-savings-subtitle');
-
-            if (homeLabel) homeLabel.textContent = label;
-            if (homeIcon) homeIcon.setAttribute('data-lucide', icon);
-            if (homeLiqLabel) homeLiqLabel.textContent = `Senza ${label.toLowerCase()}:`;
-            if (optIcon) optIcon.setAttribute('data-lucide', icon);
-            if (optCur) optCur.textContent = label;
-            if (optBtnText) optBtnText.textContent = label === 'Risparmi' ? 'Cambia in "Investimenti"' : 'Cambia in "Risparmi"';
-            if (statsTitle) statsTitle.textContent = `Andamento ${label.toLowerCase()}`;
-            if (statsSub) statsSub.textContent = `Evoluzione del conto ${label} rispetto al patrimonio totale`;
-
-            document.querySelectorAll('#filter-account option[value="Risparmi"], #tx-conto option[value="Risparmi"], #tx-conto-dest option[value="Risparmi"], #rec-conto option[value="Risparmi"], #rec-conto-dest option[value="Risparmi"]').forEach(opt => {
-                opt.textContent = label;
-            });
-            safeIcons();
-        }
-
-        function applyLaunchModeUI() {
-            const isFast = appPrefs.launchMode === 'fast';
-            const stdBtn = document.getElementById('opt-mode-standard');
-            const fastBtn = document.getElementById('opt-mode-fast');
-            if (stdBtn) stdBtn.className = `px-3.5 py-2 rounded-lg text-xs font-semibold transition-all ${!isFast ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'}`;
-            if (fastBtn) fastBtn.className = `px-3.5 py-2 rounded-lg text-xs font-semibold transition-all ${isFast ? 'bg-white text-amber-600 shadow-sm' : 'text-slate-600'}`;
-        }
-
-        function setLaunchMode(mode) {
-            appPrefs.launchMode = mode === 'fast' ? 'fast' : 'standard';
-            persistData();
-            applyLaunchModeUI();
-            syncPrefsToSupabase();
-            showToast(`Modalità impostata su "${appPrefs.launchMode === 'fast' ? 'Veloce' : 'Standard'}"`);
-        }
-
-        function toggleSavingsLabel() {
-            appPrefs.savingsLabel = getSavingsLabel() === 'Risparmi' ? 'Investimenti' : 'Risparmi';
-            persistData();
-            applySavingsLabelUI();
-            refreshAll();
-            syncPrefsToSupabase();
-            showToast(`Categoria rinominata in "${getSavingsLabel()}"`);
+            if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
         }
 
         function showToast(msg, type = 'success') {
             const toast = document.getElementById('toast');
-            const msgEl = document.getElementById('toast-msg');
-            const iconEl = document.getElementById('toast-icon');
-            if (!toast || !msgEl) return;
-            msgEl.textContent = msg;
-            if (iconEl) {
-                iconEl.setAttribute('data-lucide', type === 'error' ? 'alert-circle' : 'check-circle-2');
-                iconEl.className = `w-4 h-4 shrink-0 ${type === 'error' ? 'text-rose-400' : 'text-emerald-400'}`;
-            }
+            document.getElementById('toast-msg').textContent = msg;
+            const icon = document.getElementById('toast-icon');
+            icon.setAttribute('data-lucide', type === 'error' ? 'alert-circle' : 'check-circle-2');
+            icon.className = `w-4 h-4 shrink-0 ${type === 'error' ? 'text-rose-400' : 'text-emerald-400'}`;
             safeIcons();
             toast.classList.remove('hidden');
-            requestAnimationFrame(() => {
-                toast.classList.remove('translate-y-[-10px]', 'opacity-0');
-            });
+            requestAnimationFrame(() => toast.classList.remove('translate-y-[-10px]', 'opacity-0'));
             clearTimeout(window.__toastTimer);
             window.__toastTimer = setTimeout(() => {
                 toast.classList.add('translate-y-[-10px]', 'opacity-0');
@@ -913,278 +557,263 @@
         }
 
         function formatCurrency(val) {
-            const n = Number(val) || 0;
-            return new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format(n);
+            return new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format(Number(val) || 0);
         }
-
         function formatDateIT(isoStr) {
-            if (!isoStr) return '-';
             const d = new Date(isoStr);
-            if (isNaN(d.getTime())) return isoStr.slice(0, 10);
-            return d.toLocaleDateString('it-IT', { day: '2-digit', month: 'short', year: 'numeric' });
+            return isNaN(d.getTime()) ? String(isoStr).slice(0, 10) : d.toLocaleDateString('it-IT', { day: '2-digit', month: 'short', year: 'numeric' });
         }
-
         function toMonthKey(isoStr) {
-            if (!isoStr) return '';
             const d = new Date(isoStr);
-            if (isNaN(d.getTime())) return String(isoStr).slice(0, 7);
-            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+            return isNaN(d.getTime()) ? '' : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        }
+        function formatMonthLabel(key) {
+            if (!key || key.length < 7) return key || '-';
+            const [y, m] = key.split('-').map(Number);
+            return new Date(y, m - 1, 1).toLocaleDateString('it-IT', { month: 'long', year: 'numeric' });
+        }
+        function getSavingsLabel() { return appPrefs.savingsLabel === 'Investimenti' ? 'Investimenti' : 'Risparmi'; }
+        function displayAccountName(acc) { return acc === 'Risparmi' ? getSavingsLabel() : acc; }
+
+        function setAuthMode(mode) {
+            authMode = mode;
+            const isLogin = mode === 'login';
+            document.getElementById('auth-tab-login').className = `py-2 rounded-lg text-xs font-semibold ${isLogin ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'}`;
+            document.getElementById('auth-tab-signup').className = `py-2 rounded-lg text-xs font-semibold ${!isLogin ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'}`;
+            document.getElementById('auth-submit-btn').textContent = isLogin ? 'Accedi' : 'Crea account';
+            document.getElementById('auth-error').classList.add('hidden');
         }
 
-        function formatMonthLabel(monthKey) {
-            if (!monthKey || monthKey.length < 7) return monthKey || '-';
-            const [y, m] = monthKey.split('-').map(Number);
-            const d = new Date(y, m - 1, 1);
-            return d.toLocaleDateString('it-IT', { month: 'long', year: 'numeric' });
-        }
+        async function handleAuthSubmit(e) {
+            e.preventDefault();
+            const email = document.getElementById('auth-email').value.trim();
+            const password = document.getElementById('auth-password').value;
+            const errEl = document.getElementById('auth-error');
+            errEl.classList.add('hidden');
 
-        function loadLocalData() {
-            try {
-                const rawTx = localStorage.getItem(STORAGE_KEY_TX);
-                transactions = rawTx ? JSON.parse(rawTx) : [...DEMO_TRANSACTIONS];
-                if (!Array.isArray(transactions)) transactions = [...DEMO_TRANSACTIONS];
-            } catch (e) {
-                transactions = [...DEMO_TRANSACTIONS];
+            const res = authMode === 'login'
+                ? await supabaseClient.auth.signInWithPassword({ email, password })
+                : await supabaseClient.auth.signUp({ email, password });
+
+            if (res.error) {
+                errEl.textContent = res.error.message;
+                errEl.classList.remove('hidden');
+                return;
             }
-
-            try {
-                const rawInit = localStorage.getItem(STORAGE_KEY_INIT);
-                initialBalances = rawInit ? JSON.parse(rawInit) : { Banca: 0, Contanti: 0, Risparmi: 0 };
-            } catch (e) {
-                initialBalances = { Banca: 0, Contanti: 0, Risparmi: 0 };
-            }
-
-            try {
-                const rawRec = localStorage.getItem(STORAGE_KEY_REC);
-                recurringRules = rawRec ? JSON.parse(rawRec) : [];
-                if (!Array.isArray(recurringRules)) recurringRules = [];
-            } catch (e) {
-                recurringRules = [];
-            }
-
-            try {
-                const rawPrefs = localStorage.getItem(STORAGE_KEY_PREFS);
-                const parsedPrefs = rawPrefs ? JSON.parse(rawPrefs) : null;
-                if (parsedPrefs) {
-                    if (parsedPrefs.savingsLabel === 'Risparmi' || parsedPrefs.savingsLabel === 'Investimenti') {
-                        appPrefs.savingsLabel = parsedPrefs.savingsLabel;
-                    }
-                    if (parsedPrefs.launchMode === 'fast' || parsedPrefs.launchMode === 'standard') {
-                        appPrefs.launchMode = parsedPrefs.launchMode;
-                    }
-                }
-            } catch (e) {
-                appPrefs = { savingsLabel: 'Risparmi', launchMode: 'standard' };
+            if (authMode === 'signup' && !res.data.session) {
+                errEl.textContent = 'Registrazione inviata: controlla la tua email per confermare l’account.';
+                errEl.className = 'text-xs text-emerald-600 font-medium';
+                errEl.classList.remove('hidden');
             }
         }
 
-        function persistData() {
-            try {
-                localStorage.setItem(STORAGE_KEY_TX, JSON.stringify(transactions));
-                localStorage.setItem(STORAGE_KEY_INIT, JSON.stringify(initialBalances));
-                localStorage.setItem(STORAGE_KEY_REC, JSON.stringify(recurringRules));
-                localStorage.setItem(STORAGE_KEY_PREFS, JSON.stringify(appPrefs));
-            } catch (e) {
-                console.warn('Persist error:', e);
+        async function signOutUser() {
+            const uid = currentUser?.id;
+            await supabaseClient.auth.signOut();
+            if (uid) {
+                ['tx', 'init', 'rec', 'prefs'].forEach(k => localStorage.removeItem(`finanze_${uid}_${k}`));
             }
+            transactions = [];
+            recurringRules = [];
+            initialBalances = { Banca: 0, Contanti: 0, Risparmi: 0 };
+            appPrefs = { savingsLabel: 'Risparmi', launchMode: 'standard' };
+            hasOpenedFastModal = false;
         }
 
-        function syncMobileDockClearance() {
-            const dock = document.getElementById('mobile-dock');
-            const header = document.getElementById('mobile-header');
-            if (window.innerWidth < 768) {
-                const dockH = dock ? dock.getBoundingClientRect().height : 64;
-                document.documentElement.style.setProperty('--mobile-dock-clearance', `${Math.max(156, Math.round(dockH + 86))}px`);
-                const headH = header ? header.getBoundingClientRect().height : 56;
-                document.documentElement.style.setProperty('--mobile-header-clearance', `${Math.round(headH + 12)}px`);
-            } else {
-                document.documentElement.style.setProperty('--mobile-dock-clearance', '40px');
-            }
+        function loadLocalUserCache() {
+            if (!currentUser) return;
+            try { transactions = JSON.parse(localStorage.getItem(userStorageKey('tx')) || '[]'); } catch { transactions = []; }
+            try { initialBalances = JSON.parse(localStorage.getItem(userStorageKey('init')) || '{"Banca":0,"Contanti":0,"Risparmi":0}'); } catch { initialBalances = { Banca: 0, Contanti: 0, Risparmi: 0 }; }
+            try { recurringRules = JSON.parse(localStorage.getItem(userStorageKey('rec')) || '[]'); } catch { recurringRules = []; }
+            try { appPrefs = { savingsLabel: 'Risparmi', launchMode: 'standard', ...JSON.parse(localStorage.getItem(userStorageKey('prefs')) || '{}') }; } catch { appPrefs = { savingsLabel: 'Risparmi', launchMode: 'standard' }; }
         }
 
-        // ======================== NAVIGAZIONE ========================
-        function switchTab(tabId) {
-            document.querySelectorAll('.tab-content').forEach(s => s.classList.remove('active'));
-            const target = document.getElementById(`tab-${tabId}`);
-            if (target) target.classList.add('active');
+        function persistUserCache() {
+            if (!currentUser) return;
+            localStorage.setItem(userStorageKey('tx'), JSON.stringify(transactions));
+            localStorage.setItem(userStorageKey('init'), JSON.stringify(initialBalances));
+            localStorage.setItem(userStorageKey('rec'), JSON.stringify(recurringRules));
+            localStorage.setItem(userStorageKey('prefs'), JSON.stringify(appPrefs));
+        }
 
-            document.querySelectorAll('.nav-btn, .nav-btn-mobile').forEach(btn => {
-                btn.classList.toggle('active', btn.dataset.tab === tabId);
-            });
+        function applyPrefsUI() {
+            const label = getSavingsLabel();
+            const icon = label === 'Investimenti' ? 'trending-up' : 'piggy-bank';
+            document.getElementById('home-risparmi-label').textContent = label;
+            document.getElementById('home-risparmi-icon').setAttribute('data-lucide', icon);
+            document.getElementById('home-liquid-label').textContent = `Senza ${label.toLowerCase()}:`;
+            document.getElementById('opt-savings-icon').setAttribute('data-lucide', icon);
+            document.getElementById('opt-savings-current-label').textContent = label;
+            document.getElementById('opt-toggle-savings-btn').textContent = label === 'Risparmi' ? 'Cambia in "Investimenti"' : 'Cambia in "Risparmi"';
+            document.querySelectorAll('option[value="Risparmi"]').forEach(o => o.textContent = label);
 
-            const titles = {
-                home: 'Home',
-                movimenti: 'Movimenti',
-                ricorrenti: 'Ricorrenti',
-                statistiche: 'Statistiche',
-                riepilogo: 'Riepilogo mensile',
-                impostazioni: 'Opzioni'
-            };
-            const headerTitle = document.getElementById('mobile-header-title');
-            if (headerTitle) headerTitle.textContent = titles[tabId] || 'Finanze';
-
-            if (tabId === 'statistiche') renderStats();
-            if (tabId === 'home') renderHomeTrendChart();
-            if (tabId === 'statistiche') renderStats();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-            syncMobileDockClearance();
+            const isFast = appPrefs.launchMode === 'fast';
+            document.getElementById('opt-mode-standard').className = `px-3.5 py-2 rounded-lg text-xs font-semibold ${!isFast ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'}`;
+            document.getElementById('opt-mode-fast').className = `px-3.5 py-2 rounded-lg text-xs font-semibold ${isFast ? 'bg-white text-amber-600 shadow-sm' : 'text-slate-600'}`;
             safeIcons();
         }
 
-        // ======================== CALCOLI ========================
+        async function toggleSavingsLabel() {
+            appPrefs.savingsLabel = getSavingsLabel() === 'Risparmi' ? 'Investimenti' : 'Risparmi';
+            persistUserCache();
+            applyPrefsUI();
+            await syncPrefsToSupabase();
+            refreshAll();
+        }
+
+        async function setLaunchMode(mode) {
+            appPrefs.launchMode = mode === 'fast' ? 'fast' : 'standard';
+            persistUserCache();
+            applyPrefsUI();
+            await syncPrefsToSupabase();
+        }
+
+        async function syncPrefsToSupabase() {
+            if (!currentUser) return;
+            await supabaseClient.from('impostazioni').upsert([{
+                id: currentUser.id,
+                user_id: currentUser.id,
+                savings_label: getSavingsLabel(),
+                launch_mode: appPrefs.launchMode,
+                initial_balances: initialBalances
+            }], { onConflict: 'user_id' });
+        }
+
+        async function syncFromSupabase(silent = true) {
+            if (!currentUser) return;
+            const [txRes, recRes, prefRes] = await Promise.all([
+                supabaseClient.from('movimenti').select('*').eq('user_id', currentUser.id).order('data', { ascending: false }),
+                supabaseClient.from('movimenti_ricorrenti').select('*').eq('user_id', currentUser.id).order('next_date', { ascending: true }),
+                supabaseClient.from('impostazioni').select('*').eq('user_id', currentUser.id).maybeSingle()
+            ]);
+            if (txRes.error) {
+                if (!silent) showToast('Errore sincronizzazione movimenti', 'error');
+                return;
+            }
+            transactions = (txRes.data || []).map(r => ({
+                Id: r.id, Data: r.data, Importo: Number(r.importo) || 0, Tipo: r.tipo,
+                Categoria: r.categoria || '', Conto: r.conto, ContoDest: r.conto_dest || '', Descrizione: r.descrizione || ''
+            }));
+            recurringRules = (recRes.data || []).map(r => ({
+                id: String(r.id), tipo: r.tipo, importo: Number(r.importo) || 0, frequenza: r.frequenza || 'monthly',
+                nextDate: r.next_date, conto: r.conto, contoDest: r.conto_dest || '', categoria: r.categoria || '',
+                descrizione: r.descrizione || '', attivo: r.attivo !== false
+            }));
+            if (prefRes.data) {
+                appPrefs.savingsLabel = prefRes.data.savings_label === 'Investimenti' ? 'Investimenti' : 'Risparmi';
+                appPrefs.launchMode = prefRes.data.launch_mode === 'fast' ? 'fast' : 'standard';
+                if (prefRes.data.initial_balances) initialBalances = { Banca: 0, Contanti: 0, Risparmi: 0, ...prefRes.data.initial_balances };
+            } else {
+                await syncPrefsToSupabase();
+            }
+            persistUserCache();
+            refreshAll();
+            if (!silent) showToast('Dati sincronizzati');
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(s => s.classList.remove('active'));
+            document.getElementById(`tab-${tabId}`)?.classList.add('active');
+            document.querySelectorAll('.nav-btn, .nav-btn-mobile').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+            const titles = { home: 'Home', movimenti: 'Movimenti', ricorrenti: 'Ricorrenti', statistiche: 'Statistiche', riepilogo: 'Riepilogo mensile', impostazioni: 'Opzioni' };
+            document.getElementById('mobile-header-title').textContent = titles[tabId] || 'Finanze';
+            if (tabId === 'statistiche') renderStats();
+            if (tabId === 'home') renderHomeTrendChart();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            safeIcons();
+        }
+
         function computeBalances(list = transactions) {
-            const bal = {
-                Banca: Number(initialBalances.Banca) || 0,
-                Contanti: Number(initialBalances.Contanti) || 0,
-                Risparmi: Number(initialBalances.Risparmi) || 0
-            };
+            const bal = { Banca: Number(initialBalances.Banca) || 0, Contanti: Number(initialBalances.Contanti) || 0, Risparmi: Number(initialBalances.Risparmi) || 0 };
             for (const tx of list) {
                 const amt = Number(tx.Importo) || 0;
-                if (tx.Tipo === 'Entrata') {
-                    if (bal[tx.Conto] !== undefined) bal[tx.Conto] += amt;
-                } else if (tx.Tipo === 'Uscita') {
-                    if (bal[tx.Conto] !== undefined) bal[tx.Conto] -= amt;
-                } else if (tx.Tipo === 'Trasferimento') {
-                    if (bal[tx.Conto] !== undefined) bal[tx.Conto] -= amt;
-                    if (bal[tx.ContoDest] !== undefined) bal[tx.ContoDest] += amt;
-                }
+                if (tx.Tipo === 'Entrata') bal[tx.Conto] += amt;
+                else if (tx.Tipo === 'Uscita') bal[tx.Conto] -= amt;
+                else if (tx.Tipo === 'Trasferimento') { bal[tx.Conto] -= amt; bal[tx.ContoDest] += amt; }
             }
             return bal;
         }
 
-        // ======================== RENDERING HOME ========================
         function renderHome() {
-            const balances = computeBalances();
-            const liquidTotal = balances.Banca + balances.Contanti;
-            const total = liquidTotal + balances.Risparmi;
+            const bal = computeBalances();
+            const liquid = bal.Banca + bal.Contanti;
+            document.getElementById('home-saldo-totale').textContent = formatCurrency(liquid + bal.Risparmi);
+            document.getElementById('home-saldo-liquido').textContent = formatCurrency(liquid);
+            document.getElementById('home-saldo-banca').textContent = formatCurrency(bal.Banca);
+            document.getElementById('home-saldo-contanti').textContent = formatCurrency(bal.Contanti);
+            document.getElementById('home-saldo-risparmi').textContent = formatCurrency(bal.Risparmi);
 
-            document.getElementById('home-saldo-totale').textContent = formatCurrency(total);
-            document.getElementById('home-saldo-liquido').textContent = formatCurrency(liquidTotal);
-            document.getElementById('home-saldo-banca').textContent = formatCurrency(balances.Banca);
-            document.getElementById('home-saldo-contanti').textContent = formatCurrency(balances.Contanti);
-            document.getElementById('home-saldo-risparmi').textContent = formatCurrency(balances.Risparmi);
-
-            const monthsAvailable = [...new Set(transactions.map(t => toMonthKey(t.Data)))].sort().reverse();
-            const lastMonthKey = monthsAvailable[0] || toMonthKey(new Date().toISOString());
-            let monthEntrate = 0, monthUscite = 0;
-            for (const tx of transactions) {
-                if (toMonthKey(tx.Data) === lastMonthKey) {
-                    if (tx.Tipo === 'Entrata') monthEntrate += Number(tx.Importo) || 0;
-                    if (tx.Tipo === 'Uscita') monthUscite += Number(tx.Importo) || 0;
-                }
-            }
-            const monthLabelEl = document.getElementById('home-month-label');
-            if (monthLabelEl) monthLabelEl.textContent = `Ultimo mese (${formatMonthLabel(lastMonthKey)})`;
-            document.getElementById('home-month-entrate').textContent = formatCurrency(monthEntrate);
-            document.getElementById('home-month-uscite').textContent = formatCurrency(monthUscite);
-
-            const sideCount = document.getElementById('sidebar-tx-count');
-            if (sideCount) sideCount.textContent = `${transactions.length} movimenti`;
-
+            const months = [...new Set(transactions.map(t => toMonthKey(t.Data)).filter(Boolean))].sort().reverse();
+            const lastM = months[0] || toMonthKey(new Date().toISOString());
+            const e = transactions.filter(t => toMonthKey(t.Data) === lastM && t.Tipo === 'Entrata').reduce((s, t) => s + Number(t.Importo || 0), 0);
+            const u = transactions.filter(t => toMonthKey(t.Data) === lastM && t.Tipo === 'Uscita').reduce((s, t) => s + Number(t.Importo || 0), 0);
+            document.getElementById('home-month-label').textContent = `Ultimo mese (${formatMonthLabel(lastM)})`;
+            document.getElementById('home-month-entrate').textContent = formatCurrency(e);
+            document.getElementById('home-month-uscite').textContent = formatCurrency(u);
+            document.getElementById('sidebar-tx-count').textContent = `${transactions.length} movimenti`;
             renderHomeTrendChart();
         }
 
-        // ======================== RENDERING MOVIMENTI ========================
         function populateMovimentiFilters() {
-            const monthSel = document.getElementById('filter-month');
-            const catSel = document.getElementById('filter-category');
-            if (monthSel) {
-                const prev = monthSel.value;
-                const months = [...new Set(transactions.map(t => toMonthKey(t.Data)).filter(Boolean))].sort().reverse();
-                monthSel.innerHTML = '<option value="all">Tutti i mesi</option>' + months.map(m => `<option value="${m}">${formatMonthLabel(m)}</option>`).join('');
-                if (months.includes(prev)) monthSel.value = prev;
-            }
-            if (catSel) {
-                const prev = catSel.value;
-                const cats = [...new Set([...CATEGORIES_SPESA, ...CATEGORIES_ENTRATA, ...transactions.map(t => t.Categoria).filter(Boolean)])].sort();
-                catSel.innerHTML = '<option value="all">Tutte le categorie</option>' + cats.map(c => `<option value="${c}">${c}</option>`).join('');
-                if (cats.includes(prev)) catSel.value = prev;
-            }
+            const mSel = document.getElementById('filter-month');
+            const cSel = document.getElementById('filter-category');
+            const months = [...new Set(transactions.map(t => toMonthKey(t.Data)).filter(Boolean))].sort().reverse();
+            mSel.innerHTML = '<option value="all">Tutti i mesi</option>' + months.map(m => `<option value="${m}">${formatMonthLabel(m)}</option>`).join('');
+            const cats = [...new Set([...CATEGORIES_SPESA, ...CATEGORIES_ENTRATA, ...transactions.map(t => t.Categoria).filter(Boolean)])].sort();
+            cSel.innerHTML = '<option value="all">Tutte le categorie</option>' + cats.map(c => `<option value="${c}">${c}</option>`).join('');
         }
 
         function renderMovimenti() {
-            const listEl = document.getElementById('movimenti-list');
-            if (!listEl) return;
-            const search = (document.getElementById('filter-search')?.value || '').toLowerCase().trim();
-            const fMonth = document.getElementById('filter-month')?.value || 'all';
-            const fType = document.getElementById('filter-type')?.value || 'all';
-            const fAcc = document.getElementById('filter-account')?.value || 'all';
-            const fCat = document.getElementById('filter-category')?.value || 'all';
+            const q = (document.getElementById('filter-search').value || '').toLowerCase().trim();
+            const fm = document.getElementById('filter-month').value;
+            const ft = document.getElementById('filter-type').value;
+            const fa = document.getElementById('filter-account').value;
+            const fc = document.getElementById('filter-category').value;
 
-            const filtered = [...transactions]
-                .filter(tx => {
-                    if (fMonth !== 'all' && toMonthKey(tx.Data) !== fMonth) return false;
-                    if (fType !== 'all' && tx.Tipo !== fType) return false;
-                    if (fAcc !== 'all' && tx.Conto !== fAcc && tx.ContoDest !== fAcc) return false;
-                    if (fCat !== 'all' && tx.Categoria !== fCat) return false;
-                    if (search) {
-                        const hay = `${tx.Categoria || ''} ${tx.Descrizione || ''} ${displayAccountName(tx.Conto)} ${tx.Importo}`.toLowerCase();
-                        if (!hay.includes(search)) return false;
-                    }
-                    return true;
-                })
-                .sort((a, b) => new Date(b.Data) - new Date(a.Data));
+            const rows = transactions.filter(tx => {
+                if (fm !== 'all' && toMonthKey(tx.Data) !== fm) return false;
+                if (ft !== 'all' && tx.Tipo !== ft) return false;
+                if (fa !== 'all' && tx.Conto !== fa && tx.ContoDest !== fa) return false;
+                if (fc !== 'all' && tx.Categoria !== fc) return false;
+                if (q && !`${tx.Categoria} ${tx.Descrizione} ${tx.Conto} ${tx.Importo}`.toLowerCase().includes(q)) return false;
+                return true;
+            }).sort((a, b) => new Date(b.Data) - new Date(a.Data));
 
-            let subtotal = 0;
-            for (const tx of filtered) {
-                if (tx.Tipo === 'Entrata') subtotal += Number(tx.Importo) || 0;
-                if (tx.Tipo === 'Uscita') subtotal -= Number(tx.Importo) || 0;
-            }
-            document.getElementById('movimenti-count').textContent = `${filtered.length} movimenti trovati`;
-            document.getElementById('movimenti-subtotal').textContent = `Bilancio filtro: ${formatCurrency(subtotal)}`;
+            const sub = rows.reduce((s, t) => s + (t.Tipo === 'Entrata' ? Number(t.Importo || 0) : t.Tipo === 'Uscita' ? -Number(t.Importo || 0) : 0), 0);
+            document.getElementById('movimenti-count').textContent = `${rows.length} movimenti trovati`;
+            document.getElementById('movimenti-subtotal').textContent = `Bilancio filtro: ${formatCurrency(sub)}`;
 
-            if (!filtered.length) {
-                listEl.innerHTML = '<p class="text-sm text-slate-400 text-center py-8">Nessun movimento trovato.</p>';
-                return;
-            }
-
-            listEl.innerHTML = filtered.map(tx => {
+            const el = document.getElementById('movimenti-list');
+            if (!rows.length) { el.innerHTML = '<p class="text-sm text-slate-400 text-center py-8">Nessun movimento trovato.</p>'; return; }
+            el.innerHTML = rows.map(tx => {
                 const isTr = tx.Tipo === 'Trasferimento';
-                const color = tx.Tipo === 'Entrata' ? 'text-emerald-600' : (tx.Tipo === 'Uscita' ? 'text-rose-600' : 'text-blue-600');
-                const sign = tx.Tipo === 'Entrata' ? '+' : (tx.Tipo === 'Uscita' ? '-' : '');
-                const contoLabel = displayAccountName(tx.Conto);
-                const destLabel = displayAccountName(tx.ContoDest);
-                const title = isTr ? `Trasferimento ${contoLabel} → ${destLabel}` : (tx.Categoria || 'Movimento');
-                return `
-                    <div class="py-3.5 flex items-center justify-between gap-3">
-                        <div class="min-w-0 flex-1">
-                            <div class="flex items-center gap-2 flex-wrap">
-                                <p class="font-semibold text-slate-900 text-sm truncate">${title}</p>
-                                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${contoLabel}</span>
-                            </div>
-                            <p class="text-xs text-slate-400 mt-0.5 truncate">${formatDateIT(tx.Data)}${tx.Descrizione ? ` • ${tx.Descrizione}` : ''}</p>
-                        </div>
-                        <div class="flex items-center gap-1.5 shrink-0">
-                            <span class="font-bold text-sm ${color} mr-1">${sign}${formatCurrency(tx.Importo)}</span>
-                            <button type="button" onclick="openEditTransactionModal(${JSON.stringify(tx.Id)})" title="Modifica" class="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
-                                <i data-lucide="pencil" class="w-4 h-4"></i>
-                            </button>
-                            <button type="button" onclick="openDeleteModal(${JSON.stringify(tx.Id)})" title="Elimina" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors">
-                                <i data-lucide="trash-2" class="w-4 h-4"></i>
-                            </button>
-                        </div>
+                const color = tx.Tipo === 'Entrata' ? 'text-emerald-600' : tx.Tipo === 'Uscita' ? 'text-rose-600' : 'text-blue-600';
+                const sign = tx.Tipo === 'Entrata' ? '+' : tx.Tipo === 'Uscita' ? '-' : '';
+                const title = isTr ? `Trasferimento ${displayAccountName(tx.Conto)} → ${displayAccountName(tx.ContoDest)}` : (tx.Categoria || 'Movimento');
+                return `<div class="py-3.5 flex items-center justify-between gap-3">
+                    <div class="min-w-0 flex-1">
+                        <p class="font-semibold text-slate-900 text-sm truncate">${title} <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 ml-1">${displayAccountName(tx.Conto)}</span></p>
+                        <p class="text-xs text-slate-400 truncate">${formatDateIT(tx.Data)}${tx.Descrizione ? ` • ${tx.Descrizione}` : ''}</p>
                     </div>
-                `;
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <span class="font-bold text-sm ${color}">${sign}${formatCurrency(tx.Importo)}</span>
+                        <button type="button" onclick="openEditTransactionModal(${tx.Id})" class="p-1.5 text-slate-400 hover:text-blue-600 rounded-lg"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                        <button type="button" onclick="openDeleteModal(${tx.Id})" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    </div>
+                </div>`;
             }).join('');
             safeIcons();
         }
 
-        // ======================== CRUD MOVIMENTI ========================
-        function populateCategoriesForSelect(selectId, tipo, selectedVal = '') {
-            const sel = document.getElementById(selectId);
-            if (!sel) return;
+        function populateCategoriesForSelect(id, tipo, val = '') {
             const list = tipo === 'Entrata' ? CATEGORIES_ENTRATA : CATEGORIES_SPESA;
+            const sel = document.getElementById(id);
             sel.innerHTML = list.map(c => `<option value="${c}">${c}</option>`).join('');
-            if (selectedVal && list.includes(selectedVal)) sel.value = selectedVal;
+            if (val && list.includes(val)) sel.value = val;
         }
 
         function setTxType(tipo) {
             document.getElementById('tx-tipo').value = tipo;
-            document.querySelectorAll('.tx-type-btn').forEach(btn => {
-                const active = btn.dataset.txType === tipo;
-                const activeColor = tipo === 'Entrata' ? 'text-emerald-600' : (tipo === 'Uscita' ? 'text-rose-600' : 'text-blue-600');
-                btn.className = `tx-type-btn py-2 rounded-lg text-xs font-semibold ${active ? `bg-white ${activeColor} shadow-sm` : 'text-slate-600'}`;
-            });
             document.getElementById('tx-dest-wrap').classList.toggle('hidden', tipo !== 'Trasferimento');
             document.getElementById('tx-cat-wrap').classList.toggle('hidden', tipo === 'Trasferimento');
             if (tipo !== 'Trasferimento') populateCategoriesForSelect('tx-categoria', tipo);
@@ -1193,18 +822,12 @@
         function openNewModal() {
             document.getElementById('tx-edit-id').value = '';
             document.getElementById('tx-modal-title').textContent = 'Nuovo movimento';
-            document.getElementById('tx-submit-btn').textContent = 'Salva movimento';
             document.getElementById('tx-importo').value = '';
             document.getElementById('tx-descrizione').value = '';
-            document.getElementById('tx-conto').value = 'Banca';
-            document.getElementById('tx-conto-dest').value = 'Risparmi';
-            const now = new Date();
-            now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+            const now = new Date(); now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
             document.getElementById('tx-data').value = now.toISOString().slice(0, 16);
             setTxType('Uscita');
-            const modal = document.getElementById('tx-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
+            const m = document.getElementById('tx-modal'); m.classList.remove('hidden'); m.classList.add('flex');
         }
 
         function openEditTransactionModal(id) {
@@ -1212,220 +835,103 @@
             if (!tx) return;
             document.getElementById('tx-edit-id').value = tx.Id;
             document.getElementById('tx-modal-title').textContent = 'Modifica movimento';
-            document.getElementById('tx-submit-btn').textContent = 'Aggiorna movimento';
             document.getElementById('tx-importo').value = tx.Importo;
             document.getElementById('tx-descrizione').value = tx.Descrizione || '';
-            document.getElementById('tx-conto').value = tx.Conto || 'Banca';
+            document.getElementById('tx-conto').value = tx.Conto;
             document.getElementById('tx-conto-dest').value = tx.ContoDest || 'Risparmi';
-            const d = new Date(tx.Data);
-            if (!isNaN(d.getTime())) {
-                d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
-                document.getElementById('tx-data').value = d.toISOString().slice(0, 16);
-            }
-            setTxType(tx.Tipo || 'Uscita');
+            const d = new Date(tx.Data); d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+            document.getElementById('tx-data').value = d.toISOString().slice(0, 16);
+            setTxType(tx.Tipo);
             if (tx.Tipo !== 'Trasferimento') populateCategoriesForSelect('tx-categoria', tx.Tipo, tx.Categoria);
-            const modal = document.getElementById('tx-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
+            const m = document.getElementById('tx-modal'); m.classList.remove('hidden'); m.classList.add('flex');
         }
 
-        function closeTxModal() {
-            const modal = document.getElementById('tx-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
+        function closeTxModal() { const m = document.getElementById('tx-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
 
         async function submitTransactionForm(e) {
             e.preventDefault();
+            if (!currentUser) return;
             const editId = document.getElementById('tx-edit-id').value;
             const tipo = document.getElementById('tx-tipo').value;
             const payload = {
-                Data: new Date(document.getElementById('tx-data').value).toISOString(),
-                Importo: parseFloat(document.getElementById('tx-importo').value) || 0,
-                Tipo: tipo,
-                Categoria: tipo === 'Trasferimento' ? '' : document.getElementById('tx-categoria').value,
-                Conto: document.getElementById('tx-conto').value,
-                ContoDest: tipo === 'Trasferimento' ? document.getElementById('tx-conto-dest').value : '',
-                Descrizione: document.getElementById('tx-descrizione').value.trim()
+                user_id: currentUser.id,
+                data: new Date(document.getElementById('tx-data').value).toISOString(),
+                importo: parseFloat(document.getElementById('tx-importo').value) || 0,
+                tipo,
+                categoria: tipo === 'Trasferimento' ? '' : document.getElementById('tx-categoria').value,
+                conto: document.getElementById('tx-conto').value,
+                conto_dest: tipo === 'Trasferimento' ? document.getElementById('tx-conto-dest').value : '',
+                descrizione: document.getElementById('tx-descrizione').value.trim()
             };
-
             if (editId) {
-                const idx = transactions.findIndex(t => String(t.Id) === String(editId));
-                if (idx !== -1) {
-                    transactions[idx] = { ...transactions[idx], ...payload };
-                    if (supabaseClient) {
-                        await supabaseClient.from('movimenti').update({
-                            data: payload.Data,
-                            importo: payload.Importo,
-                            tipo: payload.Tipo,
-                            categoria: payload.Categoria,
-                            conto: payload.Conto,
-                            conto_dest: payload.ContoDest,
-                            descrizione: payload.Descrizione
-                        }).eq('id', editId);
-                    }
-                    showToast('Movimento aggiornato');
-                }
+                const { error } = await supabaseClient.from('movimenti').update(payload).eq('id', editId).eq('user_id', currentUser.id);
+                if (error) { showToast(error.message, 'error'); return; }
+                showToast('Movimento aggiornato');
             } else {
-                const newTx = { Id: Date.now(), ...payload };
-                if (supabaseClient) {
-                    const { data } = await supabaseClient.from('movimenti').insert([{
-                        data: payload.Data,
-                        importo: payload.Importo,
-                        tipo: payload.Tipo,
-                        categoria: payload.Categoria,
-                        conto: payload.Conto,
-                        conto_dest: payload.ContoDest,
-                        descrizione: payload.Descrizione
-                    }]).select();
-                    if (data && data[0]?.id) newTx.Id = data[0].id;
-                }
-                transactions.unshift(newTx);
+                const { error } = await supabaseClient.from('movimenti').insert([payload]);
+                if (error) { showToast(error.message, 'error'); return; }
                 showToast('Movimento salvato');
             }
-            persistData();
             closeTxModal();
-            refreshAll();
+            await syncFromSupabase(true);
         }
 
         function openDeleteModal(id) {
             pendingDeleteTxId = id;
-            const tx = transactions.find(t => String(t.Id) === String(id));
-            const txt = document.getElementById('delete-confirm-text');
-            if (txt && tx) {
-                txt.textContent = `Eliminare "${tx.Descrizione || tx.Categoria || tx.Tipo}" di ${formatCurrency(tx.Importo)}?`;
-            }
-            const modal = document.getElementById('delete-confirm-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
+            const m = document.getElementById('delete-confirm-modal'); m.classList.remove('hidden'); m.classList.add('flex');
         }
-
         function closeDeleteModal() {
             pendingDeleteTxId = null;
-            const modal = document.getElementById('delete-confirm-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
+            const m = document.getElementById('delete-confirm-modal'); m.classList.add('hidden'); m.classList.remove('flex');
         }
-
         async function confirmDeleteTransaction() {
-            if (pendingDeleteTxId === null) return;
-            const id = pendingDeleteTxId;
-            transactions = transactions.filter(t => String(t.Id) !== String(id));
-            if (supabaseClient) {
-                await supabaseClient.from('movimenti').delete().eq('id', id);
-            }
-            persistData();
+            if (!pendingDeleteTxId || !currentUser) return;
+            await supabaseClient.from('movimenti').delete().eq('id', pendingDeleteTxId).eq('user_id', currentUser.id);
             closeDeleteModal();
-            refreshAll();
+            await syncFromSupabase(true);
             showToast('Movimento eliminato');
         }
 
-        // ======================== MOVIMENTI RICORRENTI (COMPATTI) ========================
         function setRecType(tipo) {
             document.getElementById('rec-tipo').value = tipo;
-            document.querySelectorAll('.rec-type-btn').forEach(btn => {
-                const active = btn.dataset.recType === tipo;
-                const activeColor = tipo === 'Entrata' ? 'text-emerald-600' : (tipo === 'Uscita' ? 'text-rose-600' : 'text-blue-600');
-                btn.className = `rec-type-btn py-2 rounded-lg text-xs font-semibold ${active ? `bg-white ${activeColor} shadow-sm` : 'text-slate-600'}`;
-            });
             document.getElementById('rec-dest-wrap').classList.toggle('hidden', tipo !== 'Trasferimento');
             document.getElementById('rec-cat-wrap').classList.toggle('hidden', tipo === 'Trasferimento');
             if (tipo !== 'Trasferimento') populateCategoriesForSelect('rec-categoria', tipo);
         }
-
         function openRecurringModal() {
             document.getElementById('rec-edit-id').value = '';
-            document.getElementById('rec-modal-title').textContent = 'Nuovo movimento ricorrente';
-            document.getElementById('rec-submit-btn').textContent = 'Salva ricorrente';
             document.getElementById('rec-importo').value = '';
             document.getElementById('rec-descrizione').value = '';
-            document.getElementById('rec-frequenza').value = 'monthly';
             document.getElementById('rec-next-date').value = new Date().toISOString().slice(0, 10);
-            document.getElementById('rec-conto').value = 'Banca';
-            document.getElementById('rec-conto-dest').value = 'Risparmi';
             document.getElementById('rec-attivo').checked = true;
             setRecType('Uscita');
-            const modal = document.getElementById('recurring-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
+            const m = document.getElementById('recurring-modal'); m.classList.remove('hidden'); m.classList.add('flex');
         }
+        function closeRecurringModal() { const m = document.getElementById('recurring-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
 
-        function openEditRecurringModal(id) {
-            const rec = recurringRules.find(r => String(r.id) === String(id));
-            if (!rec) return;
-            document.getElementById('rec-edit-id').value = rec.id;
-            document.getElementById('rec-modal-title').textContent = 'Modifica movimento ricorrente';
-            document.getElementById('rec-submit-btn').textContent = 'Aggiorna ricorrente';
-            document.getElementById('rec-importo').value = rec.importo;
-            document.getElementById('rec-descrizione').value = rec.descrizione || '';
-            document.getElementById('rec-frequenza').value = rec.frequenza || 'monthly';
-            document.getElementById('rec-next-date').value = rec.nextDate || new Date().toISOString().slice(0, 10);
-            document.getElementById('rec-conto').value = rec.conto || 'Banca';
-            document.getElementById('rec-conto-dest').value = rec.contoDest || 'Risparmi';
-            document.getElementById('rec-attivo').checked = rec.attivo !== false;
-            setRecType(rec.tipo || 'Uscita');
-            if (rec.tipo !== 'Trasferimento') populateCategoriesForSelect('rec-categoria', rec.tipo, rec.categoria);
-            const modal = document.getElementById('recurring-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeRecurringModal() {
-            const modal = document.getElementById('recurring-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function submitRecurringForm(e) {
+        async function submitRecurringForm(e) {
             e.preventDefault();
+            if (!currentUser) return;
             const editId = document.getElementById('rec-edit-id').value;
             const tipo = document.getElementById('rec-tipo').value;
-            const payload = {
+            const row = {
+                id: editId || `rec_${Date.now()}`,
+                user_id: currentUser.id,
                 tipo,
                 importo: parseFloat(document.getElementById('rec-importo').value) || 0,
                 frequenza: document.getElementById('rec-frequenza').value,
-                nextDate: document.getElementById('rec-next-date').value,
+                next_date: document.getElementById('rec-next-date').value,
                 conto: document.getElementById('rec-conto').value,
-                contoDest: tipo === 'Trasferimento' ? document.getElementById('rec-conto-dest').value : '',
+                conto_dest: tipo === 'Trasferimento' ? document.getElementById('rec-conto-dest').value : '',
                 categoria: tipo === 'Trasferimento' ? '' : document.getElementById('rec-categoria').value,
                 descrizione: document.getElementById('rec-descrizione').value.trim(),
                 attivo: document.getElementById('rec-attivo').checked
             };
-            if (editId) {
-                const idx = recurringRules.findIndex(r => String(r.id) === String(editId));
-                if (idx !== -1) {
-                    recurringRules[idx] = { ...recurringRules[idx], ...payload, synced: false };
-                    upsertRecurringToSupabase(recurringRules[idx]);
-                }
-                showToast('Ricorrente aggiornato');
-            } else {
-                const newRec = { id: `rec_${Date.now()}`, ...payload };
-                recurringRules.push(newRec);
-                upsertRecurringToSupabase(newRec);
-                showToast('Ricorrente aggiunto');
-            }
-            persistData();
+            const { error } = await supabaseClient.from('movimenti_ricorrenti').upsert([row], { onConflict: 'id' });
+            if (error) { showToast(error.message, 'error'); return; }
             closeRecurringModal();
-            renderRecurringList();
-        }
-
-        function toggleRecurringActive(id) {
-            const rec = recurringRules.find(r => String(r.id) === String(id));
-            if (!rec) return;
-            rec.attivo = !(rec.attivo !== false);
-            rec.synced = false;
-            persistData();
-            upsertRecurringToSupabase(rec);
-            renderRecurringList();
-            showToast(rec.attivo ? 'Ricorrente riattivato' : 'Ricorrente in pausa');
-        }
-
-        function deleteRecurring(id) {
-            recurringRules = recurringRules.filter(r => String(r.id) !== String(id));
-            persistData();
-            deleteRecurringFromSupabase(id);
-            renderRecurringList();
-            showToast('Ricorrente rimosso');
+            await syncFromSupabase(true);
+            showToast('Ricorrente salvato');
         }
 
         function advanceDate(dateStr, freq) {
@@ -1436,255 +942,91 @@
             return d.toISOString().slice(0, 10);
         }
 
-        async function upsertRecurringToSupabase(rec) {
-            if (!supabaseClient || !rec) return false;
-            try {
-                const row = {
-                    id: String(rec.id),
-                    tipo: rec.tipo,
-                    importo: Number(rec.importo) || 0,
-                    frequenza: rec.frequenza || 'monthly',
-                    next_date: rec.nextDate,
-                    conto: rec.conto || 'Banca',
-                    conto_dest: rec.contoDest || '',
-                    categoria: rec.categoria || '',
-                    descrizione: rec.descrizione || '',
-                    attivo: rec.attivo !== false
-                };
-                const { error } = await supabaseClient.from('movimenti_ricorrenti').upsert([row], { onConflict: 'id' });
-                if (error) {
-                    console.warn('Supabase recurring upsert warning:', error.message);
-                    showToast(`Errore ricorrenti Supabase: ${error.message}`, 'error');
-                    rec.synced = false;
-                    persistData();
-                    return false;
-                }
-                rec.synced = true;
-                persistData();
-                return true;
-            } catch (e) {
-                console.warn('Supabase recurring upsert error:', e);
-                rec.synced = false;
-                persistData();
-                return false;
-            }
-        }
-
-        async function deleteRecurringFromSupabase(id) {
-            if (!supabaseClient) return;
-            try {
-                const { error } = await supabaseClient.from('movimenti_ricorrenti').delete().eq('id', String(id));
-                if (error) console.warn('Supabase recurring delete warning:', error.message);
-            } catch (e) {
-                console.warn('Supabase recurring delete error:', e);
-            }
-        }
-
-        async function syncRecurringFromSupabase() {
-            if (!supabaseClient) return;
-            try {
-                const { data, error } = await supabaseClient
-                    .from('movimenti_ricorrenti')
-                    .select('*')
-                    .order('next_date', { ascending: true });
-                if (error) {
-                    console.warn('Tabella movimenti_ricorrenti non trovata su Supabase:', error.message);
-                    return;
-                }
-                if (Array.isArray(data)) {
-                    const cloudRules = data.map(r => ({
-                        id: String(r.id),
-                        tipo: r.tipo || 'Uscita',
-                        importo: Number(r.importo) || 0,
-                        frequenza: r.frequenza || 'monthly',
-                        nextDate: r.next_date || new Date().toISOString().slice(0, 10),
-                        conto: r.conto || 'Banca',
-                        contoDest: r.conto_dest || '',
-                        categoria: r.categoria || '',
-                        descrizione: r.descrizione || '',
-                        attivo: r.attivo !== false,
-                        synced: true
-                    }));
-                    // Carica le regole locali non ancora salvate sul cloud, senza perderle
-                    const pending = recurringRules.filter(r => r.synced !== true);
-                    for (const rec of pending) {
-                        await upsertRecurringToSupabase(rec);
-                    }
-                    const pendingIds = new Set(pending.map(r => String(r.id)));
-                    recurringRules = [...cloudRules.filter(r => !pendingIds.has(r.id)), ...pending];
-                    persistData();
-                    renderRecurringList();
-                }
-            } catch (e) {
-                console.warn('Supabase recurring sync error:', e);
-            }
-        }
-
         async function processRecurringTransactions(silent = true) {
+            if (!currentUser) return;
             const today = new Date().toISOString().slice(0, 10);
             let added = 0;
-            const touchedRules = [];
             for (const rec of recurringRules) {
                 if (rec.attivo === false) continue;
-                let ruleChanged = false;
+                let changed = false;
                 while (rec.nextDate && rec.nextDate <= today) {
-                    const newTx = {
-                        Id: Date.now() + added,
-                        Data: `${rec.nextDate}T09:00:00`,
-                        Importo: Number(rec.importo) || 0,
-                        Tipo: rec.tipo,
-                        Categoria: rec.categoria || '',
-                        Conto: rec.conto || 'Banca',
-                        ContoDest: rec.contoDest || '',
-                        Descrizione: rec.descrizione ? `${rec.descrizione} (ricorrente)` : 'Movimento ricorrente'
-                    };
-                    if (supabaseClient) {
-                        try {
-                            const { data } = await supabaseClient.from('movimenti').insert([{
-                                data: newTx.Data,
-                                importo: newTx.Importo,
-                                tipo: newTx.Tipo,
-                                categoria: newTx.Categoria,
-                                conto: newTx.Conto,
-                                conto_dest: newTx.ContoDest,
-                                descrizione: newTx.Descrizione
-                            }]).select();
-                            if (data && data[0]?.id) newTx.Id = data[0].id;
-                        } catch (e) {
-                            console.warn('Supabase recurring tx insert error:', e);
-                        }
-                    }
-                    transactions.unshift(newTx);
+                    await supabaseClient.from('movimenti').insert([{
+                        user_id: currentUser.id,
+                        data: `${rec.nextDate}T09:00:00`,
+                        importo: rec.importo,
+                        tipo: rec.tipo,
+                        categoria: rec.categoria || '',
+                        conto: rec.conto,
+                        conto_dest: rec.contoDest || '',
+                        descrizione: rec.descrizione ? `${rec.descrizione} (ricorrente)` : 'Movimento ricorrente'
+                    }]);
                     rec.nextDate = advanceDate(rec.nextDate, rec.frequenza);
                     added++;
-                    ruleChanged = true;
+                    changed = true;
                 }
-                if (ruleChanged) touchedRules.push(rec);
-            }
-            for (const r of touchedRules) {
-                await upsertRecurringToSupabase(r);
+                if (changed) {
+                    await supabaseClient.from('movimenti_ricorrenti').update({ next_date: rec.nextDate }).eq('id', rec.id).eq('user_id', currentUser.id);
+                }
             }
             if (added > 0) {
-                persistData();
-                refreshAll();
+                await syncFromSupabase(true);
                 showToast(`Applicati ${added} movimenti ricorrenti`);
             } else if (!silent) {
-                showToast('Nessuna occorrenza matura da applicare');
+                showToast('Nessuna occorrenza matura');
             }
+        }
+
+        async function deleteRecurring(id) {
+            await supabaseClient.from('movimenti_ricorrenti').delete().eq('id', id).eq('user_id', currentUser.id);
+            await syncFromSupabase(true);
+            showToast('Ricorrente rimosso');
         }
 
         function renderRecurringList() {
-            const container = document.getElementById('recurring-list');
-            if (!container) return;
-            if (!recurringRules.length) {
-                container.innerHTML = '<p class="text-sm text-slate-400 text-center py-8">Nessun movimento ricorrente impostato.</p>';
-                return;
-            }
-            const freqLabel = { weekly: 'Settimanale', monthly: 'Mensile', yearly: 'Annuale' };
-            container.innerHTML = recurringRules.map(rec => {
-                const isTr = rec.tipo === 'Trasferimento';
-                const isActive = rec.attivo !== false;
-                const contoLabel = displayAccountName(rec.conto);
-                const destLabel = displayAccountName(rec.contoDest);
-                const title = rec.descrizione || (isTr ? `${contoLabel} → ${destLabel}` : (rec.categoria || 'Ricorrente'));
-                const amtColor = rec.tipo === 'Entrata' ? 'text-emerald-600' : (rec.tipo === 'Uscita' ? 'text-rose-600' : 'text-blue-600');
-                const sign = rec.tipo === 'Entrata' ? '+' : (rec.tipo === 'Uscita' ? '-' : '');
-                return `
-                    <div class="py-2.5 flex items-center justify-between gap-2 ${isActive ? '' : 'opacity-60'}">
-                        <div class="min-w-0 flex-1">
-                            <div class="flex items-center gap-1.5 min-w-0">
-                                <p class="font-semibold text-slate-900 text-sm truncate">${title}</p>
-                                <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 shrink-0">${freqLabel[rec.frequenza] || 'Mensile'}</span>
-                                ${isActive ? '' : '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600 shrink-0">Pausa</span>'}
-                            </div>
-                            <p class="text-[11px] text-slate-400 truncate mt-0.5">${formatDateIT(rec.nextDate)} • ${contoLabel}${isTr ? ` → ${destLabel}` : ` • ${rec.categoria || 'Altro'}`}</p>
-                        </div>
-                        <div class="flex items-center gap-1 shrink-0">
-                            <span class="font-bold text-xs sm:text-sm ${amtColor} mr-0.5">${sign}${formatCurrency(rec.importo)}</span>
-                            <button type="button" onclick="toggleRecurringActive('${rec.id}')" title="${isActive ? 'Metti in pausa' : 'Riattiva'}" class="p-1 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors">
-                                <i data-lucide="${isActive ? 'pause-circle' : 'play-circle'}" class="w-4 h-4"></i>
-                            </button>
-                            <button type="button" onclick="openEditRecurringModal('${rec.id}')" title="Modifica ricorrente" class="p-1 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
-                                <i data-lucide="pencil" class="w-4 h-4"></i>
-                            </button>
-                            <button type="button" onclick="deleteRecurring('${rec.id}')" title="Annulla ricorrente" class="p-1 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors">
-                                <i data-lucide="trash-2" class="w-4 h-4"></i>
-                            </button>
-                        </div>
-                    </div>
-                `;
-            }).join('');
+            const el = document.getElementById('recurring-list');
+            if (!recurringRules.length) { el.innerHTML = '<p class="text-sm text-slate-400 text-center py-8">Nessun movimento ricorrente.</p>'; return; }
+            el.innerHTML = recurringRules.map(rec => `<div class="py-3 flex items-center justify-between gap-2">
+                <div><p class="font-semibold text-sm text-slate-900">${rec.descrizione || rec.categoria || 'Ricorrente'}</p><p class="text-xs text-slate-400">${formatDateIT(rec.nextDate)} • ${rec.frequenza} • ${displayAccountName(rec.conto)}</p></div>
+                <div class="flex items-center gap-2"><span class="font-bold text-sm">${formatCurrency(rec.importo)}</span><button type="button" onclick="deleteRecurring('${rec.id}')" class="p-1.5 text-slate-400 hover:text-rose-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div>
+            </div>`).join('');
             safeIcons();
         }
 
-        // ======================== STATISTICHE ========================
-        // ======================== GRAFICI ========================
         const dayKey = d => { const x = new Date(d); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
         const shortDay = k => new Date(`${k}T12:00:00`).toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit' });
         const sum = a => a.reduce((s, v) => s + v, 0);
         const eur0 = v => new Intl.NumberFormat('it-IT', { maximumFractionDigits: 0 }).format(v) + ' €';
-
-        function lastDays(n) {
-            const t = new Date(); t.setHours(12, 0, 0, 0);
-            return Array.from({ length: n }, (_, i) => { const d = new Date(t); d.setDate(t.getDate() - n + 1 + i); return dayKey(d); });
-        }
-
-        // Saldo per conto a fine giornata
+        function lastDays(n) { const t = new Date(); t.setHours(12, 0, 0, 0); return Array.from({ length: n }, (_, i) => { const d = new Date(t); d.setDate(t.getDate() - n + 1 + i); return dayKey(d); }); }
         function balancesAt(days) {
-            const bal = {};
-            for (const a of ['Banca', 'Contanti', 'Risparmi']) bal[a] = Number(initialBalances[a]) || 0;
+            const bal = { Banca: Number(initialBalances.Banca) || 0, Contanti: Number(initialBalances.Contanti) || 0, Risparmi: Number(initialBalances.Risparmi) || 0 };
             const tx = [...transactions].sort((a, b) => new Date(a.Data) - new Date(b.Data));
             let i = 0;
             return days.map(day => {
                 for (; i < tx.length && dayKey(tx[i].Data) <= day; i++) {
                     const t = tx[i], v = Number(t.Importo) || 0;
-                    if (t.Tipo === 'Entrata') bal[t.Conto] += v;
-                    else bal[t.Conto] -= v;
+                    if (t.Tipo === 'Entrata') bal[t.Conto] += v; else bal[t.Conto] -= v;
                     if (t.Tipo === 'Trasferimento') bal[t.ContoDest] += v;
                 }
                 return { ...bal };
             });
         }
-
         function drawChart(key, id, config) {
             const canvas = document.getElementById(id);
             if (!canvas || !window.Chart) return;
             if (charts[key]) charts[key].destroy();
-            const o = config.options = config.options || {};
-            Object.assign(o, { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false } });
-            o.plugins = { legend: { labels: { boxWidth: 10, font: { size: 11 } } }, ...o.plugins };
+            config.options = { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, ...(config.options || {}) };
             charts[key] = new Chart(canvas.getContext('2d'), config);
         }
-
-        const line = (label, data, color, extra = {}) => ({ type: 'line', label, data, borderColor: color, backgroundColor: color + '22', borderWidth: 2, pointRadius: 0, tension: 0, ...extra });
-        const bar = (label, data, color, extra = {}) => ({ type: 'bar', label, data, backgroundColor: color, borderRadius: 3, ...extra });
-        const eurAxis = (extra = {}) => ({ ticks: { callback: v => eur0(v) }, grid: { color: '#E2E8F0' }, ...extra });
-
         function renderHomeTrendChart() {
             const days = lastDays(30);
             const totals = balancesAt(days).map(b => b.Banca + b.Contanti + b.Risparmi);
-            const flow = (type, d) => sum(transactions.filter(t => t.Tipo === type && dayKey(t.Data) === d).map(t => Number(t.Importo) || 0));
-            const color = (a, b) => b > a ? '#10B981' : b < a ? '#F43F5E' : '#94A3B8';
-            const dot = totals.map((v, i) => color(i ? totals[i - 1] : v, v));
             drawChart('homeTrend', 'homeTrendChart', {
                 type: 'line',
-                data: { labels: days.map(shortDay), datasets: [line('Patrimonio', totals, '#94A3B8', {
-                    borderWidth: 3, pointRadius: 3.5, pointHoverRadius: 6, pointBackgroundColor: dot, pointBorderColor: dot,
-                    segment: { borderColor: c => color(c.p0.parsed.y, c.p1.parsed.y) }
-                })] },
-                options: {
-                    plugins: { legend: { display: false }, tooltip: { callbacks: {
-                        label: c => `Patrimonio: ${formatCurrency(c.parsed.y)}`,
-                        afterLabel: c => [`Entrate: ${formatCurrency(flow('Entrata', days[c.dataIndex]))}`, `Uscite: ${formatCurrency(flow('Uscita', days[c.dataIndex]))}`]
-                    } } },
-                    scales: { x: { grid: { display: false }, ticks: { maxRotation: 0, maxTicksLimit: 8 } }, y: eurAxis({ grace: '10%' }) }
-                }
+                data: { labels: days.map(shortDay), datasets: [{ label: 'Patrimonio', data: totals, borderColor: '#2563EB', borderWidth: 3, pointRadius: 2.5, tension: 0 }] },
+                options: { plugins: { legend: { display: false } }, scales: { y: { ticks: { callback: v => eur0(v) } } } }
             });
         }
-
-        let statsMonths = 6;
         function setStatsRange(n) { statsMonths = n; renderStats(); }
-
         function renderStats() {
             const now = new Date(), today = dayKey(now);
             const past = transactions.filter(t => dayKey(t.Data) <= today);
@@ -1693,470 +1035,125 @@
             const from = start > first ? start : first;
             const tx = past.filter(t => dayKey(t.Data) >= from);
             const out = tx.filter(t => t.Tipo === 'Uscita');
-            const total = list => sum(list.map(t => Number(t.Importo) || 0));
-            const inc = total(tx.filter(t => t.Tipo === 'Entrata')), exp = total(out);
-            const nDays = Math.round((new Date(`${today}T12:00`) - new Date(`${from}T12:00`)) / 864e5) + 1;
-            const values = out.map(t => Number(t.Importo) || 0).sort((a, b) => a - b);
-            const median = values.length ? (values[Math.floor((values.length - 1) / 2)] + values[Math.ceil((values.length - 1) / 2)]) / 2 : 0;
-            const days = lastDays(nDays), bals = balancesAt(days), last = bals[bals.length - 1];
-            const wealth = last.Banca + last.Contanti + last.Risparmi;
-
-            document.querySelectorAll('[data-range]').forEach(b => {
-                const on = Number(b.dataset.range) === statsMonths;
-                b.className = `px-3 py-1.5 rounded-lg text-xs font-semibold ${on ? 'bg-slate-900 text-white' : 'text-slate-600'}`;
-            });
+            const inc = sum(tx.filter(t => t.Tipo === 'Entrata').map(t => Number(t.Importo) || 0));
+            const exp = sum(out.map(t => Number(t.Importo) || 0));
             document.getElementById('stats-kpi').innerHTML = [
-                ['Entrate', formatCurrency(inc)], ['Uscite', formatCurrency(exp)], ['Saldo netto', formatCurrency(inc - exp)],
-                ['Tasso di risparmio', inc ? `${((inc - exp) / inc * 100).toFixed(1)}%` : 'n.d.'],
-                ['Spesa media al giorno', formatCurrency(exp / nDays)], ['Spesa mediana', formatCurrency(median)],
-                ['Numero di uscite', out.length], ['Autonomia', exp ? `${(wealth / (exp / nDays * 30.44)).toFixed(1)} mesi` : 'n.d.']
-            ].map(([k, v]) => `<div class="bg-white p-3"><p class="text-[11px] text-slate-500">${k}</p><p class="text-base font-bold text-slate-900 tabular-nums">${v}</p></div>`).join('');
-
-            // Flussi mensili (inclusi i mesi senza movimenti)
-            const months = [...new Set(days.map(d => d.slice(0, 7)))];
-            const monthSum = (type, m) => total(tx.filter(t => t.Tipo === type && dayKey(t.Data).startsWith(m)));
-            const mi = months.map(m => monthSum('Entrata', m)), mu = months.map(m => monthSum('Uscita', m));
-            const mLabel = m => `${m.slice(5)}/${m.slice(2, 4)}`;
+                ['Entrate', formatCurrency(inc)], ['Uscite', formatCurrency(exp)], ['Saldo netto', formatCurrency(inc - exp)], ['N. uscite', out.length]
+            ].map(([k, v]) => `<div class="bg-white p-3"><p class="text-[11px] text-slate-500">${k}</p><p class="text-base font-bold text-slate-900">${v}</p></div>`).join('');
+            const months = [...new Set(tx.map(t => toMonthKey(t.Data)).filter(Boolean))].sort();
             drawChart('statsBar', 'statsBarChart', {
-                data: { labels: months.map(mLabel), datasets: [
-                    line('Netto', mi.map((v, i) => v - mu[i]), '#0F172A', { pointRadius: 3 }),
-                    bar('Entrate', mi, '#10B981'), bar('Uscite', mu, '#F43F5E')
-                ] },
-                options: { scales: { y: eurAxis() } }
+                type: 'bar',
+                data: { labels: months, datasets: [
+                    { label: 'Entrate', data: months.map(m => sum(tx.filter(t => toMonthKey(t.Data) === m && t.Tipo === 'Entrata').map(t => Number(t.Importo) || 0))), backgroundColor: '#10B981' },
+                    { label: 'Uscite', data: months.map(m => sum(tx.filter(t => toMonthKey(t.Data) === m && t.Tipo === 'Uscita').map(t => Number(t.Importo) || 0))), backgroundColor: '#F43F5E' }
+                ] }
             });
-
-            // Spesa cumulata: mese corrente, precedente e media dei 3 precedenti
-            const cumulative = offset => {
-                const m = dayKey(new Date(now.getFullYear(), now.getMonth() - offset, 1)).slice(0, 7);
-                let run = 0;
-                return Array.from({ length: 31 }, (_, i) => {
-                    const key = `${m}-${String(i + 1).padStart(2, '0')}`;
-                    run += total(past.filter(t => t.Tipo === 'Uscita' && dayKey(t.Data) === key));
-                    return offset === 0 && key > today ? null : run;
-                });
-            };
-            const prev = [1, 2, 3].filter(o => dayKey(new Date(now.getFullYear(), now.getMonth() - o + 1, 0)) >= first).map(cumulative);
-            const paceSets = [line('Mese corrente', cumulative(0), '#2563EB', { borderWidth: 3 })];
-            if (prev.length) paceSets.push(line('Mese precedente', prev[0], '#94A3B8'),
-                line(`Media ultimi ${prev.length} mesi`, prev[0].map((_, i) => sum(prev.map(p => p[i])) / prev.length), '#F59E0B', { borderDash: [5, 4] }));
-            drawChart('statsPace', 'statsPaceChart', { type: 'line', data: { labels: Array.from({ length: 31 }, (_, i) => i + 1), datasets: paceSets }, options: { scales: { y: eurAxis() } } });
-
-            // Pareto delle categorie
             const cats = {};
-            out.forEach(t => (cats[t.Categoria || 'Altro'] ||= []).push(t));
-            const rows = Object.entries(cats).map(([name, l]) => ({ name, l, tot: total(l) })).sort((a, b) => b.tot - a.tot);
-            let acc = 0;
-            drawChart('statsCategory', 'statsCategoryChart', {
-                data: { labels: rows.map(r => r.name), datasets: [
-                    line('Cumulata %', rows.map(r => +((acc += r.tot) / exp * 100).toFixed(1)), '#F59E0B', { yAxisID: 'p', pointRadius: 3 }),
-                    bar('Uscite', rows.map(r => r.tot), '#2563EB')
-                ] },
-                options: { scales: { y: eurAxis(), p: { position: 'right', min: 0, max: 100, grid: { display: false }, ticks: { callback: v => v + '%' } } } }
-            });
-
-            // Matrice categoria x mese, intensità proporzionale alla spesa
-            const cell = (r, m) => total(r.l.filter(t => dayKey(t.Data).startsWith(m)));
-            const max = Math.max(1, ...rows.flatMap(r => months.map(m => cell(r, m))));
-            const td = 'px-2 py-1.5 text-right whitespace-nowrap';
-            document.getElementById('category-breakdown').innerHTML = rows.length ? `<table class="w-full text-xs tabular-nums">
-                <thead><tr class="text-slate-500 border-b border-slate-200"><th class="text-left py-1.5">Categoria</th>${months.map(m => `<th class="${td}">${mLabel(m)}</th>`).join('')}<th class="${td}">Totale</th><th class="${td}">Quota</th><th class="${td}">N.</th><th class="${td}">Media</th></tr></thead>
-                <tbody>${rows.map(r => `<tr class="border-b border-slate-100"><td class="py-1.5 pr-2 whitespace-nowrap">${r.name}</td>${months.map(m => { const v = cell(r, m); return `<td class="${td}" style="background:rgba(244,63,94,${(v / max * .45).toFixed(2)})">${v ? eur0(v) : '·'}</td>`; }).join('')}<td class="${td} font-bold">${eur0(r.tot)}</td><td class="${td}">${(r.tot / exp * 100).toFixed(1)}%</td><td class="${td}">${r.l.length}</td><td class="${td}">${eur0(r.tot / r.l.length)}</td></tr>`).join('')}</tbody></table>`
-                : '<p class="text-xs text-slate-400">Nessuna uscita nel periodo.</p>';
-
-            // Composizione del patrimonio
-            const area = (a, c) => line(displayAccountName(a), bals.map(b => b[a]), c, { fill: true, stepped: true });
-            drawChart('statsSavings', 'statsSavingsChart', {
-                type: 'line',
-                data: { labels: days.map(shortDay), datasets: [area('Banca', '#2563EB'), area('Contanti', '#10B981'), area('Risparmi', '#8B5CF6')] },
-                options: { scales: { x: { ticks: { maxTicksLimit: 10, maxRotation: 0 } }, y: eurAxis({ stacked: true }) } }
-            });
-
-            // Spesa media per giorno della settimana
-            const wd = [0, 0, 0, 0, 0, 0, 0], count = [0, 0, 0, 0, 0, 0, 0];
-            days.forEach(d => count[(new Date(`${d}T12:00`).getDay() + 6) % 7]++);
-            out.forEach(t => wd[(new Date(t.Data).getDay() + 6) % 7] += Number(t.Importo) || 0);
-            drawChart('statsWeek', 'statsWeekChart', {
-                type: 'bar',
-                data: { labels: ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'], datasets: [bar('Spesa media', wd.map((v, i) => count[i] ? v / count[i] : 0), '#6366F1')] },
-                options: { plugins: { legend: { display: false } }, scales: { y: eurAxis() } }
-            });
-
-            // Indicatori avanzati
-            const amount = t => Number(t.Importo) || 0;
-            const mean = values.length ? exp / values.length : 0;
-            const std = values.length > 1 ? Math.sqrt(sum(values.map(v => (v - mean) ** 2)) / (values.length - 1)) : 0;
-            const p90 = values.length ? values[Math.ceil(values.length * .9) - 1] : 0;
-            const shift = (key, n) => { const d = new Date(`${key}T12:00`); d.setDate(d.getDate() - n); return dayKey(d); };
-            const prevFrom = shift(from, nDays);
-            const prevExp = total(past.filter(t => t.Tipo === 'Uscita' && dayKey(t.Data) >= prevFrom && dayKey(t.Data) < from));
-            const fixed = sum(recurringRules.filter(r => r.attivo !== false && r.tipo === 'Uscita').map(r => amount({ Importo: r.importo }) * (r.frequenza === 'weekly' ? 52 / 12 : r.frequenza === 'yearly' ? 1 / 12 : 1)));
-            const monthStart = today.slice(0, 7) + '-01';
-            const spentMonth = total(past.filter(t => t.Tipo === 'Uscita' && dayKey(t.Data) >= monthStart));
-            const recentFrom = shift(today, 89) > first ? shift(today, 89) : first;
-            const recentDays = Math.round((new Date(`${today}T12:00`) - new Date(`${recentFrom}T12:00`)) / 864e5) + 1;
-            const daily = total(past.filter(t => t.Tipo === 'Uscita' && dayKey(t.Data) >= recentFrom)) / recentDays;
-            const left = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate() - now.getDate();
-            const spentDays = new Set(out.map(t => dayKey(t.Data))).size;
-            document.getElementById('stats-kpi').insertAdjacentHTML('beforeend', [
-                ['Uscite vs periodo precedente', prevExp && prevFrom >= first ? `${exp >= prevExp ? '+' : ''}${((exp / prevExp - 1) * 100).toFixed(1)}%` : 'n.d.'],
-                ['Proiezione spese fine mese', formatCurrency(spentMonth + daily * left)],
-                ['Spese fisse al mese (ricorrenti)', formatCurrency(fixed)],
-                ['Giorni senza spese', `${nDays - spentDays} su ${nDays}`],
-                ['Spesa media per uscita', formatCurrency(mean)], ['Deviazione standard (σ)', formatCurrency(std)],
-                ['90° percentile', formatCurrency(p90)], ['Patrimonio attuale', formatCurrency(wealth)]
-            ].map(([k, v]) => `<div class="bg-white p-3"><p class="text-[11px] text-slate-500">${k}</p><p class="text-base font-bold text-slate-900 tabular-nums">${v}</p></div>`).join(''));
-
-            drawChart('statsRate', 'statsRateChart', {
-                type: 'line',
-                data: { labels: months.map(mLabel), datasets: [line('Tasso di risparmio %', mi.map((v, i) => v ? +((v - mu[i]) / v * 100).toFixed(1) : null), '#10B981', { pointRadius: 4 })] },
-                options: { scales: { y: { ticks: { callback: v => v + '%' } } } }
-            });
-            const palette = ['#2563EB', '#F43F5E', '#10B981', '#F59E0B', '#8B5CF6', '#64748B'];
-            const top = rows.slice(0, 5).map(r => [r.name, r.l]);
-            if (rows.length > 5) top.push(['Resto', rows.slice(5).flatMap(r => r.l)]);
-            drawChart('statsStack', 'statsStackChart', {
-                type: 'bar',
-                data: { labels: months.map(mLabel), datasets: top.map(([name, l], i) => bar(name, months.map(m => total(l.filter(t => dayKey(t.Data).startsWith(m)))), palette[i])) },
-                options: { scales: { x: { stacked: true }, y: eurAxis({ stacked: true }) } }
-            });
-            const limits = [0, 10, 25, 50, 100, 250, 500, Infinity];
-            drawChart('statsHist', 'statsHistChart', {
-                type: 'bar',
-                data: { labels: ['≤10', '10–25', '25–50', '50–100', '100–250', '250–500', '>500'], datasets: [bar('Numero di uscite', limits.slice(1).map((hi, i) => values.filter(v => v > limits[i] && v <= hi).length), '#6366F1')] },
-                options: { plugins: { legend: { display: false } }, scales: { y: { ticks: { precision: 0 } } } }
-            });
-            const sources = {};
-            tx.filter(t => t.Tipo === 'Entrata').forEach(t => sources[t.Categoria || 'Altro'] = (sources[t.Categoria || 'Altro'] || 0) + amount(t));
-            drawChart('statsIncome', 'statsIncomeChart', {
-                type: 'doughnut',
-                data: { labels: Object.keys(sources), datasets: [{ data: Object.values(sources), backgroundColor: palette }] }
-            });
-            document.getElementById('stats-top').innerHTML = [...out].sort((a, b) => amount(b) - amount(a)).slice(0, 10).map((t, i) =>
-                `<tr class="border-b border-slate-100"><td class="py-1.5 text-slate-400">${i + 1}</td><td>${shortDay(dayKey(t.Data))}</td><td class="px-2">${t.Descrizione || t.Categoria || 'Altro'}</td><td class="text-right font-semibold">${formatCurrency(amount(t))}</td><td class="text-right text-slate-500">${(amount(t) / exp * 100).toFixed(1)}%</td></tr>`
-            ).join('') || '<tr><td class="text-slate-400">Nessuna uscita nel periodo.</td></tr>';
+            out.forEach(t => cats[t.Categoria || 'Altro'] = (cats[t.Categoria || 'Altro'] || 0) + Number(t.Importo || 0));
+            drawChart('statsCategory', 'statsCategoryChart', { type: 'bar', data: { labels: Object.keys(cats), datasets: [{ label: 'Uscite', data: Object.values(cats), backgroundColor: '#2563EB' }] } });
         }
 
-        // ======================== RIEPILOGO & PDF ========================
-        function setPdfMode(mode) {
-            pdfMode = mode;
-            document.getElementById('pdf-mode-month').className = `px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${mode === 'month' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'}`;
-            document.getElementById('pdf-mode-year').className = `px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${mode === 'year' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'}`;
-            document.getElementById('pdf-period-label').textContent = mode === 'month' ? 'Seleziona mese' : 'Seleziona anno';
-            populatePdfSelect();
-        }
-
+        function setPdfMode(mode) { pdfMode = mode; populatePdfSelect(); }
         function populatePdfSelect() {
             const sel = document.getElementById('pdf-period-select');
-            if (!sel) return;
             const months = [...new Set(transactions.map(t => toMonthKey(t.Data)).filter(Boolean))].sort().reverse();
-            const years = [...new Set(months.map(m => m.slice(0, 4)))].sort().reverse();
-            if (pdfMode === 'month') {
-                sel.innerHTML = months.map(m => `<option value="${m}">${formatMonthLabel(m)}</option>`).join('') || `<option value="${toMonthKey(new Date().toISOString())}">Mese corrente</option>`;
-            } else {
-                sel.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('') || `<option value="${new Date().getFullYear()}">${new Date().getFullYear()}</option>`;
-            }
+            sel.innerHTML = pdfMode === 'month'
+                ? months.map(m => `<option value="${m}">${formatMonthLabel(m)}</option>`).join('')
+                : [...new Set(months.map(m => m.slice(0, 4)))].map(y => `<option value="${y}">${y}</option>`).join('');
         }
-
         function renderRiepilogo() {
             populatePdfSelect();
-            const container = document.getElementById('riepilogo-cards-container');
-            if (!container) return;
             const months = [...new Set(transactions.map(t => toMonthKey(t.Data)).filter(Boolean))].sort().reverse();
-            if (!months.length) {
-                container.innerHTML = '<div class="bg-white rounded-3xl p-6 text-center text-sm text-slate-400">Nessun dato disponibile.</div>';
-                return;
-            }
-            container.innerHTML = months.map(m => {
+            document.getElementById('riepilogo-cards-container').innerHTML = months.map(m => {
                 const txs = transactions.filter(t => toMonthKey(t.Data) === m);
-                const e = txs.filter(t => t.Tipo === 'Entrata').reduce((s, t) => s + (Number(t.Importo) || 0), 0);
-                const u = txs.filter(t => t.Tipo === 'Uscita').reduce((s, t) => s + (Number(t.Importo) || 0), 0);
-                const net = e - u;
-                return `
-                    <div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100">
-                        <div class="flex items-center justify-between mb-3">
-                            <h3 class="font-bold text-slate-900 capitalize">${formatMonthLabel(m)}</h3>
-                            <span class="text-xs font-bold px-2.5 py-1 rounded-full ${net >= 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">${net >= 0 ? '+' : ''}${formatCurrency(net)}</span>
-                        </div>
-                        <div class="grid grid-cols-2 gap-3 text-xs">
-                            <div class="bg-emerald-50/60 rounded-2xl p-3">
-                                <p class="text-emerald-700 font-medium">Entrate</p>
-                                <p class="text-sm font-bold text-emerald-800">${formatCurrency(e)}</p>
-                            </div>
-                            <div class="bg-rose-50/60 rounded-2xl p-3">
-                                <p class="text-rose-700 font-medium">Uscite</p>
-                                <p class="text-sm font-bold text-rose-800">${formatCurrency(u)}</p>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            }).join('');
+                const e = txs.filter(t => t.Tipo === 'Entrata').reduce((s, t) => s + Number(t.Importo || 0), 0);
+                const u = txs.filter(t => t.Tipo === 'Uscita').reduce((s, t) => s + Number(t.Importo || 0), 0);
+                return `<div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100 flex items-center justify-between"><span class="font-bold capitalize">${formatMonthLabel(m)}</span><span class="text-sm font-bold">${formatCurrency(e - u)}</span></div>`;
+            }).join('') || '<p class="text-sm text-slate-400">Nessun dato.</p>';
         }
-
         function downloadReportPDF() {
-            if (!window.jspdf || !window.jspdf.jsPDF) {
-                showToast('Libreria PDF non caricata', 'error');
-                return;
-            }
-            const period = document.getElementById('pdf-period-select')?.value;
-            const filtered = transactions
-                .filter(t => pdfMode === 'month' ? toMonthKey(t.Data) === period : toMonthKey(t.Data).startsWith(period))
-                .sort((a, b) => new Date(a.Data) - new Date(b.Data));
-
-            const e = filtered.filter(t => t.Tipo === 'Entrata').reduce((s, t) => s + (Number(t.Importo) || 0), 0);
-            const u = filtered.filter(t => t.Tipo === 'Uscita').reduce((s, t) => s + (Number(t.Importo) || 0), 0);
-
-            const { jsPDF } = window.jspdf;
-            const doc = new jsPDF();
-            doc.setFontSize(16);
-            doc.text(`Report Finanze - ${pdfMode === 'month' ? formatMonthLabel(period) : `Anno ${period}`}`, 14, 18);
-            doc.setFontSize(10);
-            doc.text(`Entrate: ${formatCurrency(e)}   |   Uscite: ${formatCurrency(u)}   |   Bilancio: ${formatCurrency(e - u)}`, 14, 26);
-
-            doc.autoTable({
-                startY: 32,
-                head: [['Data', 'Tipo', 'Categoria', 'Conto', 'Descrizione', 'Importo']],
-                body: filtered.map(t => [
-                    formatDateIT(t.Data),
-                    t.Tipo,
-                    t.Categoria || '-',
-                    displayAccountName(t.Conto),
-                    t.Descrizione || '-',
-                    formatCurrency(t.Importo)
-                ])
-            });
+            if (!window.jspdf) return;
+            const period = document.getElementById('pdf-period-select').value;
+            const rows = transactions.filter(t => pdfMode === 'month' ? toMonthKey(t.Data) === period : toMonthKey(t.Data).startsWith(period));
+            const doc = new window.jspdf.jsPDF();
+            doc.text(`Report Finanze - ${period}`, 14, 18);
+            doc.autoTable({ startY: 26, head: [['Data', 'Tipo', 'Categoria', 'Conto', 'Importo']], body: rows.map(t => [formatDateIT(t.Data), t.Tipo, t.Categoria || '-', displayAccountName(t.Conto), formatCurrency(t.Importo)]) });
             doc.save(`finanze-${period}.pdf`);
-            showToast('PDF scaricato');
-        }
-
-        // ======================== OPZIONI: BACKUP & SUPABASE ========================
-        function updateSupabaseUI(connected) {
-            const pill = document.getElementById('sb-status-pill');
-            const badge = document.getElementById('data-source-badge');
-            if (pill) {
-                pill.textContent = connected ? 'Connesso' : 'Locale';
-                pill.className = `text-[11px] font-semibold px-2.5 py-1 rounded-full ${connected ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}`;
-            }
-            if (badge) {
-                badge.textContent = connected ? 'Supabase Cloud' : 'Dati locali';
-            }
-        }
-
-        function initSupabaseFromStorage() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY_SB);
-                const cfg = raw ? JSON.parse(raw) : null;
-                const urlInput = document.getElementById('sb-url');
-                const keyInput = document.getElementById('sb-key');
-                if (cfg?.url && urlInput) urlInput.value = cfg.url;
-                if (cfg?.key && keyInput) keyInput.value = cfg.key;
-
-                if (cfg?.url && cfg?.key && window.supabase && typeof window.supabase.createClient === 'function') {
-                    supabaseClient = window.supabase.createClient(cfg.url, cfg.key);
-                    updateSupabaseUI(true);
-                } else {
-                    supabaseClient = null;
-                    updateSupabaseUI(false);
-                }
-            } catch (e) {
-                console.warn('Supabase init error:', e);
-                supabaseClient = null;
-                updateSupabaseUI(false);
-            }
-        }
-
-        async function saveSupabaseConfig() {
-            const url = (document.getElementById('sb-url')?.value || '').trim();
-            const key = (document.getElementById('sb-key')?.value || '').trim();
-            if (!url || !key) {
-                showToast('Inserisci URL e Anon Key di Supabase', 'error');
-                return;
-            }
-            try {
-                localStorage.setItem(STORAGE_KEY_SB, JSON.stringify({ url, key }));
-                initSupabaseFromStorage();
-                if (!supabaseClient) {
-                    showToast('Impossibile inizializzare Supabase', 'error');
-                    return;
-                }
-                await syncFromSupabase(false);
-            } catch (e) {
-                console.error(e);
-                showToast('Errore salvataggio configurazione Supabase', 'error');
-            }
-        }
-
-        function disconnectSupabase() {
-            try {
-                localStorage.removeItem(STORAGE_KEY_SB);
-            } catch (e) {
-                console.warn(e);
-            }
-            supabaseClient = null;
-            const urlInput = document.getElementById('sb-url');
-            const keyInput = document.getElementById('sb-key');
-            if (urlInput) urlInput.value = '';
-            if (keyInput) keyInput.value = '';
-            updateSupabaseUI(false);
-            showToast('Disconnesso da Supabase');
-        }
-
-        function resetDemoData() {
-            transactions = [...DEMO_TRANSACTIONS];
-            initialBalances = { Banca: 0, Contanti: 0, Risparmi: 0 };
-            recurringRules = [];
-            persistData();
-            refreshAll();
-            showToast('Dati di esempio ripristinati');
         }
 
         function exportCurrentJSON() {
             const blob = new Blob([JSON.stringify({ initialBalances, transactions, recurringRules, appPrefs }, null, 2)], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `backup-finanze-${new Date().toISOString().slice(0, 10)}.json`;
-            a.click();
-            URL.revokeObjectURL(url);
-            showToast('Backup JSON esportato');
+            const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `backup-finanze-${new Date().toISOString().slice(0, 10)}.json`; a.click();
         }
-
-        function importBackupJSON(event) {
-            const file = event.target.files?.[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = e => {
-                try {
-                    const parsed = JSON.parse(e.target.result);
-                    if (Array.isArray(parsed.transactions)) transactions = parsed.transactions;
-                    if (parsed.initialBalances) initialBalances = parsed.initialBalances;
-                    if (Array.isArray(parsed.recurringRules)) recurringRules = parsed.recurringRules;
-                    if (parsed.appPrefs?.savingsLabel) appPrefs.savingsLabel = parsed.appPrefs.savingsLabel;
-                    if (parsed.appPrefs?.launchMode) appPrefs.launchMode = parsed.appPrefs.launchMode;
-                    persistData();
-                    applySavingsLabelUI();
-                    applyLaunchModeUI();
-                    refreshAll();
-                    syncPrefsToSupabase();
-                    showToast('Backup JSON ripristinato');
-                } catch (err) {
-                    console.error(err);
-                    showToast('File JSON non valido', 'error');
-                }
-                event.target.value = '';
-            };
-            reader.readAsText(file);
-        }
-        async function syncPrefsToSupabase() {
-            if (!supabaseClient) return false;
-            try {
-                const row = {
-                    id: 'default',
-                    savings_label: getSavingsLabel(),
-                    launch_mode: appPrefs.launchMode || 'standard',
-                    initial_balances: initialBalances
-                };
-                const { error } = await supabaseClient
-                    .from('impostazioni')
-                    .upsert([row], { onConflict: 'id' });
-                if (error) {
-                    console.warn('Supabase impostazioni upsert warning:', error.message);
-                    showToast(`Errore impostazioni Supabase: ${error.message}`, 'error');
-                    return false;
-                }
-                return true;
-            } catch (e) {
-                console.warn('Supabase impostazioni upsert error:', e);
-                return false;
-            }
-        }
-
-        async function syncPrefsFromSupabase() {
-            if (!supabaseClient) return;
-            try {
-                const { data, error } = await supabaseClient
-                    .from('impostazioni')
-                    .select('*')
-                    .eq('id', 'default')
-                    .maybeSingle();
-                if (error) {
-                    console.warn('Tabella impostazioni non trovata su Supabase:', error.message);
-                    return;
-                }
-                if (!data) {
-                    await syncPrefsToSupabase();
-                    return;
-                }
-                if (data.savings_label === 'Risparmi' || data.savings_label === 'Investimenti') {
-                    appPrefs.savingsLabel = data.savings_label;
-                }
-                if (data.launch_mode === 'fast' || data.launch_mode === 'standard') {
-                    appPrefs.launchMode = data.launch_mode;
-                }
-                if (data.initial_balances && typeof data.initial_balances === 'object') {
-                    initialBalances = {
-                        Banca: Number(data.initial_balances.Banca) || 0,
-                        Contanti: Number(data.initial_balances.Contanti) || 0,
-                        Risparmi: Number(data.initial_balances.Risparmi) || 0
-                    };
-                }
-                persistData();
-            } catch (e) {
-                console.warn('Supabase impostazioni sync error:', e);
-            }
-        }
-
-        async function syncFromSupabase(silent = true) {
-            if (!supabaseClient) {
-                if (!silent) showToast('Supabase non configurato', 'error');
-                return;
-            }
-            const { data, error } = await supabaseClient.from('movimenti').select('*').order('data', { ascending: false });
-            if (error) {
-                if (!silent) showToast('Errore sincronizzazione Supabase', 'error');
-                return;
-            }
-            if (Array.isArray(data)) {
-                transactions = data.map(r => ({
-                    Id: r.id,
-                    Data: r.data,
-                    Importo: Number(r.importo) || 0,
-                    Tipo: r.tipo,
-                    Categoria: r.categoria || '',
-                    Conto: r.conto,
-                    ContoDest: r.conto_dest || '',
-                    Descrizione: r.descrizione || ''
+        async function importBackupJSON(ev) {
+            const f = ev.target.files?.[0];
+            if (!f || !currentUser) return;
+            const data = JSON.parse(await f.text());
+            if (Array.isArray(data.transactions) && data.transactions.length) {
+                const rows = data.transactions.map(t => ({
+                    user_id: currentUser.id, data: t.Data, importo: Number(t.Importo) || 0, tipo: t.Tipo,
+                    categoria: t.Categoria || '', conto: t.Conto || 'Banca', conto_dest: t.ContoDest || '', descrizione: t.Descrizione || ''
                 }));
-                await syncPrefsFromSupabase();
-                await syncRecurringFromSupabase();
-                persistData();
-                refreshAll();
-                if (!silent) showToast(`Sincronizzati ${transactions.length} movimenti, ${recurringRules.length} ricorrenti`);
+                await supabaseClient.from('movimenti').insert(rows);
             }
+            await syncFromSupabase(false);
+            ev.target.value = '';
         }
 
         function refreshAll() {
-            applySavingsLabelUI();
-            applyLaunchModeUI();
+            applyPrefsUI();
             populateMovimentiFilters();
             renderHome();
             renderMovimenti();
             renderStats();
             renderRiepilogo();
             renderRecurringList();
-            syncMobileDockClearance();
             safeIcons();
         }
-        window.addEventListener('DOMContentLoaded', async () => {
-            loadLocalData();
-            initSupabaseFromStorage();
+
+        function applySessionUI(session) {
+            currentUser = session?.user || null;
+            const gate = document.getElementById('auth-gate');
+            const shell = document.getElementById('app-shell');
+            const sidebar = document.getElementById('app-sidebar');
+            const dock = document.getElementById('mobile-dock');
+
+            if (!currentUser) {
+                gate.classList.remove('hidden');
+                shell.classList.add('hidden');
+                sidebar.classList.add('md:hidden');
+                dock.classList.add('hidden');
+                return;
+            }
+            gate.classList.add('hidden');
+            shell.classList.remove('hidden');
+            sidebar.classList.remove('md:hidden');
+            dock.classList.remove('hidden');
+            document.getElementById('sidebar-user-email').textContent = currentUser.email || 'Account attivo';
+            document.getElementById('opt-user-email').textContent = currentUser.email || '-';
+            loadLocalUserCache();
             refreshAll();
-            if (supabaseClient) {
+        }
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            safeIcons();
+            const { data } = await supabaseClient.auth.getSession();
+            applySessionUI(data.session);
+            if (currentUser) {
                 await syncFromSupabase(true);
+                await processRecurringTransactions(true);
+                if (appPrefs.launchMode === 'fast' && !hasOpenedFastModal) {
+                    hasOpenedFastModal = true;
+                    setTimeout(() => openNewModal(), 150);
+                }
             }
-            await processRecurringTransactions(true);
-            if (appPrefs.launchMode === 'fast') {
-                setTimeout(() => openNewModal(), 150);
-            }
+            supabaseClient.auth.onAuthStateChange(async (_event, session) => {
+                applySessionUI(session);
+                if (currentUser) {
+                    await syncFromSupabase(true);
+                    await processRecurringTransactions(true);
+                }
+            });
         });
     </script>
 </body>
