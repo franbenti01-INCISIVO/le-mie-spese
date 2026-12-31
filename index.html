@@ -5,10 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Finanze Personali</title>
     <!-- Icone per iPhone / PWA -->
-    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-    <link rel="apple-touch-icon-precomposed" href="apple-touch-icon.png">
-    <link rel="icon" type="image/png" sizes="192x192" href="apple-touch-icon.png">
-    <link rel="shortcut icon" type="image/png" href="apple-touch-icon.png">
+    <link id="apple-touch-icon-link" rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <link id="apple-touch-icon-precomposed-link" rel="apple-touch-icon-precomposed" href="apple-touch-icon.png">
+    <link id="favicon-link" rel="icon" type="image/png" sizes="192x192" href="apple-touch-icon.png">
+    <link id="shortcut-icon-link" rel="shortcut icon" type="image/png" href="apple-touch-icon.png">
+    <script>
+        (function () {
+            try {
+                var base = window.location.origin + window.location.pathname.replace(/[^/]*$/, '');
+                var iconUrl = base + 'apple-touch-icon.png?v=2';
+                ['apple-touch-icon-link', 'apple-touch-icon-precomposed-link', 'favicon-link', 'shortcut-icon-link'].forEach(function (id) {
+                    var el = document.getElementById(id);
+                    if (el) el.href = iconUrl;
+                });
+            } catch (e) {}
+        })();
+    </script>
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Finanze">
@@ -1124,13 +1136,14 @@
             }
 
             profiles = profiles.filter(pr => pr.id !== oldId);
-            if (!profiles.length) {
-                profiles = [{ id: 'default', nome: 'Principale', pin_hash: '' }];
-            }
             saveProfilesCache();
+            try {
+                localStorage.removeItem(STORAGE_KEY_ACTIVE_PROFILE);
+            } catch (e) {}
+            activeProfileId = profiles[0]?.id || 'default';
             closeSettingsSubmenu();
-            await activateProfile(profiles[0].id);
             showToast(`Account "${p.nome}" eliminato`);
+            openProfileSwitcher();
         }
 
         function loadProfilesCache() {
@@ -1181,7 +1194,6 @@
                         </div>
                         <div class="text-left min-w-0">
                             <p class="font-semibold text-sm text-slate-900 truncate">${p.nome}</p>
-                            <p class="text-[11px] text-slate-400 truncate">${p.id}</p>
                         </div>
                     </div>
                     ${p.pin_hash ? '<i data-lucide="lock" class="w-4 h-4 text-slate-400 shrink-0"></i>' : '<i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>'}
