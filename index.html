@@ -5,8 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Finanze Personali</title>
     <!-- Icone per iPhone / PWA -->
-    <link rel="apple-touch-icon" href="apple-touch-icon.png">
-    <link rel="icon" type="image/jpeg" href="apple-touch-icon.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <link rel="apple-touch-icon-precomposed" href="apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="apple-touch-icon.png">
+    <link rel="shortcut icon" type="image/png" href="apple-touch-icon.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Finanze">
@@ -21,8 +23,8 @@
     <!-- Supabase JS Client per database cloud gratuito -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- jsPDF + AutoTable per generare PDF mensili e annuali -->
-    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <script>
@@ -196,7 +198,7 @@
             </button>
             <button type="button" onclick="switchTab('riepilogo')" data-tab="riepilogo" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">
                 <i data-lucide="calendar" class="w-5 h-5"></i>
-                <span>Riepilogo mensile</span>
+                <span>Riepilogo</span>
             </button>
             <button type="button" onclick="switchTab('impostazioni')" data-tab="impostazioni" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">
                 <i data-lucide="settings" class="w-5 h-5"></i>
@@ -486,7 +488,7 @@
             <!-- ==================== TAB 4: RIEPILOGO MENSILE & PDF ==================== -->
             <section id="tab-riepilogo" class="tab-content space-y-5">
                 <div class="hidden md:block">
-                    <h2 class="text-2xl font-bold text-slate-900">Riepilogo mensile</h2>
+                    <h2 class="text-2xl font-bold text-slate-900">Riepilogo</h2>
                     <p class="text-sm text-slate-500">Per ogni mese: entrate, uscite, bilancio netto e saldi finali per conto</p>
                 </div>
 
@@ -526,131 +528,233 @@
 
             <!-- ==================== TAB 5: OPZIONI ==================== -->
             <section id="tab-impostazioni" class="tab-content space-y-5">
-                <div class="hidden md:block">
-                    <h2 class="text-2xl font-bold text-slate-900">Opzioni</h2>
-                    <p class="text-sm text-slate-500">Personalizza l'app, gestisci il profilo attivo e i backup</p>
-                </div>
+                <!-- Vista Principale Opzioni -->
+                <div id="settings-view-main" class="space-y-5">
+                    <div class="hidden md:block">
+                        <h2 class="text-2xl font-bold text-slate-900">Opzioni</h2>
+                        <p class="text-sm text-slate-500">Personalizza l'app, gestisci l'account e i backup</p>
+                    </div>
 
-                <!-- Gestione Profilo Attivo -->
-                <div class="bg-white rounded-3xl p-5 sm:p-6 card-shadow border border-slate-100 space-y-4">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div class="flex items-center gap-3">
+                    <!-- Voce Sottomenu Account e Backup -->
+                    <button type="button" onclick="openSettingsSubmenu('account')" class="w-full text-left bg-white hover:bg-slate-50 rounded-3xl p-5 sm:p-6 card-shadow border border-slate-100 flex items-center justify-between gap-4 transition-colors">
+                        <div class="flex items-center gap-3 min-w-0">
                             <div class="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
-                                <i data-lucide="user-circle-2" class="w-5 h-5"></i>
+                                <i data-lucide="user-cog" class="w-5 h-5"></i>
                             </div>
-                            <div>
-                                <h3 class="font-bold text-slate-900">Profilo attivo</h3>
-                                <p class="text-xs text-slate-500">Connesso come <strong id="opt-profile-name" class="text-slate-700">Principale</strong> (<span id="opt-profile-id">default</span>)</p>
+                            <div class="min-w-0">
+                                <h3 class="font-bold text-slate-900">Account e Backup</h3>
+                                <p class="text-xs text-slate-500 truncate">Profilo <strong id="opt-profile-name" class="text-slate-700">Principale</strong> (<span id="opt-profile-id">default</span>) • PIN, rinomina, elimina e backup JSON</p>
                             </div>
                         </div>
-                        <button type="button" onclick="openProfileSwitcher()" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-colors shrink-0">
-                            <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
-                            <span>Cambia / Gestisci profili</span>
-                        </button>
-                    </div>
-                    <form onsubmit="updateActiveProfilePin(event)" class="flex flex-col sm:flex-row gap-2.5 pt-2 border-t border-slate-100">
-                        <input id="opt-new-pin" type="password" inputmode="numeric" placeholder="Nuovo PIN per questo profilo (vuoto = rimuovi PIN)" class="flex-1 px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-indigo-500">
-                        <button type="submit" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-semibold transition-colors shrink-0">Aggiorna PIN</button>
-                    </form>
-                </div>
+                        <i data-lucide="chevron-right" class="w-5 h-5 text-slate-400 shrink-0"></i>
+                    </button>
 
-                <!-- Rinomina Risparmi / Investimenti -->
-                <div class="bg-white rounded-3xl p-5 sm:p-6 card-shadow border border-slate-100">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <!-- Rinomina Risparmi / Investimenti -->
+                    <div class="bg-white rounded-3xl p-5 sm:p-6 card-shadow border border-slate-100">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
+                                    <i id="opt-savings-icon" data-lucide="piggy-bank" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-slate-900">Nome categoria accantonamento</h3>
+                                    <p class="text-xs text-slate-500">Attualmente visualizzata come <strong id="opt-savings-current-label" class="text-slate-700">Risparmi</strong> (su Supabase resta invariato)</p>
+                                </div>
+                            </div>
+                            <button type="button" id="opt-toggle-savings-btn" onclick="toggleSavingsLabel()" class="px-4 py-2.5 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-colors shrink-0">
+                                <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
+                                <span id="opt-toggle-savings-text">Cambia in "Investimenti"</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Modalità di avvio (Standard / Veloce) -->
+                    <div class="bg-white rounded-3xl p-5 sm:p-6 card-shadow border border-slate-100">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                                    <i data-lucide="zap" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-slate-900">Modalità di avvio</h3>
+                                    <p class="text-xs text-slate-500">In modalità <strong class="text-slate-700">Veloce</strong> all'apertura si apre subito il nuovo movimento</p>
+                                </div>
+                            </div>
+                            <div class="inline-flex p-1 bg-slate-100 rounded-xl self-start sm:self-auto shrink-0">
+                                <button type="button" id="opt-mode-standard" onclick="setLaunchMode('standard')" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition-all">Standard</button>
+                                <button type="button" id="opt-mode-fast" onclick="setLaunchMode('fast')" class="px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-600 transition-all">Veloce</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Collegamento Supabase (integrato nel codice) -->
+                    <div class="bg-white rounded-3xl p-5 sm:p-6 card-shadow border border-slate-100">
+                        <div class="flex items-center justify-between gap-3 mb-3">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                                    <i data-lucide="database" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-slate-900">Sincronizzazione Supabase</h3>
+                                    <p class="text-xs text-slate-500">Progetto configurato automaticamente nell'app</p>
+                                </div>
+                            </div>
+                            <span id="sb-status-pill" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700">Connesso</span>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="syncFromSupabase(false)" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold transition-colors">Sincronizza ora</button>
+                        </div>
+                    </div>
+
+                    <!-- Versione App -->
+                    <div class="bg-white rounded-3xl p-5 sm:p-6 card-shadow border border-slate-100 flex items-center justify-between">
                         <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
-                                <i id="opt-savings-icon" data-lucide="piggy-bank" class="w-5 h-5"></i>
+                            <div class="w-10 h-10 rounded-2xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
+                                <i data-lucide="info" class="w-5 h-5"></i>
                             </div>
                             <div>
-                                <h3 class="font-bold text-slate-900">Nome categoria accantonamento</h3>
-                                <p class="text-xs text-slate-500">Attualmente visualizzata come <strong id="opt-savings-current-label" class="text-slate-700">Risparmi</strong> (su Supabase resta invariato)</p>
+                                <h3 class="font-bold text-slate-900 text-sm">Informazioni sull'app</h3>
+                                <p class="text-xs text-slate-500">Finanze Personali Multiutente</p>
                             </div>
                         </div>
-                        <button type="button" id="opt-toggle-savings-btn" onclick="toggleSavingsLabel()" class="px-4 py-2.5 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-colors shrink-0">
-                            <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
-                            <span id="opt-toggle-savings-text">Cambia in "Investimenti"</span>
-                        </button>
+                        <span class="text-xs font-bold px-3 py-1.5 rounded-full bg-slate-100 text-slate-700">Versione 1.2</span>
                     </div>
                 </div>
 
-                <!-- Modalità di avvio (Standard / Veloce) -->
-                <div class="bg-white rounded-3xl p-5 sm:p-6 card-shadow border border-slate-100">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <!-- Sottomenu Account e Backup -->
+                <div id="settings-view-account" class="hidden space-y-5">
+                    <div class="flex items-center gap-3">
+                        <button type="button" onclick="closeSettingsSubmenu()" class="p-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl transition-colors">
+                            <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                        </button>
+                        <div>
+                            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Account e Backup</h2>
+                            <p class="text-xs sm:text-sm text-slate-500">Gestisci profilo, accesso con PIN e salvataggi</p>
+                        </div>
+                    </div>
+
+                    <!-- Profilo attivo e cambia profilo -->
+                    <div class="bg-white rounded-3xl p-5 sm:p-6 card-shadow border border-slate-100 space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                                    <i data-lucide="user-circle-2" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-slate-900">Profilo attivo</h3>
+                                    <p class="text-xs text-slate-500">Connesso come <strong id="opt-sub-profile-name" class="text-slate-700">Principale</strong> (<span id="opt-sub-profile-id">default</span>)</p>
+                                </div>
+                            </div>
+                            <button type="button" onclick="openProfileSwitcher()" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-colors shrink-0">
+                                <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
+                                <span>Cambia profilo</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Accesso all'apertura (A/B) -->
+                    <div class="bg-white rounded-3xl p-5 sm:p-6 card-shadow border border-slate-100 space-y-3">
                         <div class="flex items-center gap-3">
                             <div class="w-10 h-10 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-                                <i data-lucide="zap" class="w-5 h-5"></i>
+                                <i data-lucide="key-round" class="w-5 h-5"></i>
                             </div>
                             <div>
-                                <h3 class="font-bold text-slate-900">Modalità di avvio</h3>
-                                <p class="text-xs text-slate-500">In modalità <strong class="text-slate-700">Veloce</strong> all'apertura si apre subito il nuovo movimento</p>
+                                <h3 class="font-bold text-slate-900">Accesso all'apertura</h3>
+                                <p class="text-xs text-slate-500">Scegli se ricordare l'accesso o richiedere il PIN ad ogni apertura</p>
                             </div>
                         </div>
-                        <div class="inline-flex p-1 bg-slate-100 rounded-xl self-start sm:self-auto shrink-0">
-                            <button type="button" id="opt-mode-standard" onclick="setLaunchMode('standard')" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition-all">Standard</button>
-                            <button type="button" id="opt-mode-fast" onclick="setLaunchMode('fast')" class="px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-600 transition-all">Veloce</button>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <button type="button" id="opt-pin-mode-direct" onclick="setRequirePinOnOpen(false)" class="p-3 rounded-2xl border text-left transition-all">
+                                <p class="text-xs font-bold text-slate-900">A) Entra subito senza PIN</p>
+                                <p class="text-[11px] text-slate-500 mt-0.5">Ricorda l'utente e apre direttamente l'app</p>
+                            </button>
+                            <button type="button" id="opt-pin-mode-ask" onclick="setRequirePinOnOpen(true)" class="p-3 rounded-2xl border text-left transition-all">
+                                <p class="text-xs font-bold text-slate-900">B) Richiedi il PIN ad ogni apertura</p>
+                                <p class="text-[11px] text-slate-500 mt-0.5">Chiede il PIN se è impostato sul profilo</p>
+                            </button>
                         </div>
                     </div>
-                </div>
 
-                <!-- Backup e gestione dati -->
-                <div class="bg-white rounded-3xl p-5 sm:p-6 card-shadow border border-slate-100">
-                    <div class="flex items-center gap-3 mb-4">
-                        <div class="w-10 h-10 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-                            <i data-lucide="shield-check" class="w-5 h-5"></i>
-                        </div>
-                        <div>
-                            <h3 class="font-bold text-slate-900">Backup e gestione dati</h3>
-                            <p class="text-xs text-slate-500">Esporta o ripristina una copia locale di movimenti e ricorrenze del profilo attivo</p>
-                        </div>
-                    </div>
-                    <div class="flex flex-wrap gap-2.5">
-                        <button type="button" onclick="exportCurrentJSON()" class="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors">
-                            <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                            <span>Esporta backup JSON</span>
-                        </button>
-                        <label for="json-import-upload" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer">
-                            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
-                            <span>Ripristina backup JSON</span>
-                            <input id="json-import-upload" type="file" accept=".json" class="hidden" onchange="importBackupJSON(event)">
-                        </label>
-                        <button type="button" onclick="resetDemoData()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors">
-                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-                            <span>Ripristina dati di esempio</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Collegamento Supabase (integrato nel codice) -->
-                <div class="bg-white rounded-3xl p-5 sm:p-6 card-shadow border border-slate-100">
-                    <div class="flex items-center justify-between gap-3 mb-3">
+                    <!-- Rinomina Account -->
+                    <div class="bg-white rounded-3xl p-5 sm:p-6 card-shadow border border-slate-100 space-y-3">
                         <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-                                <i data-lucide="database" class="w-5 h-5"></i>
+                            <div class="w-10 h-10 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+                                <i data-lucide="pencil" class="w-5 h-5"></i>
                             </div>
                             <div>
-                                <h3 class="font-bold text-slate-900">Sincronizzazione Supabase</h3>
-                                <p class="text-xs text-slate-500">Progetto configurato automaticamente nell'app</p>
+                                <h3 class="font-bold text-slate-900">Rinomina account</h3>
+                                <p class="text-xs text-slate-500">Cambia il nome visualizzato per questo profilo</p>
                             </div>
                         </div>
-                        <span id="sb-status-pill" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700">Connesso</span>
+                        <form onsubmit="renameActiveProfile(event)" class="flex flex-col sm:flex-row gap-2.5">
+                            <input id="opt-rename-input" type="text" required maxlength="30" placeholder="Nuovo nome profilo" class="flex-1 px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-sky-500">
+                            <button type="submit" class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-semibold transition-colors shrink-0">Rinomina</button>
+                        </form>
                     </div>
-                    <div class="flex flex-wrap gap-2">
-                        <button type="button" onclick="syncFromSupabase(false)" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold transition-colors">Sincronizza ora</button>
-                    </div>
-                </div>
 
-                <!-- Versione App -->
-                <div class="bg-white rounded-3xl p-5 sm:p-6 card-shadow border border-slate-100 flex items-center justify-between">
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-2xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
-                            <i data-lucide="info" class="w-5 h-5"></i>
+                    <!-- Cambio PIN -->
+                    <div class="bg-white rounded-3xl p-5 sm:p-6 card-shadow border border-slate-100 space-y-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-2xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+                                <i data-lucide="lock" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-slate-900">Cambio PIN</h3>
+                                <p class="text-xs text-slate-500">Imposta un nuovo PIN oppure lascia vuoto per rimuoverlo</p>
+                            </div>
                         </div>
-                        <div>
-                            <h3 class="font-bold text-slate-900 text-sm">Informazioni sull'app</h3>
-                            <p class="text-xs text-slate-500">Finanze Personali Multiutente</p>
+                        <form onsubmit="updateActiveProfilePin(event)" class="flex flex-col sm:flex-row gap-2.5">
+                            <input id="opt-new-pin" type="password" inputmode="numeric" placeholder="Nuovo PIN (vuoto = rimuovi PIN)" class="flex-1 px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-indigo-500">
+                            <button type="submit" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-semibold transition-colors shrink-0">Aggiorna PIN</button>
+                        </form>
+                    </div>
+
+                    <!-- Backup e gestione dati -->
+                    <div class="bg-white rounded-3xl p-5 sm:p-6 card-shadow border border-slate-100">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-10 h-10 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                                <i data-lucide="shield-check" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-slate-900">Backup e gestione dati</h3>
+                                <p class="text-xs text-slate-500">Esporta o ripristina una copia locale di movimenti e ricorrenze del profilo attivo</p>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap gap-2.5">
+                            <button type="button" onclick="exportCurrentJSON()" class="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors">
+                                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                                <span>Esporta backup JSON</span>
+                            </button>
+                            <label for="json-import-upload" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer">
+                                <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                                <span>Ripristina backup JSON</span>
+                                <input id="json-import-upload" type="file" accept=".json" class="hidden" onchange="importBackupJSON(event)">
+                            </label>
+                            <button type="button" onclick="resetDemoData()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors">
+                                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                                <span>Ripristina dati di esempio</span>
+                            </button>
                         </div>
                     </div>
-                    <span class="text-xs font-bold px-3 py-1.5 rounded-full bg-slate-100 text-slate-700">Versione 1.1</span>
+
+                    <!-- Elimina Account -->
+                    <div class="bg-white rounded-3xl p-5 sm:p-6 card-shadow border border-rose-100">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                                    <i data-lucide="trash-2" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-rose-700">Elimina account</h3>
+                                    <p class="text-xs text-slate-500">Rimuove il profilo attivo e i relativi dati locali (e da Supabase se connesso)</p>
+                                </div>
+                            </div>
+                            <button type="button" onclick="deleteActiveProfile()" class="px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors shrink-0">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                <span>Elimina account</span>
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </section>
         </main>
@@ -892,7 +996,7 @@
         let transactions = [];
         let initialBalances = { Banca: 0, Contanti: 0, Risparmi: 0 };
         let recurringRules = [];
-        let appPrefs = { savingsLabel: 'Risparmi', launchMode: 'standard' };
+        let appPrefs = { savingsLabel: 'Risparmi', launchMode: 'standard', requirePinOnOpen: false };
         let charts = { homeTrend: null, statsBar: null, statsCategory: null, statsSavings: null };
         let supabaseClient = null;
         let pdfMode = 'month';
@@ -932,10 +1036,101 @@
             const mob = document.getElementById('mobile-profile-badge');
             const optName = document.getElementById('opt-profile-name');
             const optId = document.getElementById('opt-profile-id');
+            const subName = document.getElementById('opt-sub-profile-name');
+            const subId = document.getElementById('opt-sub-profile-id');
+            const renameInput = document.getElementById('opt-rename-input');
             if (side) side.textContent = `Profilo: ${p.nome}`;
             if (mob) mob.textContent = p.nome;
             if (optName) optName.textContent = p.nome;
             if (optId) optId.textContent = p.id;
+            if (subName) subName.textContent = p.nome;
+            if (subId) subId.textContent = p.id;
+            if (renameInput) renameInput.value = p.nome;
+        }
+
+        function openSettingsSubmenu(sub) {
+            document.getElementById('settings-view-main')?.classList.add('hidden');
+            if (sub === 'account') {
+                document.getElementById('settings-view-account')?.classList.remove('hidden');
+                applyPinModeUI();
+            }
+            safeIcons();
+        }
+
+        function closeSettingsSubmenu() {
+            document.getElementById('settings-view-account')?.classList.add('hidden');
+            document.getElementById('settings-view-main')?.classList.remove('hidden');
+            safeIcons();
+        }
+
+        function applyPinModeUI() {
+            const ask = !!appPrefs.requirePinOnOpen;
+            const directBtn = document.getElementById('opt-pin-mode-direct');
+            const askBtn = document.getElementById('opt-pin-mode-ask');
+            if (directBtn) {
+                directBtn.className = `p-3 rounded-2xl border text-left transition-all ${!ask ? 'border-blue-500 bg-blue-50/70' : 'border-slate-200 hover:bg-slate-50'}`;
+            }
+            if (askBtn) {
+                askBtn.className = `p-3 rounded-2xl border text-left transition-all ${ask ? 'border-amber-500 bg-amber-50/70' : 'border-slate-200 hover:bg-slate-50'}`;
+            }
+        }
+
+        function setRequirePinOnOpen(requirePin) {
+            appPrefs.requirePinOnOpen = !!requirePin;
+            persistData();
+            applyPinModeUI();
+            showToast(appPrefs.requirePinOnOpen ? 'PIN richiesto ad ogni apertura' : 'Accesso diretto senza PIN attivato');
+        }
+
+        async function renameActiveProfile(e) {
+            e.preventDefault();
+            const newName = (document.getElementById('opt-rename-input').value || '').trim();
+            if (!newName) return;
+            const p = getActiveProfile();
+            p.nome = newName;
+            if (supabaseClient) {
+                const { error } = await supabaseClient.from('profili').update({ nome: newName }).eq('id', p.id);
+                if (error) {
+                    showToast(`Errore rinomina profilo: ${error.message}`, 'error');
+                    return;
+                }
+            }
+            saveProfilesCache();
+            applyProfileUI();
+            showToast(`Account rinominato in "${newName}"`);
+        }
+
+        async function deleteActiveProfile() {
+            const p = getActiveProfile();
+            if (!confirm(`Vuoi eliminare definitivamente l'account "${p.nome}" (${p.id})?`)) return;
+            const oldId = p.id;
+            const keys = storageKeys();
+            try {
+                localStorage.removeItem(keys.tx);
+                localStorage.removeItem(keys.init);
+                localStorage.removeItem(keys.rec);
+                localStorage.removeItem(keys.prefs);
+            } catch (e) {}
+
+            if (supabaseClient) {
+                try {
+                    await supabaseClient.from('movimenti').delete().eq('profilo_id', oldId);
+                    await supabaseClient.from('movimenti_ricorrenti').delete().eq('profilo_id', oldId);
+                    await supabaseClient.from('impostazioni').delete().eq('profilo_id', oldId);
+                    await supabaseClient.from('profili').delete().eq('id', oldId);
+                } catch (e) {
+                    console.warn('Errore eliminazione su Supabase:', e);
+                }
+            }
+
+            profiles = profiles.filter(pr => pr.id !== oldId);
+            if (!profiles.length) {
+                profiles = [{ id: 'default', nome: 'Principale', pin_hash: '' }];
+            }
+            saveProfilesCache();
+            closeSettingsSubmenu();
+            await activateProfile(profiles[0].id);
+            showToast(`Account "${p.nome}" eliminato`);
         }
 
         function loadProfilesCache() {
@@ -1266,6 +1461,9 @@
                     if (parsedPrefs.launchMode === 'fast' || parsedPrefs.launchMode === 'standard') {
                         appPrefs.launchMode = parsedPrefs.launchMode;
                     }
+                    if (typeof parsedPrefs.requirePinOnOpen === 'boolean') {
+                        appPrefs.requirePinOnOpen = parsedPrefs.requirePinOnOpen;
+                    }
                 }
             } catch (e) {
                 appPrefs = { savingsLabel: 'Risparmi', launchMode: 'standard' };
@@ -1312,13 +1510,14 @@
                 movimenti: 'Movimenti',
                 ricorrenti: 'Ricorrenti',
                 statistiche: 'Statistiche',
-                riepilogo: 'Riepilogo mensile',
+                riepilogo: 'Riepilogo',
                 impostazioni: 'Opzioni'
             };
             const headerTitle = document.getElementById('mobile-header-title');
             if (headerTitle) headerTitle.textContent = titles[tabId] || 'Finanze';
 
             if (tabId === 'statistiche') renderStats();
+            if (tabId === 'impostazioni') closeSettingsSubmenu();
             if (tabId === 'home') renderHomeTrendChart();
             window.scrollTo({ top: 0, behavior: 'smooth' });
             syncMobileDockClearance();
@@ -2390,45 +2589,51 @@
             applyProfileUI();
             applySavingsLabelUI();
             applyLaunchModeUI();
+            applyPinModeUI();
             populateMovimentiFilters();
             renderHome();
             renderMovimenti();
-            renderStats();
+            if (document.getElementById('tab-statistiche')?.classList.contains('active')) {
+                renderStats();
+            }
             renderRiepilogo();
             renderRecurringList();
             syncMobileDockClearance();
             safeIcons();
         }
 
-        window.addEventListener('DOMContentLoaded', async () => {
+        window.addEventListener('DOMContentLoaded', () => {
             loadProfilesCache();
             try {
                 const savedProfile = localStorage.getItem(STORAGE_KEY_ACTIVE_PROFILE);
                 if (savedProfile) activeProfileId = savedProfile;
             } catch (e) {}
 
-            initSupabase();
-            if (supabaseClient) {
-                await syncProfilesFromSupabase();
-            }
             if (!profiles.some(p => p.id === activeProfileId)) {
                 activeProfileId = profiles[0]?.id || 'default';
             }
 
+            // Caricamento istantaneo da cache locale (zero attesa di rete)
             loadLocalData();
             refreshAll();
 
-            if (supabaseClient) {
-                await syncFromSupabase(true);
-            }
-            await processRecurringTransactions(true);
-
-            // Se l'utente non ha ancora scelto un profilo o ha un PIN impostato, apri la schermata profili
             const currentProfile = getActiveProfile();
-            if (currentProfile.pin_hash) {
+            if (appPrefs.requirePinOnOpen && currentProfile.pin_hash) {
                 openProfileSwitcher();
             } else if (appPrefs.launchMode === 'fast') {
-                setTimeout(() => openNewModal(), 150);
+                setTimeout(() => openNewModal(), 120);
+            }
+
+            // Sincronizzazione Supabase in background senza bloccare l'apertura
+            initSupabase();
+            if (supabaseClient) {
+                (async () => {
+                    await syncProfilesFromSupabase();
+                    await syncFromSupabase(true);
+                    await processRecurringTransactions(true);
+                })();
+            } else {
+                processRecurringTransactions(true);
             }
         });
     </script>
