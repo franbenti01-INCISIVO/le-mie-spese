@@ -252,14 +252,12 @@
                 </div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" onclick="openProfileSwitcher()" title="Cambia profilo" class="p-2 bg-slate-100 text-slate-700 rounded-full active:scale-95 transition-transform">
-                    <i data-lucide="users" class="w-4 h-4"></i>
-                </button>
                 <button type="button" onclick="syncFromSupabase(false)" title="Aggiorna da Supabase" class="p-2 bg-slate-100 text-slate-700 rounded-full active:scale-95 transition-transform">
                     <i data-lucide="refresh-cw" class="w-4 h-4"></i>
                 </button>
-                <button type="button" onclick="switchTab('impostazioni')" title="Opzioni" class="p-2 bg-slate-100 text-slate-700 rounded-full active:scale-95 transition-transform">
+                <button type="button" onclick="switchTab('impostazioni')" title="Opzioni" class="px-3 py-2 bg-slate-100 text-slate-700 rounded-full text-xs font-semibold flex items-center gap-1.5 active:scale-95 transition-transform">
                     <i data-lucide="settings" class="w-4 h-4"></i>
+                    <span>Opzioni</span>
                 </button>
                 <button type="button" onclick="openNewModal()" class="px-3.5 py-2 bg-slate-900 text-white rounded-full text-xs font-semibold flex items-center gap-1 shadow-sm active:scale-95 transition-transform">
                     <i data-lucide="plus" class="w-4 h-4"></i>
@@ -974,6 +972,22 @@
         // ======================== STATO & PERSISTENZA MULTIUTENTE ========================
         const STORAGE_KEY_ACTIVE_PROFILE = 'finanze_app_active_profile_v1';
         const STORAGE_KEY_PROFILES_CACHE = 'finanze_app_profiles_cache_v1';
+        const STORAGE_KEY_AUTH_LOCKED = 'finanze_app_auth_locked_v1';
+
+        function isAuthLocked() {
+            try {
+                return localStorage.getItem(STORAGE_KEY_AUTH_LOCKED) === '1';
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function setAuthLocked(locked) {
+            try {
+                if (locked) localStorage.setItem(STORAGE_KEY_AUTH_LOCKED, '1');
+                else localStorage.removeItem(STORAGE_KEY_AUTH_LOCKED);
+            } catch (e) {}
+        }
 
         function storageKeys() {
             const p = activeProfileId || 'default';
@@ -1140,7 +1154,8 @@
             try {
                 localStorage.removeItem(STORAGE_KEY_ACTIVE_PROFILE);
             } catch (e) {}
-            activeProfileId = profiles[0]?.id || 'default';
+            setAuthLocked(true);
+            activeProfileId = '';
             closeSettingsSubmenu();
             showToast(`Account "${p.nome}" eliminato`);
             openProfileSwitcher();
@@ -1203,6 +1218,7 @@
         }
 
         function openProfileSwitcher() {
+            if (!activeProfileId) setAuthLocked(true);
             pendingLoginProfile = null;
             document.getElementById('auth-pin-form').classList.add('hidden');
             document.getElementById('auth-create-form').classList.add('hidden');
@@ -1302,6 +1318,7 @@
             try {
                 localStorage.setItem(STORAGE_KEY_ACTIVE_PROFILE, activeProfileId);
             } catch (e) {}
+            setAuthLocked(false);
             // Reset grafici e dati in memoria prima di caricare il nuovo profilo
             Object.keys(charts).forEach(k => {
                 if (charts[k]) {
@@ -2616,14 +2633,28 @@
 
         window.addEventListener('DOMContentLoaded', () => {
             loadProfilesCache();
+            let savedProfile = '';
             try {
-                const savedProfile = localStorage.getItem(STORAGE_KEY_ACTIVE_PROFILE);
-                if (savedProfile) activeProfileId = savedProfile;
+                savedProfile = localStorage.getItem(STORAGE_KEY_ACTIVE_PROFILE) || '';
             } catch (e) {}
 
-            if (!profiles.some(p => p.id === activeProfileId)) {
-                activeProfileId = profiles[0]?.id || 'default';
+            initSupabase();
+
+            const lockedWithoutProfile = isAuthLocked() || !savedProfile || !profiles.some(p => p.id === savedProfile);
+            if (lockedWithoutProfile) {
+                activeProfileId = '';
+                setAuthLocked(true);
+                openProfileSwitcher();
+                if (supabaseClient) {
+                    (async () => {
+                        await syncProfilesFromSupabase();
+                        renderAuthProfiles();
+                    })();
+                }
+                return;
             }
+
+            activeProfileId = savedProfile;
 
             // Caricamento istantaneo da cache locale (zero attesa di rete)
             loadLocalData();
@@ -2637,7 +2668,6 @@
             }
 
             // Sincronizzazione Supabase in background senza bloccare l'apertura
-            initSupabase();
             if (supabaseClient) {
                 (async () => {
                     await syncProfilesFromSupabase();
