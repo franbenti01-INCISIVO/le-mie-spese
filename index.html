@@ -598,7 +598,7 @@
                                 </div>
                                 <div>
                                     <h3 class="font-bold text-slate-900">Modalità di avvio</h3>
-                                    <p class="text-xs text-slate-500">In modalità <strong class="text-slate-700">Veloce</strong> all'apertura si apre subito "Nuovo movimento"</p>
+                                    <p class="text-xs text-slate-500">In modalità <strong class="text-slate-700">Veloce</strong> all'apertura si apre subito il nuovo movimento</p>
                                 </div>
                             </div>
                             <div class="inline-flex p-1 bg-slate-100 rounded-xl self-start sm:self-auto shrink-0">
@@ -618,15 +618,27 @@
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                             <button type="button" id="opt-pin-mode-direct" onclick="setRequirePinOnOpen(false)" class="p-3 rounded-2xl border text-left transition-all">
-                                <p class="text-xs font-bold text-slate-900">Entra subito senza PIN</p>
+                                <p class="text-xs font-bold text-slate-900">A) Entra subito senza PIN</p>
                                 <p class="text-[11px] text-slate-500 mt-0.5">Ricorda l'utente e apre direttamente l'app</p>
                             </button>
                             <button type="button" id="opt-pin-mode-ask" onclick="setRequirePinOnOpen(true)" class="p-3 rounded-2xl border text-left transition-all">
-                                <p class="text-xs font-bold text-slate-900">Richiedi il PIN ad ogni apertura</p>
+                                <p class="text-xs font-bold text-slate-900">B) Richiedi il PIN ad ogni apertura</p>
                                 <p class="text-[11px] text-slate-500 mt-0.5">Chiede il PIN se è impostato sul profilo</p>
                             </button>
                         </div>
                         </div>
+                    </div>
+
+                    <!-- Aggiornamenti app -->
+                    <div class="bg-white rounded-3xl p-5 sm:p-6 card-shadow border border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0"><i data-lucide="refresh-cw" class="w-5 h-5"></i></div>
+                            <div>
+                                <h3 class="font-bold text-slate-900">Aggiornamenti</h3>
+                                <p class="text-xs text-slate-500">Versione installata: <span id="app-version"></span></p>
+                            </div>
+                        </div>
+                        <button type="button" onclick="checkForUpdates()" class="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-semibold shrink-0">Controlla aggiornamenti</button>
                     </div>
 
                     <!-- Collegamento Supabase (integrato nel codice) -->
@@ -1135,6 +1147,26 @@
                 cards.forEach(c => c.classList.remove('lg:col-span-2'));
                 if (shown.length % 2) shown[shown.length - 1].classList.add('lg:col-span-2');
             });
+        }
+
+        // Cambia questo valore ogni volta che pubblichi una nuova versione
+        const APP_VERSION = '2026.12.31-1';
+
+        async function checkForUpdates() {
+            try {
+                // cache: 'reload' scarica dal server e sostituisce la copia salvata da iOS
+                const res = await fetch(location.href.split('#')[0], { cache: 'reload' });
+                if (!res.ok) throw new Error(res.status);
+                const remote = (await res.text()).match(/const APP_VERSION = '([^']+)'/)?.[1];
+                if (remote && remote !== APP_VERSION) {
+                    showToast(`Nuova versione ${remote}: riavvio…`);
+                    setTimeout(() => location.reload(), 900);
+                } else {
+                    showToast("L'app è già aggiornata");
+                }
+            } catch (e) {
+                showToast('Controllo non riuscito: verifica la connessione', 'error');
+            }
         }
 
         function openSettingsSubmenu(sub) {
@@ -2710,6 +2742,7 @@
         }
 
         window.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('app-version').textContent = APP_VERSION;
             loadProfilesCache();
             let savedProfile = '';
             try {
